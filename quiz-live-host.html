@@ -10,6 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="/formation-ud12/js/questions-vie-syndicale.js"></script>
   <script src="/quiz/questions-atmp-j1.js"></script>
+  <script src="/quiz/questions-atmp-j2.js"></script>
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -57,10 +58,11 @@
       { q: "Qui peut déclencher le droit d'alerte pour danger grave et imminent ?", choices: ["Uniquement le secrétaire du CSE", "Tout membre de la délégation du personnel au CSE, individuellement", "Le médecin du travail uniquement", "L'inspection du travail"], correct: 1 }
     ];
 
-    // Jeu de questions : ?set=vie-syndicale (formation UD CGT Aveyron), ?set=atmp-j1 (bilan du jour 1 AT/MP), AT/MP par défaut
+    // Jeu de questions : ?set=vie-syndicale (formation UD CGT Aveyron), ?set=atmp-j1 (bilan du jour 1 AT/MP), ?set=atmp-j2 (bilan du jour 2 AT/MP), AT/MP par défaut
     const SETS = {
       'vie-syndicale': { questions: window.QUESTIONS_VIE_SYNDICALE, title: 'Quiz Vie syndicale' },
       'atmp-j1': { questions: window.QUESTIONS_ATMP_J1, title: 'Quiz AT/MP — Bilan du jour 1' },
+      'atmp-j2': { questions: window.QUESTIONS_ATMP_J2, title: 'Quiz AT/MP — Bilan du jour 2' },
       'atmp': { questions: QUESTIONS_ATMP, title: 'Quiz AT/MP' }
     };
     const asked = new URLSearchParams(location.search).get('set');
