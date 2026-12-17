@@ -9,7 +9,7 @@ window.QUESTIONS_ATMP_J2 = [
     q: "Un salarié en arrêt AT gagne 2 433,60 € brut par mois. Combien touche-t-il d'IJ par jour pendant les 28 premiers jours ?",
     choices: ["40,00 €", "48,00 €", "64,00 €", "80,00 €"],
     correct: 1,
-    explication: "Salaire journalier de base = 2 433,60 ÷ 30,42 = <strong>80 €</strong>. Du 1er au 28e jour : 60 % → <strong>48 €/jour</strong>. À partir du 29e jour : 80 % → 64 €/jour. Pas de jour de carence en AT/MP."
+    explication: "Salaire journalier de base = 2 433,60 ÷ 30,42 = <strong>80 €</strong>. Du 1er au 28e jour : 60 % → <strong>48 €/jour</strong>. À partir du 29e jour, 80 % donnerait 64 €, mais l'IJ ne peut pas dépasser le gain journalier net (80 € − 21 % = 63,20 €) : ce sera <strong>63,20 €/jour</strong>. Pas de jour de carence en AT/MP."
   },
   {
     q: "Qui paie la journée de travail au cours de laquelle l'accident s'est produit ?",
@@ -27,13 +27,13 @@ window.QUESTIONS_ATMP_J2 = [
     q: "Le médecin-conseil fixe un taux d'IPP de 8 %. Que perçoit la victime ?",
     choices: ["Une rente à vie", "Un capital versé une seule fois, d'un montant forfaitaire", "Rien en dessous de 10 %", "Une pension d'invalidité"],
     correct: 1,
-    explication: "En dessous de 10 % : <strong>capital forfaitaire</strong> fixé par barème, versé une fois et indépendant du salaire. À partir de 10 % : rente viagère. Passer de 8 % à 10 % en contestant change donc tout."
+    explication: "En dessous de 10 % de taux professionnel : <strong>capital</strong> versé une fois ; sa part professionnelle est forfaitaire et ne dépend pas du salaire (4 108,25 € à 8 %, barème avril 2026). À partir de 10 % : rente viagère. Passer de 8 % à 10 % en contestant change donc tout."
   },
   {
-    q: "IPP de 30 %, salaire annuel de 30 000 €. Quelle est la rente annuelle (sans faute inexcusable) ?",
+    q: "Taux d'incapacité permanente professionnelle de 30 %, salaire annuel de 30 000 €. Quelle est la part professionnelle de la rente, par an (sans faute inexcusable) ?",
     choices: ["9 000 €", "4 500 €", "3 000 €", "13 500 €"],
     correct: 1,
-    explication: "Jusqu'à 50 %, le taux est divisé par 2 : taux utile = <strong>15 %</strong>. Rente = 30 000 × 15 % = <strong>4 500 €/an</strong>."
+    explication: "Jusqu'à 50 %, le taux est divisé par 2 : taux utile = <strong>15 %</strong>. Part professionnelle = 30 000 × 15 % = <strong>4 500 €/an</strong>. Depuis le 1er novembre 2026, une part fonctionnelle s'y ajoute."
   },
   {
     q: "Quelle instance saisir en premier pour contester un taux d'IPP jugé trop bas ?",
@@ -63,7 +63,7 @@ window.QUESTIONS_ATMP_J2 = [
     q: "Dans quel délai faut-il engager l'action en faute inexcusable ?",
     choices: ["6 mois après l'accident", "2 ans, à compter de l'accident ou de la fin du versement des IJ", "5 ans après la consolidation", "Il n'y a pas de délai"],
     correct: 1,
-    explication: "Prescription de <strong>2 ans</strong> (L.431-2 CSS), qui court à compter de l'accident ou de la <strong>cessation du paiement des IJ</strong>. Une action pénale pour les mêmes faits interrompt ce délai."
+    explication: "Prescription de <strong>2 ans</strong> (L.431-2 CSS), qui court à compter de l'accident ou de la <strong>cessation du paiement des IJ</strong>. Il est interrompu par une action pénale pour les mêmes faits ou par l'action en reconnaissance du caractère professionnel de l'accident."
   },
   {
     q: "Après un accident grave, le CSE veut mener une enquête. Le temps passé…",
@@ -75,6 +75,6 @@ window.QUESTIONS_ATMP_J2 = [
     q: "Un risque grave est constaté dans l'établissement (accidents répétés sur une même ligne). Le CSE peut…",
     choices: ["Seulement en parler en réunion", "Recourir à un expert habilité, payé à 100 % par l'employeur", "Recourir à un expert, payé à 100 % par le CSE", "Fermer la ligne lui-même"],
     correct: 1,
-    explication: "Expertise pour <strong>risque grave</strong>, révélé ou non par un AT/MP (L.2315-94 CT) : prise en charge <strong>intégrale par l'employeur</strong> (L.2315-80)."
+    explication: "Expertise pour <strong>risque grave, identifié et actuel</strong>, révélé ou non par un AT/MP (L.2315-94 CT) : prise en charge <strong>intégrale par l'employeur</strong> (L.2315-80)."
   }
 ];
