@@ -58,15 +58,26 @@ Vérification faite le 17 décembre 2026, texte des articles lu en vigueur :
 - **Règles transitoires de la réforme de la rente** pour les dossiers consolidés avant le 1er novembre 2026 : la fiche service-public est « en cours de mise à jour ».
 - **Dossiers individuels :** se renseigner auprès de l'UD.
 
-## Autres pages du site encore à jour avec l'ancien plafond (320,66 €/j)
+## Ateliers du jour 2
 
-- `faq-atmp.html`
-- `fiche-delegue.html`
-- `calculateur-ij.html` (le calcul lui-même)
-- `checklist-at.html`
-- `carnet-atmp.html`
-- `recherche.html`
-- `stagiaires.html`
-- `lexique.html`
+Les ateliers ne comportent plus aucun calcul. Chacun commence par une diapo « contexte et rôles » (salarié·e, délégué·e syndical·e, élu·e CSE, direction jouée par le formateur, observateur·rices), suivie de la mise en situation :
+- « Nadia, en arrêt et sous pression » ;
+- « Martine et la lettre de la CPAM » ;
+- débat « Faute inexcusable » ;
+- « Permanence : quel recours ? » ;
+- « Le dossier de Thomas » ;
+- « Trois TMS sur la même ligne ».
 
-Ces pages n'ont pas été modifiées dans ce lot.
+## Autres pages du site corrigées
+
+- **Plafond des IJ AT/MP et gain journalier net :** mis à jour dans `faq-atmp.html`, `fiche-delegue.html`, `checklist-at.html`, `carnet-atmp.html`, `recherche.html`, `stagiaires.html`.
+- **Barème du capital, salaire minimum de la rente, réforme de 2026 :** mis à jour dans `faq-atmp.html`, `lexique.html`, `checklist-at.html`, `carnet-atmp.html`, `recherche.html`.
+- **Recours sur le taux :** « TCI » et « CNITAAT » remplacés par la commission médicale de recours amiable, puis le pôle social, pour un AT comme pour une MP (R.142-8 CSS).
+- **`calculateur-ij.html` :**
+  - IJ AT/MP : choix de la date de l'accident, plafond 108,62 € ou 400,82 €, limite du gain journalier net ;
+  - maladie : maintien employeur au-delà de 7 jours d'absence (D.1226-3 CT) ;
+  - rente : salaire minimum de 21 498,18 €, pris en compte en entier jusqu'à 42 996,35 €, pour un tiers jusqu'à 171 985,40 € ; capital selon le barème officiel ; mention de la part fonctionnelle.
+
+## Points non vérifiés laissés en l'état
+
+- « Rente non imposable » et « exonérée de CSG/CRDS » (FAQ, lexique, recherche, calculateur, présentation prévoyance, quiz prévoyance) : aucune source officielle n'était accessible pour le vérifier (le Code général des impôts n'était pas disponible).

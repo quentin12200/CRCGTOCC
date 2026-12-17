@@ -6,10 +6,10 @@
  */
 window.QUESTIONS_ATMP_J2 = [
   {
-    q: "Un salarié en arrêt AT gagne 2 433,60 € brut par mois. Combien touche-t-il d'IJ par jour pendant les 28 premiers jours ?",
-    choices: ["40,00 €", "48,00 €", "64,00 €", "80,00 €"],
+    q: "Pendant les 28 premiers jours d'un arrêt pour accident du travail, l'indemnité journalière de la CPAM est égale à…",
+    choices: ["50 % du salaire journalier, après 3 jours de carence", "60 % du salaire journalier, sans carence", "80 % du salaire journalier, après 7 jours", "100 % du salaire"],
     correct: 1,
-    explication: "Salaire journalier de base = 2 433,60 ÷ 30,42 = <strong>80 €</strong>. Du 1er au 28e jour : 60 % → <strong>48 €/jour</strong>. À partir du 29e jour, 80 % donnerait 64 €, mais l'IJ ne peut pas dépasser le gain journalier net (80 € − 21 % = 63,20 €) : ce sera <strong>63,20 €/jour</strong>. Pas de jour de carence en AT/MP."
+    explication: "<strong>60 %</strong> du salaire journalier du 1er au 28e jour, puis 80 % à partir du 29e jour, sans jour de carence (R.433-1, R.433-3 CSS). En maladie ordinaire : 50 % après 3 jours de carence."
   },
   {
     q: "Qui paie la journée de travail au cours de laquelle l'accident s'est produit ?",
@@ -30,10 +30,10 @@ window.QUESTIONS_ATMP_J2 = [
     explication: "En dessous de 10 % de taux professionnel : <strong>capital</strong> versé une fois ; sa part professionnelle est forfaitaire et ne dépend pas du salaire (4 108,25 € à 8 %, barème avril 2026). À partir de 10 % : rente viagère. Passer de 8 % à 10 % en contestant change donc tout."
   },
   {
-    q: "Taux d'incapacité permanente professionnelle de 30 %, salaire annuel de 30 000 €. Quelle est la part professionnelle de la rente, par an (sans faute inexcusable) ?",
-    choices: ["9 000 €", "4 500 €", "3 000 €", "13 500 €"],
+    q: "Depuis le 1er novembre 2026, la rente d'incapacité permanente AT/MP comprend…",
+    choices: ["Une seule part, calculée sur le salaire", "Une part professionnelle et une part fonctionnelle", "Uniquement une part fonctionnelle", "Une part versée par l'employeur"],
     correct: 1,
-    explication: "Jusqu'à 50 %, le taux est divisé par 2 : taux utile = <strong>15 %</strong>. Part professionnelle = 30 000 × 15 % = <strong>4 500 €/an</strong>. Depuis le 1er novembre 2026, une part fonctionnelle s'y ajoute."
+    explication: "La rente comprend une <strong>part professionnelle</strong> (perte de gains et incidence professionnelle) et une <strong>part fonctionnelle</strong> (déficit fonctionnel permanent), avec deux taux fixés par la CPAM (L.434-1 A, L.434-2 CSS)."
   },
   {
     q: "Quelle instance saisir en premier pour contester un taux d'IPP jugé trop bas ?",
