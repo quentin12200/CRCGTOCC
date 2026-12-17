@@ -586,6 +586,7 @@
     .insc-btn-ghost { background: transparent; color: var(--accent); border-color: var(--accent); }
     .insc-btn-ghost:hover { background: var(--accent); color: #fff; }
     .insc-btn-danger { background: transparent; color: var(--rouge); }
+    .insc-btn:disabled, .insc-btn:disabled:hover { opacity: .45; cursor: not-allowed; background: transparent; color: var(--texte-muted, #5A6A84); border-color: currentColor; }
     .insc-btn-danger:hover { color: #fff; }
     .insc-label { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-muted); margin-bottom: .3rem; }
     .insc-input { width: 100%; max-width: 360px; padding: .5rem .7rem; border: 2px solid var(--border); background: var(--fond); color: var(--texte); font-family: inherit; font-size: .9rem; }
@@ -1272,7 +1273,15 @@ document.addEventListener('DOMContentLoaded', function () {
   const $ = id => document.getElementById(id);
   const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  let session = '', url = '', inscrits = [], connus = new Set(), stop = null;
+  let session = '', url = '', inscrits = [], connus = new Set(), stop = null, autorise = false;
+  const BOUTONS_LISTE = ['insc-copier-emails', 'insc-csv', 'insc-vider'];
+  // Tant que la liste n'est pas lisible (compte formateur non connecté), on ne montre pas « 0 inscrit »
+  // et on désactive copie, export et suppression : sinon on croit que personne ne s'est inscrit.
+  function etatListe(ok) {
+    autorise = ok;
+    BOUTONS_LISTE.forEach(id => { $(id).disabled = !ok; $(id).title = ok ? '' : 'Connectez-vous d\'abord avec le compte formateur'; });
+    if (!ok) { $('insc-count').textContent = $('insc-count-grand').textContent = '—'; }
+  }
 
   function slug(t) {
     return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
@@ -1283,7 +1292,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!window.QRCode) { el.innerHTML = '<p style="line-height:1.4;font-size:.8rem;color:#5A6A84;max-width:180px">QR code indisponible hors connexion : utilisez le lien ci-dessous.</p>'; return; }
     new window.QRCode(el, { text: url, width: size, height: size, colorDark: '#1A1A1A', colorLight: '#FFFFFF', correctLevel: window.QRCode.CorrectLevel.M });
   }
-  function msg(t) { $('insc-msg').textContent = t; setTimeout(() => { if ($('insc-msg').textContent === t) $('insc-msg').textContent = ''; }, 3000); }
+  function msg(t, duree) { $('insc-msg').textContent = t; setTimeout(() => { if ($('insc-msg').textContent === t) $('insc-msg').textContent = ''; }, duree || 4000); }
 
   function render() {
     $('insc-count').textContent = $('insc-count-grand').textContent = inscrits.length;
@@ -1307,12 +1316,23 @@ document.addEventListener('DOMContentLoaded', function () {
     stop = onSnapshot(query(collection(db, 'inscriptions'), where('session', '==', session)), snap => {
       inscrits = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       $('insc-login').hidden = true;
+      etatListe(true);
       render();
-    }, () => {
+    }, err => {
       // Lecture refusée par les règles Firebase : il faut le compte formateur
       stop = null;
-      $('insc-login').hidden = false;
-      $('insc-liste').innerHTML = '<tr><td colspan="4" class="insc-vide">Connexion formateur requise pour afficher la liste.</td></tr>';
+      etatListe(false);
+      const user = auth.currentUser;
+      $('insc-login').hidden = !!user;
+      if (user && err && err.code === 'permission-denied') {
+        $('insc-liste').innerHTML = '<tr><td colspan="4" class="insc-vide">Le compte ' + esc(user.email) +
+          ' est connecté mais n\'a pas le droit de lire la liste. Dans la console Firebase, les règles Firestore doivent autoriser l\'identifiant (UID) ' +
+          esc(user.uid) + '.</td></tr>';
+      } else if (user) {
+        $('insc-liste').innerHTML = '<tr><td colspan="4" class="insc-vide">Lecture de la liste impossible (' + esc(err && err.code || 'erreur réseau') + '). Rechargez la page.</td></tr>';
+      } else {
+        $('insc-liste').innerHTML = '<tr><td colspan="4" class="insc-vide">Connectez-vous avec le compte formateur pour afficher les inscrits et leurs e-mails.</td></tr>';
+      }
     });
   }
 
@@ -1320,7 +1340,7 @@ document.addEventListener('DOMContentLoaded', function () {
   onAuthStateChanged(auth, user => {
     $('insc-compte').hidden = $('insc-deconnexion').hidden = !user;
     $('insc-compte-email').textContent = user ? user.email : '';
-    if (user && session) choisirSession($('insc-session').value);
+    if (session) choisirSession($('insc-session').value);
   });
   $('insc-login').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1328,7 +1348,11 @@ document.addEventListener('DOMContentLoaded', function () {
       await signInWithEmailAndPassword(auth, $('insc-login-email').value.trim(), $('insc-login-mdp').value);
       $('insc-login-mdp').value = '';
     } catch (ex) {
-      msg('Connexion refusée : vérifiez l\'email et le mot de passe du compte formateur.');
+      const c = ex && ex.code || '';
+      msg(c === 'auth/too-many-requests' ? 'Trop de tentatives : patientez quelques minutes avant de réessayer.'
+        : c === 'auth/network-request-failed' ? 'Pas de connexion à Internet : vérifiez le réseau et réessayez.'
+        : c === 'auth/operation-not-allowed' ? 'La connexion par e-mail et mot de passe n\'est pas activée dans la console Firebase.'
+        : 'Connexion refusée : vérifiez l\'e-mail et le mot de passe du compte formateur.', 8000);
     }
   });
   $('insc-deconnexion').onclick = () => signOut(auth).then(() => { msg('Déconnecté·e du compte formateur.'); choisirSession($('insc-session').value); });
@@ -1342,16 +1366,26 @@ document.addEventListener('DOMContentLoaded', function () {
   try { defaut = localStorage.getItem('cgt_insc_session') || ''; } catch (e) {}
   saisie.value = defaut || ('formation-' + new Date().toISOString().slice(0, 10));
   let t;
+  etatListe(false);
   saisie.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => choisirSession(saisie.value), 500); });
   choisirSession(saisie.value);
 
-  $('insc-copier-lien').onclick = () => navigator.clipboard.writeText(url).then(() => msg('Lien copié.'));
+  $('insc-copier-lien').onclick = () => {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(() => msg('Lien copié.'), () => window.prompt('Copiez le lien :', url));
+    else window.prompt('Copiez le lien :', url);
+  };
   $('insc-copier-emails').onclick = () => {
+    if (!autorise) return msg('Connectez-vous d\'abord avec le compte formateur pour voir les e-mails.');
     const l = emails();
     if (!l.length) return msg('Aucune adresse à copier.');
-    navigator.clipboard.writeText(l.join('; ')).then(() => msg(l.length + ' adresse(s) copiée(s) : à coller dans le champ « Cci » de votre messagerie.'));
+    const texte = l.join('; ');
+    const ok = () => msg(l.length + ' adresse(s) copiée(s) : à coller dans le champ « Cci » de votre messagerie.', 6000);
+    // Repli si le presse-papiers est refusé par le navigateur : sélection manuelle
+    const repli = () => { window.prompt('Copiez les adresses (Ctrl+C), puis collez-les dans le champ « Cci » :', texte); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, repli); else repli();
   };
   $('insc-csv').onclick = () => {
+    if (!autorise) return msg('Connectez-vous d\'abord avec le compte formateur pour exporter la liste.');
     if (!inscrits.length) return msg('Aucune inscription à exporter.');
     const cell = v => '"' + String(v || '').replace(/"/g, '""') + '"';
     const csv = '\ufeff' + ['Nom;Prénom;Email;Date'].concat(inscrits.map(i =>

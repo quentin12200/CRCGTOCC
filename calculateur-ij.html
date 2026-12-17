@@ -182,6 +182,14 @@ input[type=number]:focus,select:focus{border-color:var(--accent)}
       </div>
     </div>
 
+    <div class="field" id="field-date-at" style="display:none">
+      <label for="date-at">Date de l'accident ou de la maladie <span>(AT/MP)</span></label>
+      <select id="date-at">
+        <option value="new" selected>Depuis le 1er novembre 2026</option>
+        <option value="old">Jusqu'au 31 octobre 2026</option>
+      </select>
+    </div>
+
     <div class="field full">
       <button class="btn-calc" onclick="calculate()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="6" rx="1"/><path d="M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01"/></svg>
@@ -360,7 +368,9 @@ input[type=number]:focus,select:focus{border-color:var(--accent)}
     <h4>Hypothèses et limites du calcul</h4>
     <ul>
       <li>SDJB maladie = salaire brut × 3 ÷ 91,25 (hypothèse salaire constant sur 3 mois). SDJB AT/MP = brut ÷ 30,42 (dernier mois).</li>
-      <li>Plafonds 2026 : IJ maladie max 42,97 €/j (1,4 × SMIC juillet 2026, source ameli.fr) · IJ AT/MP j1–j28 max 240,49 €/j · IJ AT/MP j29+ max 320,66 €/j (PMSS 2026 = 4 005 €/mois).</li>
+      <li>Maladie : IJ = 50 % du SDJB, max 42,97 €/j (salaire retenu dans la limite de 1,4 SMIC) ; 3 jours de carence CPAM ; maintien employeur au-delà de 7 jours d'absence (D.1226-3 CT).</li>
+      <li>AT/MP : IJ = 60 % puis 80 % du SDJB, sans dépasser le gain journalier net (SDJB − 21 %, R.433-4 CSS). SDJB retenu au maximum 108,62 € pour un AT/MP survenu depuis le 1er novembre 2026 (IJ max 65,17 € puis 86,90 €/j), 400,82 € avant (IJ max 240,49 € puis 320,66 €/j) — R.433-2 CSS. Maintien employeur dès le 1er jour, sauf accident de trajet.</li>
+      <li>Sources : fiches service-public « Arrêt maladie : indemnités journalières » et « Accident du travail : indemnités journalières » (mise à jour du 1er novembre 2026).</li>
       <li>Maintien légal calculé en jours calendaires. Le salaire journalier de référence employeur = brut ÷ 30.</li>
       <li>Net estimé = montant brut × 0,78 pour la part employeur (cotisations salariales ~22 %) · montant IJ × 0,933 (CSG/CRDS 6,7 % uniquement).</li>
       <li>Ce calculateur n'intègre pas : temps partiel thérapeutique, longue maladie ALD, complément prévoyance, accord d'entreprise, dispositions spécifiques fonctionnaires ou régimes spéciaux.</li>
@@ -459,20 +469,20 @@ input[type=number]:focus,select:focus{border-color:var(--accent)}
           <div><div class="metric-val" id="ipp-eligibilite">—</div></div>
         </div>
         <div class="metric" id="ipp-capital-row" style="display:none">
-          <div><div class="metric-label">Capital unique indicatif</div><div class="metric-sub">Si IPP &lt; 10 % — estimation indicative</div></div>
+          <div><div class="metric-label">Capital — part professionnelle</div><div class="metric-sub">Barème forfaitaire au 1er avril 2026, indépendant du salaire</div></div>
           <div><div class="metric-val" id="ipp-capital">—</div></div>
         </div>
         <div class="metric">
-          <div class="metric-label">PASS 2026</div>
-          <div><div class="metric-val neutral">46 368 €</div></div>
+          <div class="metric-label">Salaire minimum retenu</div>
+          <div><div class="metric-val neutral">21 498,18 €</div></div>
         </div>
         <div class="metric">
-          <div class="metric-label">Plafond salaire (2×PASS)</div>
-          <div><div class="metric-val neutral">92 736 €</div></div>
+          <div class="metric-label">Pris en compte en entier jusqu'à</div>
+          <div><div class="metric-val neutral">42 996,35 €</div></div>
         </div>
         <div class="metric">
-          <div class="metric-label">Plancher salaire (½×PASS)</div>
-          <div><div class="metric-val neutral">23 184 €</div></div>
+          <div class="metric-label">Au-delà, pour un tiers jusqu'à</div>
+          <div><div class="metric-val neutral">171 985,40 €</div></div>
         </div>
       </div>
     </div>
@@ -497,10 +507,11 @@ input[type=number]:focus,select:focus{border-color:var(--accent)}
   <div class="hyp-box">
     <h4>Hypothèses du calcul rente IPP</h4>
     <ul>
-      <li>PASS 2026 = 46 368 €. Salaire de référence plafonné à 2×PASS = 92 736 € et au minimum à 0,5×PASS = 23 184 €.</li>
+      <li>Salaire annuel des 12 mois précédant l'arrêt : au minimum 21 498,18 € ; pris en compte en entier jusqu'à 42 996,35 €, pour un tiers entre 42 996,35 € et 171 985,40 €, pas au-delà (fiche service-public, avril 2026).</li>
       <li>Taux réduit (fraction SS) : pour IPP ≤ 50 % → IPP÷2 ; pour IPP &gt; 50 % → IPP − (100−IPP)÷2 (fraction supérieure augmentée de 50 %).</li>
-      <li>Rente annuelle brute = salaire de référence × taux réduit. Rente mensuelle = rente annuelle ÷ 12.</li>
-      <li>Capital indicatif (IPP &lt; 10 %) = salaire annuel × IPP × 0,5 — formule indicative, le montant exact est fixé par barème CPAM.</li>
+      <li>Résultat = <strong>part professionnelle</strong> de la rente (R.434-2 CSS) = salaire de référence × taux réduit. Versée chaque trimestre (chaque mois si le taux est d'au moins 50 %) ; le montant mensuel affiché est une moyenne.</li>
+      <li><strong>Réforme 2026 :</strong> depuis le 1er novembre 2026, une <strong>part fonctionnelle</strong> s'ajoute à la rente et au capital (L.434-1, L.434-2 CSS). Elle dépend du taux d'incapacité fonctionnelle et de l'âge, selon un barème fixé par arrêté : ce calculateur ne la calcule pas.</li>
+      <li>Capital (taux &lt; 10 %) : part professionnelle forfaitaire selon le barème au 1er avril 2026, de 483,39 € (1 %) à 4 833,20 € (9 %).</li>
       <li>Ce calcul ne tient pas compte des majorations (tierce personne, incapacité totale) ni des règles spécifiques aux régimes spéciaux.</li>
     </ul>
   </div>
@@ -510,10 +521,12 @@ input[type=number]:focus,select:focus{border-color:var(--accent)}
 </main>
 
 <script>
-const PMSS = 4005;
-const MAX_IJ_MAL = 42.97;  // plafond 2026 (1,4 × SMIC juillet 2026, source ameli.fr)
-const MAX_IJ_AT1 = 240.49;  // 60% × 3 plafonds SS journaliers (source ameli.fr 2026)
-const MAX_IJ_AT2 = 320.66; // 80% × 3 plafonds SS journaliers (source ameli.fr 2026)
+const MAX_IJ_MAL = 42.97;  // IJ maladie max 2026 (salaire retenu ≤ 1,4 SMIC) — fiche service-public
+// Salaire journalier de référence AT/MP retenu au maximum (R.433-2 CSS) :
+// 0,226 % du plafond annuel SS pour un AT/MP survenu depuis le 1er novembre 2026 (108,62 €),
+// 400,82 € pour un AT/MP survenu jusqu'au 31 octobre 2026 — fiche service-public du 01/11/2026.
+const MAX_SJR_AT = { new: 108.62, old: 400.82 };
+const TAUX_GAIN_NET = 0.79; // l'IJ AT/MP ne peut dépasser le gain journalier net = SJR − 21 % (R.433-4 CSS)
 
 let currentType = 'maladie';
 
@@ -521,6 +534,7 @@ function setType(t){
   currentType = t;
   document.getElementById('btnMal').classList.toggle('act', t==='maladie');
   document.getElementById('btnAt').classList.toggle('act', t==='atmp');
+  document.getElementById('field-date-at').style.display = t==='atmp' ? '' : 'none';
 }
 
 function fmt(n, dec=2){ return n.toLocaleString('fr-FR',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
@@ -551,7 +565,7 @@ function calculate(){
 
   let periods = [];
   let totalCPAM = 0, totalEmp = 0;
-  let sdjb, ijPerDay, ijLabel, carenceLabel;
+  let sdjb, ijPerDay, ijLabel, carenceLabel, ijP1 = 0, ijP2 = 0;
 
   if(type==='maladie'){
     sdjb = (brut*3)/91.25; // = brut/30.42 si salaire constant
@@ -559,49 +573,51 @@ function calculate(){
     ijLabel  = `50 % × ${fmt(sdjb)} (max 42,97 €/j)`;
     carenceLabel = '3 jours (délai de carence légal)';
 
+    // CPAM : 3 jours de carence. Employeur : maintien légal au-delà de 7 jours d'absence (D.1226-3 CT).
     const carence = Math.min(3, dur);
-    const effectiveDays = Math.max(0, dur - carence);
+    const empStart = 7;
+    if(carence>0) periods.push({label:'Carence CPAM (j1–j'+carence+')',days:carence,total:0,cpam:0,emp:0,cls:'carence'});
+    const ijOnlyEarly = Math.max(0, Math.min(dur, empStart) - carence);
+    if(ijOnlyEarly>0){
+      totalCPAM += ijPerDay*ijOnlyEarly;
+      periods.push({label:`IJ seules — délai de 7 jours avant le maintien employeur (j${carence+1}–j${carence+ijOnlyEarly})`,days:ijOnlyEarly,total:ijPerDay,cpam:ijPerDay,emp:0,cls:'beyond'});
+    }
+    const afterDays = Math.max(0, dur - empStart);
 
-    // Période carence
-    if(carence>0) periods.push({label:'Carence',days:carence,total:0,cpam:0,emp:0,cls:'carence'});
-
-    // Période 1 : 90% brut
-    const p1d = Math.min(maintien.p1, effectiveDays);
+    // Période 1 : 90 % brut
+    const p1d = Math.min(maintien.p1, afterDays);
     if(p1d>0){
       const targetDay = 0.9*dailyGross;
       const empDay = Math.max(0, targetDay - ijPerDay);
-      const receivedDay = ijPerDay + empDay;
-      const cpamTot = ijPerDay*p1d;
-      const empTot  = empDay*p1d;
-      totalCPAM += cpamTot; totalEmp += empTot;
-      periods.push({label:`90 % du brut (j${carence+1}–j${carence+p1d})`,days:p1d,total:receivedDay,cpam:ijPerDay,emp:empDay,cls:'p1'});
+      totalCPAM += ijPerDay*p1d; totalEmp += empDay*p1d;
+      periods.push({label:`90 % du brut (j${empStart+1}–j${empStart+p1d})`,days:p1d,total:ijPerDay+empDay,cpam:ijPerDay,emp:empDay,cls:'p1'});
     }
 
     // Période 2 : 2/3 brut
-    const p2d = Math.min(maintien.p2, Math.max(0, effectiveDays - maintien.p1));
+    const p2d = Math.min(maintien.p2, Math.max(0, afterDays - maintien.p1));
     if(p2d>0){
       const targetDay = (2/3)*dailyGross;
       const empDay = Math.max(0, targetDay - ijPerDay);
-      const cpamTot = ijPerDay*p2d;
-      const empTot  = empDay*p2d;
-      totalCPAM += cpamTot; totalEmp += empTot;
-      const start = carence+maintien.p1+1;
-      periods.push({label:`2/3 du brut (j${start}–j${start+p2d-1})`,days:p2d,total:(2/3)*dailyGross,cpam:ijPerDay,emp:empDay,cls:'p2'});
+      totalCPAM += ijPerDay*p2d; totalEmp += empDay*p2d;
+      const start = empStart+maintien.p1+1;
+      periods.push({label:`2/3 du brut (j${start}–j${start+p2d-1})`,days:p2d,total:ijPerDay+empDay,cpam:ijPerDay,emp:empDay,cls:'p2'});
     }
 
     // Période 3 : IJ seules
-    const p3d = Math.max(0, effectiveDays - maintien.p1 - maintien.p2);
+    const p3d = Math.max(0, afterDays - maintien.p1 - maintien.p2);
     if(p3d>0){
-      const cpamTot = ijPerDay*p3d;
-      totalCPAM += cpamTot;
-      const start = carence+maintien.p1+maintien.p2+1;
+      totalCPAM += ijPerDay*p3d;
+      const start = empStart+maintien.p1+maintien.p2+1;
       periods.push({label:`IJ seules — plus de maintien légal (j${start}+)`,days:p3d,total:ijPerDay,cpam:ijPerDay,emp:0,cls:'beyond'});
     }
 
   } else { // AT/MP
     sdjb = brut/30.42;
-    const ijP1 = Math.min(0.6*sdjb, MAX_IJ_AT1);
-    const ijP2 = Math.min(0.8*sdjb, MAX_IJ_AT2);
+    const regime = document.getElementById('date-at').value;
+    const sjrRetenu = Math.min(sdjb, MAX_SJR_AT[regime]);
+    const gainNet = sdjb*TAUX_GAIN_NET;
+    ijP1 = Math.min(0.6*sjrRetenu, gainNet);
+    ijP2 = Math.min(0.8*sjrRetenu, gainNet);
     ijLabel = `60 % j1–j28 / 80 % j29+ (pas de carence)`;
     carenceLabel = 'Aucune';
     ijPerDay = ijP2; // valeur de référence affichée (phase stable)
@@ -610,8 +626,8 @@ function calculate(){
     // On les découpe par tranches de jours en prenant le minimum de chaque frontière
     const boundaries = new Set([0, dur]);
     if(dur>28) boundaries.add(28);
-    if(maintien.p1>0) boundaries.add(maintien.p1);
-    if(maintien.p1+maintien.p2>0) boundaries.add(maintien.p1+maintien.p2);
+    if(maintien.p1>0 && maintien.p1<dur) boundaries.add(maintien.p1);
+    if(maintien.p1+maintien.p2>0 && maintien.p1+maintien.p2<dur) boundaries.add(maintien.p1+maintien.p2);
     const bArr = [...boundaries].sort((a,b)=>a-b);
 
     for(let k=0;k<bArr.length-1;k++){
@@ -656,7 +672,7 @@ function calculate(){
   document.getElementById('res-sdjb').textContent = fmt(sdjb)+' €';
   document.getElementById('sdjb-formula').textContent = type==='maladie' ? `${fmt(brut,0)} × 3 ÷ 91,25` : `${fmt(brut,0)} ÷ 30,42`;
   document.getElementById('res-carence').textContent = type==='maladie' ? '3 jours' : 'Aucune ✓';
-  document.getElementById('res-ij-day').textContent = type==='maladie' ? fmt(Math.min(0.5*sdjb,MAX_IJ_MAL)) : `${fmt(Math.min(0.6*sdjb,MAX_IJ_AT1))} (j1–28) / ${fmt(Math.min(0.8*sdjb,MAX_IJ_AT2))} (j29+)`;
+  document.getElementById('res-ij-day').textContent = type==='maladie' ? fmt(Math.min(0.5*sdjb,MAX_IJ_MAL)) : `${fmt(ijP1)} (j1–28) / ${fmt(ijP2)} (j29+)`;
   document.getElementById('res-ij-total').textContent = fmt(totalCPAM);
   document.getElementById('res-p1-days').textContent = maintien.p1 > 0 ? maintien.p1 : '—';
   document.getElementById('res-p2-days').textContent = maintien.p2 > 0 ? maintien.p2 : '—';
@@ -709,9 +725,13 @@ function calculate(){
 }
 
 // ── CALCULATEUR RENTE IPP ──────────────────────────────────────────
-const PASS_2026 = 46368;
-const PLAFOND_SAL = 2 * PASS_2026;   // 92 736 €
-const PLANCHER_SAL = 0.5 * PASS_2026; // 23 184 €
+// Salaire annuel pris en compte pour la rente (fiche service-public « incapacité permanente », avril 2026) :
+// minimum 21 498,18 € ; intégral jusqu'à 42 996,35 € ; pour un tiers jusqu'à 171 985,40 € ; rien au-delà.
+const PLANCHER_SAL = 21498.18;
+const SEUIL_SAL = 42996.35;
+const PLAFOND_SAL = 171985.40;
+// Capital (taux < 10 %) — part professionnelle, barème au 1er avril 2026 (fiche service-public)
+const BAREME_CAPITAL = {1:483.39,2:785.73,3:1148.17,4:1812.25,5:2295.79,6:2839.53,7:3443.42,8:4108.25,9:4833.20};
 
 function calculerIPP() {
   const ipp = parseFloat(document.getElementById('ipp-taux').value) || 0;
@@ -721,7 +741,8 @@ function calculerIPP() {
   if (salBrut <= 0) { alert('Veuillez saisir un salaire annuel brut.'); return; }
 
   // Salaire de référence : plafonné puis plancher
-  const salRef = Math.max(Math.min(salBrut, PLAFOND_SAL), PLANCHER_SAL);
+  let salRef = Math.max(salBrut, PLANCHER_SAL);
+  if (salRef > SEUIL_SAL) salRef = SEUIL_SAL + (Math.min(salRef, PLAFOND_SAL) - SEUIL_SAL) / 3;
 
   // Taux réduit
   let tauxReduit, formule;
@@ -733,7 +754,7 @@ function calculerIPP() {
     formule = `${fmt(ipp, 1)} % − (100 − ${fmt(ipp, 1)}) ÷ 2 (fraction > 50 %)`;
   }
 
-  const renteAnnuelle = salRef * (tauxReduit / 100);
+  const renteAnnuelle = ipp >= 10 ? salRef * (tauxReduit / 100) : 0;
   const renteMensuelle = renteAnnuelle / 12;
 
   // Affichage
@@ -749,9 +770,9 @@ function calculerIPP() {
   document.getElementById('ipp-d-taux-reduit').textContent = fmt(tauxReduit, 2) + ' %';
 
   let salNote = '';
-  if (salBrut > PLAFOND_SAL) salNote = `Plafonné à 2×PASS (${fmt(salBrut, 0)} € → ${fmt(PLAFOND_SAL, 0)} €)`;
-  else if (salBrut < PLANCHER_SAL) salNote = `Relevé au plancher ½×PASS (${fmt(salBrut, 0)} € → ${fmt(PLANCHER_SAL, 0)} €)`;
-  else salNote = 'Dans les limites plancher/plafond';
+  if (salBrut < PLANCHER_SAL) salNote = `Relevé au minimum légal (${fmt(salBrut, 0)} € → ${fmt(PLANCHER_SAL, 2)} €)`;
+  else if (salBrut > SEUIL_SAL) salNote = `Pris en compte pour un tiers au-delà de ${fmt(SEUIL_SAL, 2)} €` + (salBrut > PLAFOND_SAL ? ` et dans la limite de ${fmt(PLAFOND_SAL, 2)} €` : '');
+  else salNote = 'Pris en compte intégralement';
   document.getElementById('ipp-d-salaire-note').textContent = salNote;
   document.getElementById('ipp-d-salaire-ref').textContent = fmtE(salRef);
 
@@ -766,8 +787,8 @@ function calculerIPP() {
   } else {
     eligEl.textContent = 'IPP < 10 % → Capital unique';
     eligEl.className = 'metric-val';
-    const capital = salBrut * (ipp / 100) * 0.5;
-    document.getElementById('ipp-capital').textContent = fmtE(capital);
+    const capital = BAREME_CAPITAL[Math.floor(ipp)];
+    document.getElementById('ipp-capital').textContent = capital ? fmtE(capital) : '—';
     document.getElementById('ipp-capital-row').style.display = '';
   }
 

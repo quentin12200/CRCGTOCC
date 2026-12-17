@@ -4,836 +4,544 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Espace Stagiaire — Formation AT/MP CGT Occitanie</title>
+  <title>Espace stagiaire — Formation AT/MP CGT Occitanie</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --rouge: #E2001A; --rouge-dark: #B8001A; --jaune: #FFD200;
-      --accent: #1A5FAD; --accent-dark: #144D8E; --accent-muted: #E8F0FB;
-      --fond: #101620; --fond-card: #172033; --fond-hover: #1E2D47;
-      --texte: #E6ECF5; --texte-muted: #7D8FA8; --border: #253047; --border-card: #1E2D47;
-    }
-    :root[data-theme="light"] {
-      --accent: #1A5FAD; --accent-dark: #144D8E; --accent-muted: #E8F0FB;
-      --fond: #F4F6FA; --fond-card: #FFFFFF; --fond-hover: #EEF2F8;
-      --texte: #1A2540; --texte-muted: #5A6A84; --border: #D8DEE8; --border-card: #E4E9F2;
-    }
-    @media (prefers-color-scheme: light) {
-      :root:not([data-theme="dark"]) {
-        --accent: #1A5FAD; --fond: #F4F6FA; --fond-card: #FFFFFF; --fond-hover: #EEF2F8;
-        --texte: #1A2540; --texte-muted: #5A6A84; --border: #D8DEE8; --border-card: #E4E9F2;
-      }
-    }
-    :root[data-theme="dark"] {
-      --accent: #4A8FD4; --fond: #101620; --fond-card: #172033; --fond-hover: #1E2D47;
-      --texte: #E6ECF5; --texte-muted: #7D8FA8; --border: #253047; --border-card: #1E2D47;
-    }
-
-    /* ── Fond dynamique animé ── */
-    body {
-      color: var(--texte);
-      font-family: 'Archivo', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transition: color .3s;
-      position: relative;
-      background: var(--fond);
-    }
-    #aurora-canvas { position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%; }
-    @media print{#aurora-canvas{display:none}}
-    @keyframes bgShift {
-      0%,100% { background-position: 0% 50%; }
-      33%      { background-position: 100% 0%; }
-      66%      { background-position: 50% 100%; }
-    }
-
-    header {
-      background: var(--rouge);
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,.18);
-    }
-    .logo-wrap { flex-shrink: 0; height: 64px; display: flex; align-items: center; }
-    .logo-wrap img { height: 64px; width: auto; background: white; padding: 4px 6px; }
-    .header-divider { width: 2px; height: 48px; background: rgba(255,255,255,.3); flex-shrink: 0; }
-    .header-title { flex: 1; }
-    .header-title h1 { font-family: 'Anton', sans-serif; font-size: 1.2rem; letter-spacing: .04em; color: #fff; line-height: 1.2; }
-    .header-title span { font-size: .78rem; color: #fff; font-weight: 400; }
-    .access-badge {
-      font-size: .68rem; color: #1A1A1A; background: #FFD200;
-      padding: .3rem .65rem; white-space: nowrap; letter-spacing: .04em; font-weight: 700;
-    }
-    /* Dark mode toggle */
-    .theme-toggle {
-      width: 32px; height: 32px; border-radius: 50%; border: none;
-      background: rgba(255,255,255,.15); cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; transition: background .15s;
-    }
-    .theme-toggle:hover { background: rgba(255,255,255,.28); }
-    .theme-toggle svg { display: block; }
-    .icon-moon { display: block; }
-    .icon-sun  { display: none; }
-    [data-theme="dark"] .icon-moon { display: none; }
-    [data-theme="dark"] .icon-sun  { display: block; }
-
-    .stripe { height: 5px; background: var(--jaune); }
-
-    /* ── HERO ── */
-    .hero { position: relative; height: 280px; overflow: hidden; display: flex; align-items: flex-end; }
-    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
-    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,10,10,.80) 35%, rgba(226,0,26,.4) 100%); }
-    .hero-content { position: relative; z-index: 2; padding: 2rem 2.5rem 2rem; max-width: 660px; }
-    .hero-kicker { font-size: .65rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--jaune); margin-bottom: .5rem; }
-    .hero-title { font-family: 'Anton', sans-serif; font-size: clamp(1.6rem, 3.5vw, 2.6rem); color: #fff; line-height: 1.1; letter-spacing: .02em; margin-bottom: .6rem; }
-    .hero-sub { font-size: .85rem; color: #fff; line-height: 1.6; max-width: 480px; }
-    .hero-stripe { height: 5px; background: var(--jaune); }
-
-    /* ── CARD ICON ── */
-    .card-icon {
-      width: calc(100% + 3rem);
-      height: 110px;
-      margin: -1.5rem -1.5rem 1rem -1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-bottom: 3px solid rgba(0,0,0,.15);
-    }
-    .card-icon svg {
-      width: 56px;
-      height: 56px;
-      filter: drop-shadow(0 2px 8px rgba(0,0,0,.3));
-    }
-
-    @media (max-width: 520px) { .hero { height: 220px; } .hero-content { padding: 1.25rem 1rem 1.5rem; } }
-
-    main { flex: 1; max-width: 980px; width: 100%; margin: 0 auto; padding: 2.5rem 1.5rem 2rem; }
-
-    .welcome-box {
-      background: var(--fond-card); border-left: 5px solid var(--rouge);
-      padding: 1.1rem 1.4rem; margin-bottom: 2rem;
-      display: flex; align-items: flex-start; gap: 1rem;
-    }
-    .welcome-box .icon { font-size: 1.8rem; flex-shrink: 0; }
-    .welcome-box h2 { font-family: 'Anton', sans-serif; font-size: 1rem; letter-spacing: .04em; color: var(--rouge); margin-bottom: .25rem; }
-    .welcome-box p { font-size: .85rem; color: var(--texte-muted); line-height: 1.6; }
-    .welcome-box .welcome-cgt { color: #C40017; }
-
-    /* ── SEARCH ── */
-    .search-wrap {
-      position: relative;
-      margin-bottom: 1.75rem;
-    }
-    .search-wrap .search-icon {
-      position: absolute; left: .85rem; top: 50%; transform: translateY(-50%);
-      pointer-events: none; color: var(--accent);
-    }
-    #search-modules {
-      width: 100%; padding: .7rem 1rem .7rem 2.8rem;
-      border: 1.5px solid var(--border-card); border-radius: 6px;
-      background: var(--fond-card); color: var(--texte);
-      font-family: 'Archivo', sans-serif; font-size: .9rem;
-      outline: none; transition: border-color .15s;
-    }
-    #search-modules::placeholder { color: var(--texte-muted); }
-    #search-modules:focus { border-color: var(--accent); }
-    .no-results {
-      display: none; text-align: center; padding: 2rem 1rem;
-      color: var(--texte-muted); font-size: .9rem; font-style: italic;
-    }
-
-    .section-label {
-      font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-      color: var(--accent); margin-bottom: 1.25rem; display: flex; align-items: center; gap: .7rem;
-    }
-    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-
-    .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem; }
-    .card {
-      background: var(--fond-card); border: 1px solid var(--border-card);
-      border-radius: 10px; padding: 1.5rem;
-      display: flex; flex-direction: column; gap: .8rem;
-      box-shadow: 0 2px 8px rgba(26,95,173,.07); transition: box-shadow .2s, transform .2s, border-color .2s, opacity .45s ease;
-      opacity: 0; transform: translateY(28px); overflow: hidden;
-    }
-    .card.visible { opacity: 1; transform: none; }
-    .card:hover { box-shadow: 0 8px 28px rgba(26,95,173,.14); transform: translateY(-3px); border-color: var(--accent); }
-    .card-meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-    .tag-duree { background: var(--accent-muted); color: var(--accent); font-size: .65rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .2rem .55rem; border-radius: 4px; }
-    .tag-type { font-size: .65rem; color: var(--texte-muted); letter-spacing: .05em; text-transform: uppercase; }
-    .card h2 { font-family: 'Anton', sans-serif; font-size: 1.2rem; letter-spacing: .02em; color: var(--texte); line-height: 1.3; }
-    .card p { font-size: .875rem; color: var(--texte-muted); line-height: 1.65; flex: 1; }
-    .btn-ouvrir {
-      display: inline-flex; align-items: center; gap: .45rem;
-      background: var(--accent); color: #fff; font-family: 'Archivo', sans-serif;
-      font-size: .8rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
-      text-decoration: none; padding: .65rem 1.1rem; border-radius: 6px; align-self: flex-start; transition: background .15s, transform .15s;
-    }
-    .btn-ouvrir:hover { background: var(--accent-dark); transform: translateY(-1px); }
-
-    .ressources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .ressource-group { margin-bottom: 2rem; }
-    .ressource-group-header { display: flex; align-items: center; gap: .6rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: .9rem; }
-    .ressource-group-header::after { content: ''; flex: 1; height: 2px; background: linear-gradient(to right, var(--accent) 0%, transparent 100%); opacity: .25; border-radius: 1px; }
-    .ressource-group-header svg { flex-shrink: 0; opacity: .8; }
-    .ressource-item {
-      display: flex; align-items: center; gap: .9rem;
-      background: var(--fond-card); border: 1px solid var(--border-card);
-      border-left: 3px solid var(--border); padding: .9rem 1rem;
-      text-decoration: none; color: var(--texte);
-      transition: border-left-color .15s, box-shadow .15s, opacity .45s ease, transform .45s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,.04);
-      opacity: 0; transform: translateY(28px);
-    }
-    .ressource-item.visible { opacity: 1; transform: none; }
-    .ressource-item { border-left: 3px solid var(--accent); }
-    .ressource-item:hover { border-left-color: var(--accent-dark); box-shadow: 0 2px 8px rgba(26,95,173,.12); }
-    .ressource-icon { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--fond-hover); border: 1px solid var(--border); }
-    .ressource-icon svg { color: var(--accent); }
-    .ressource-text { flex: 1; }
-    .ressource-name { font-size: .875rem; font-weight: 600; color: var(--texte); display: block; line-height: 1.3; }
-    .ressource-desc { font-size: .72rem; color: var(--texte-muted); margin-top: .1rem; }
-
-    footer { border-top: 1px solid var(--border); background: var(--fond-card); padding: 1.1rem 1.5rem; text-align: center; font-size: .73rem; color: var(--texte-muted); }
-    footer strong { color: var(--rouge); }
-
-    /* ── BACK TO TOP ── */
-    #back-to-top {
-      position: fixed; bottom: 2rem; right: 2rem;
-      width: 44px; height: 44px; border-radius: 50%;
-      background: var(--accent); border: none; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(26,95,173,.35);
-      opacity: 0; pointer-events: none;
-      transition: opacity .25s, transform .25s, background .15s;
-      z-index: 999;
-    }
-    #back-to-top.visible { opacity: 1; pointer-events: auto; }
-    #back-to-top:hover { background: var(--accent-dark); transform: translateY(-2px); }
-
-    @media (max-width: 520px) {
-      header { padding: .85rem 1rem; gap: .85rem; }
-      .logo-wrap img { height: 48px; }
-      .logo-wrap { height: 48px; }
-      .access-badge { display: none; }
-      main { padding: 1.75rem 1rem 1.5rem; }
-      .card { padding: 1.25rem; }
-    }
-  
-    /* Accessibilité : texte blanc lisible sur les boutons bleus en thème sombre (contraste ≥ 4,5:1) */
-    :root[data-theme="dark"] .btn-ouvrir { background-color: #2E6DB4; border-color: #2E6DB4; }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-ouvrir { background-color: #2E6DB4; border-color: #2E6DB4; } }
-
-    /* Accessibilité : rouge et bleu éclaircis sur fond sombre (contraste ≥ 4,5:1) */
-    :root[data-theme="dark"] .welcome-box h2, :root[data-theme="dark"] .welcome-box .welcome-cgt, :root[data-theme="dark"] footer:not(.cgt-footer) strong { color: #FF6B7D; }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .welcome-box h2, :root:not([data-theme="light"]) .welcome-box .welcome-cgt, :root:not([data-theme="light"]) footer:not(.cgt-footer) strong { color: #FF6B7D; } }
-</style>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#E2001A">
+  <!-- Thème et réglages de lecture appliqués avant l'affichage, pour éviter un flash -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var t = localStorage.getItem('cgt_theme');
+      if (t === 'dark' || t === 'light') d.setAttribute('data-theme', t);
+      else if (window.matchMedia('(prefers-color-scheme: dark)').matches) d.setAttribute('data-theme', 'dark');
+      try {
+        var p = JSON.parse(localStorage.getItem('cgt_lecture') || '{}');
+        if (p.taille) d.setAttribute('data-taille', p.taille);
+        if (p.facile) d.classList.add('lecture-facile');
+        if (p.contraste) d.classList.add('contraste');
+        if (p.calme) d.classList.add('calme');
+      } catch (e) {}
+    })();
+  </script>
+  <script>if(localStorage.getItem('cgt_stagiaire_auth')!=='ok'&&localStorage.getItem('cgt_auth')!=='ok'){location.replace('/login-stagiaire.html?from='+encodeURIComponent(location.pathname));}</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --rouge: #E2001A; --rouge-fonce: #A80014; --jaune: #FFD200;
+      --encre: #1C1C1C; --texte: #1C1C1C; --texte-doux: #4A4F57;
+      --fond: #F2F3F5; --surface: #FFFFFF; --trait: #D5D8DD;
+      --lien: #A80014; --focus: #1A5FAD;
+      --base: 18px;
+      font-size: var(--base);
+    }
+    :root[data-theme="dark"] {
+      --texte: #EEF0F3; --texte-doux: #B9BFC8;
+      --fond: #14161A; --surface: #1E2127; --trait: #353A43;
+      --lien: #FF8A96; --focus: #7FB2FF;
+    }
+    :root[data-taille="2"] { --base: 21px; }
+    :root[data-taille="3"] { --base: 24px; }
+    :root.contraste { --texte: #000; --texte-doux: #000; --fond: #FFF; --surface: #FFF; --trait: #000; --lien: #8A0010; }
+    :root.contraste[data-theme="dark"] { --texte: #FFF; --texte-doux: #FFF; --fond: #000; --surface: #000; --trait: #FFF; --lien: #FFD200; }
+    :root.lecture-facile body { letter-spacing: .03em; word-spacing: .12em; line-height: 1.85; }
+    :root.lecture-facile .desc, :root.lecture-facile .intro { max-width: 52ch; }
+    :root.calme *, :root.calme *::before, :root.calme *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    body {
+      margin: 0; background: var(--fond); color: var(--texte);
+      font-family: 'Atkinson Hyperlegible', 'Archivo', system-ui, sans-serif;
+      font-size: 1rem; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column;
+    }
+    a { color: var(--lien); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: -999px; top: 0; background: var(--jaune); color: #000; padding: .6rem 1rem; z-index: 100; font-weight: 700; }
+    .skip:focus { left: 1rem; top: 1rem; }
+
+    /* ── En-tête (identique aux autres pages du site) ── */
+    header.site {
+      background: var(--rouge); color: #fff; display: flex; align-items: center; gap: 1rem;
+      padding: .7rem 1.25rem; flex-wrap: wrap;
+    }
+    header.site img { height: 46px; width: auto; display: block; border-radius: 3px; }
+    header.site .titre { flex: 1; min-width: 12rem; }
+    header.site .titre strong { display: block; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 1.1rem; letter-spacing: .03em; line-height: 1.2; }
+    header.site .titre span { font-size: .78rem; }
+    header.site .actions { display: flex; gap: .5rem; align-items: center; }
+    .btn-entete {
+      color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.6); border-radius: 6px;
+      padding: .45rem .8rem; font: inherit; font-size: .85rem; font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; min-height: 44px;
+    }
+    .btn-entete:hover { background: rgba(255,255,255,.15); }
+    .liseré { height: 6px; background: var(--jaune); }
+
+    /* ── Confort de lecture ── */
+    .confort {
+      background: var(--surface); border-bottom: 1px solid var(--trait);
+    }
+    .confort-inner {
+      max-width: 1080px; margin: 0 auto; padding: .55rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; font-size: .85rem;
+    }
+    .confort summary {
+      max-width: 1080px; margin: 0 auto; padding: .6rem 1.25rem; cursor: pointer; font-weight: 700; font-size: .9rem;
+      display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; list-style: none; min-height: 44px;
+    }
+    .confort summary::-webkit-details-marker { display: none; }
+    .confort summary::before { content: ""; width: .55rem; height: .55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+    .confort[open] summary::before { transform: rotate(45deg); }
+    .confort summary .sous { font-weight: 400; color: var(--texte-doux); font-size: .85rem; flex-basis: 100%; padding-left: 1.15rem; }
+    .confort[open] summary .sous { display: none; }
+    .confort-inner { padding-top: 0; }
+    @media (min-width: 900px) {
+      .confort summary { display: none; }
+      .confort-inner { padding-top: .55rem; }
+      .confort-inner::before { content: "Confort de lecture"; font-weight: 700; }
+    }
+    .groupe-tailles { display: inline-flex; border: 1px solid var(--trait); border-radius: 6px; overflow: hidden; }
+    .groupe-tailles button { border: 0; border-right: 1px solid var(--trait); background: transparent; color: var(--texte); font: inherit; font-weight: 700; padding: .3rem .7rem; min-height: 44px; min-width: 44px; cursor: pointer; }
+    .groupe-tailles button:last-child { border-right: 0; }
+    .groupe-tailles button[aria-pressed="true"] { background: var(--encre); color: #fff; }
+    :root[data-theme="dark"] .groupe-tailles button[aria-pressed="true"] { background: var(--jaune); color: #000; }
+    .bascule { display: inline-flex; align-items: center; gap: .45rem; background: transparent; border: 0; color: var(--texte); font: inherit; cursor: pointer; padding: .3rem .2rem; min-height: 44px; }
+    .bascule .pastille { width: 2.1rem; height: 1.2rem; border-radius: 1rem; background: var(--trait); position: relative; flex-shrink: 0; }
+    .bascule .pastille::after { content: ""; position: absolute; top: .15rem; left: .15rem; width: .9rem; height: .9rem; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+    .bascule[aria-pressed="true"] .pastille { background: var(--rouge); }
+    .bascule[aria-pressed="true"] .pastille::after { left: 1.05rem; }
+
+    main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 2.25rem 1.25rem 3rem; }
+
+    /* ── Accueil : la question ── */
+    .accueil h1 {
+      font-family: 'Anton', sans-serif; font-weight: 400; letter-spacing: .01em;
+      font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.05; margin: 0 0 .75rem; color: var(--texte);
+    }
+    .accueil h1 .trait-jaune { box-shadow: inset 0 -.28em 0 var(--jaune); }
+    :root[data-theme="dark"] .accueil h1 .trait-jaune { box-shadow: inset 0 -.28em 0 rgba(255,210,0,.55); }
+    .intro { font-size: 1.05rem; color: var(--texte-doux); max-width: 62ch; margin: 0 0 1.75rem; }
+
+    .choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr)); gap: .85rem; margin: 0; padding: 0; list-style: none; }
+    .choix button {
+      width: 100%; height: 100%; text-align: left; cursor: pointer; font: inherit; color: var(--texte);
+      background: var(--surface); border: 2px solid var(--trait); border-left: 8px solid var(--jaune);
+      border-radius: 8px; padding: 1rem 1.1rem 1.05rem; display: grid; grid-template-columns: 2.6rem 1fr; gap: .1rem .85rem; align-items: start;
+    }
+    .choix button:hover { border-color: var(--encre); border-left-color: var(--rouge); }
+    :root[data-theme="dark"] .choix button:hover { border-color: var(--texte); }
+    .choix button[aria-expanded="true"] { border-color: var(--rouge); border-left-color: var(--rouge); background: var(--surface); box-shadow: 0 0 0 2px var(--rouge) inset; }
+    .choix .picto { grid-row: span 2; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--rouge); color: #fff; display: grid; place-items: center; }
+    .choix .picto svg { width: 1.4rem; height: 1.4rem; }
+    .choix .q { font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+    .choix .r { font-size: .88rem; color: var(--texte-doux); line-height: 1.45; }
+
+    /* ── Parcours ── */
+    .parcours { margin-top: 1.5rem; background: var(--surface); border: 2px solid var(--rouge); border-radius: 10px; padding: 1.4rem 1.4rem 1.2rem; }
+    .parcours[hidden] { display: none; }
+    .parcours-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .3rem; }
+    .parcours h2 { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 1.55rem; margin: 0; line-height: 1.15; }
+    .parcours .chapo { color: var(--texte-doux); margin: .2rem 0 1rem; max-width: 62ch; }
+    .btn-ecoute { font: inherit; font-weight: 700; font-size: .88rem; color: var(--texte); background: transparent; border: 2px solid var(--texte); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+    .btn-ecoute[aria-pressed="true"] { background: var(--texte); color: var(--surface); }
+    .etapes { list-style: none; margin: 0; padding: 0; counter-reset: etape; }
+    .etapes li { counter-increment: etape; display: grid; grid-template-columns: 2.4rem 1fr; gap: .8rem; padding: .85rem 0; border-top: 1px solid var(--trait); }
+    .etapes li::before {
+      content: counter(etape); font-family: 'Anton', sans-serif; font-size: 1.25rem; color: #000; background: var(--jaune);
+      width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center;
+    }
+    .etapes a { font-weight: 700; font-size: 1.05rem; display: inline-block; padding: .55rem 0; margin: -.55rem 0 0; }
+    .etapes .desc { color: var(--texte-doux); margin: .15rem 0 0; font-size: .95rem; }
+
+    /* ── Bibliothèque ── */
+    .biblio { margin-top: 3rem; }
+    .biblio > h2 { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 1.9rem; margin: 0 0 .35rem; }
+    .biblio > p { color: var(--texte-doux); margin: 0 0 1.2rem; }
+    .outils-biblio { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin-bottom: 1.25rem; }
+    .champ-recherche { flex: 1 1 18rem; position: relative; }
+    .champ-recherche input {
+      width: 100%; font: inherit; color: var(--texte); background: var(--surface);
+      border: 2px solid var(--trait); border-radius: 8px; padding: .65rem .9rem .65rem 2.6rem; min-height: 48px;
+    }
+    .champ-recherche input:focus { border-color: var(--focus); outline: none; box-shadow: 0 0 0 3px rgba(26,95,173,.25); }
+    .champ-recherche svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--texte-doux); }
+    .filtres { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .filtres button {
+      font: inherit; font-size: .85rem; color: var(--texte); background: var(--surface); border: 1px solid var(--trait);
+      border-radius: 999px; padding: .35rem .85rem; cursor: pointer; min-height: 44px;
+    }
+    .filtres button[aria-pressed="true"] { background: var(--encre); color: #fff; border-color: var(--encre); }
+    :root[data-theme="dark"] .filtres button[aria-pressed="true"] { background: var(--jaune); color: #000; border-color: var(--jaune); }
+    .compte { font-size: .85rem; color: var(--texte-doux); margin: 0 0 .5rem; }
+
+    .famille { margin-bottom: 2rem; }
+    .famille h3 { font-size: 1.15rem; margin: 0 0 .2rem; display: flex; align-items: center; gap: .55rem; }
+    .famille h3::before { content: ""; width: .6rem; height: 1.15rem; background: var(--rouge); border-radius: 2px; }
+    .famille > p { margin: 0 0 .6rem; color: var(--texte-doux); font-size: .92rem; }
+    .liste { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--trait); border-radius: 10px; overflow: hidden; }
+    .liste li + li { border-top: 1px solid var(--trait); }
+    .liste a.ligne {
+      display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; align-items: center;
+      padding: .85rem 1.1rem; text-decoration: none; color: var(--texte);
+    }
+    .liste a.ligne:hover { background: rgba(255,210,0,.16); }
+    .liste .nom { font-weight: 700; font-size: 1.02rem; }
+    .liste .desc { grid-column: 1; color: var(--texte-doux); font-size: .92rem; line-height: 1.45; }
+    .liste .type { grid-column: 2; grid-row: 1 / span 2; font-size: .78rem; font-weight: 700; border-radius: 4px; padding: .2rem .5rem; white-space: nowrap; border: 1px solid currentColor; color: var(--texte-doux); }
+    .liste .type.diaporama { color: var(--rouge); }
+    :root[data-theme="dark"] .liste .type.diaporama { color: #FF8A96; }
+    .vide { padding: 1.25rem; background: var(--surface); border: 1px dashed var(--trait); border-radius: 10px; }
+
+    /* ── Aide ── */
+    .aide { margin-top: 2.5rem; background: var(--encre); color: #fff; border-radius: 10px; padding: 1.4rem 1.5rem; display: grid; gap: .4rem; }
+    .aide h2 { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 1.4rem; margin: 0; color: var(--jaune); }
+    .aide p { margin: 0; max-width: 64ch; }
+    .aide a { color: #fff; font-weight: 700; }
+    :root.contraste .aide { border: 2px solid var(--trait); }
+
+    @media (max-width: 640px) {
+      main { padding-top: 1.5rem; }
+      header.site .titre span { display: none; }
+      .btn-entete .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      header.site img { height: 40px; }
+      .liste a.ligne { grid-template-columns: 1fr; }
+      .liste .type { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .25rem; }
+      .parcours { padding: 1.1rem; }
+    }
+    @media print {
+      .confort, header.site .actions, .outils-biblio, .choix, .btn-ecoute { display: none !important; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
 </head>
 <body>
-<canvas id="aurora-canvas"></canvas>
-<script>
-(function(){
-  var canvas = document.getElementById('aurora-canvas');
-  var ctx = canvas.getContext('2d');
-  var W, H, dpr;
-  function resize() {
-    dpr = window.devicePixelRatio || 1;
-    W = canvas.width  = window.innerWidth  * dpr;
-    H = canvas.height = window.innerHeight * dpr;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-  var dark = function(){ return document.documentElement.getAttribute('data-theme') === 'dark'; };
-  var orbs = [
-    { bx:.18, by:.22, ax:.22, ay:.18, sx:1.3, sy:.9,  r:.48, cl:'rgba(226,0,26,ALPHA)',  cd:'rgba(226,0,26,ALPHA)'  },
-    { bx:.82, by:.78, ax:.18, ay:.22, sx:.8,  sy:1.4,  r:.44, cl:'rgba(255,180,0,ALPHA)', cd:'rgba(180,0,20,ALPHA)'  },
-    { bx:.50, by:.50, ax:.30, ay:.25, sx:1.1, sy:1.0,  r:.36, cl:'rgba(226,0,26,ALPHA)',  cd:'rgba(226,0,26,ALPHA)'  },
-    { bx:.15, by:.75, ax:.15, ay:.20, sx:1.2, sy:.7,   r:.32, cl:'rgba(255,140,0,ALPHA)', cd:'rgba(150,0,10,ALPHA)'  },
-    { bx:.85, by:.20, ax:.20, ay:.15, sx:.9,  sy:1.3,  r:.30, cl:'rgba(226,0,26,ALPHA)',  cd:'rgba(100,0,5,ALPHA)'   },
-  ];
-  var alphaLight = [.20, .22, .14, .16, .12];
-  var alphaDark  = [.60, .50, .35, .40, .28];
-  var t = 0;
-  var SPEEDS = [.00031, .00024, .00019, .00027, .00022];
-  var phases = orbs.map(function(_,i){ return i * 1.3; });
-  function draw() {
-    t++;
-    ctx.clearRect(0, 0, W, H);
-    var isDark = dark();
-    ctx.fillStyle = isDark ? '#0A0A0A' : '#FAF9F6';
-    ctx.fillRect(0, 0, W, H);
-    orbs.forEach(function(o, i) {
-      var tt = t * SPEEDS[i] * Math.PI * 2;
-      var px = (o.bx + Math.sin(tt + phases[i])        * o.ax) * W;
-      var py = (o.by + Math.cos(tt * o.sx + phases[i]) * o.ay) * H;
-      var rad = o.r * Math.min(W, H) * (1 + .12 * Math.sin(tt * o.sy * 2 + i));
-      var alpha = isDark ? alphaDark[i] : alphaLight[i];
-      var col = (isDark ? o.cd : o.cl).replace('ALPHA', alpha);
-      var g = ctx.createRadialGradient(px, py, 0, px, py, rad);
-      g.addColorStop(0,   col);
-      g.addColorStop(.5,  (isDark ? o.cd : o.cl).replace('ALPHA', alpha * .5));
-      g.addColorStop(1,   'transparent');
-      ctx.globalCompositeOperation = isDark ? 'screen' : 'multiply';
-      ctx.beginPath();
-      ctx.arc(px, py, rad, 0, Math.PI * 2);
-      ctx.fillStyle = g;
-      ctx.fill();
-    });
-    ctx.globalCompositeOperation = 'source-over';
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-</script>
+<a class="skip" href="#contenu">Aller au contenu</a>
 <script src="/assets/cgt-ui.js"></script>
-<!-- Theme init: before auth check to avoid flash -->
-<script>
-  (function(){
-    var t = localStorage.getItem('cgt_theme');
-    if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
-    else if(t === 'light') document.documentElement.setAttribute('data-theme','light');
-    else if(window.matchMedia('(prefers-color-scheme: dark)').matches)
-      document.documentElement.setAttribute('data-theme','dark');
-  })();
-</script>
-<script>if(localStorage.getItem('cgt_stagiaire_auth')!=='ok'&&localStorage.getItem('cgt_auth')!=='ok'){location.replace('/login-stagiaire.html?from='+encodeURIComponent(location.pathname));}</script>
 
-<header>
-  <div class="logo-wrap">
-    <img src="/assets/logo-cgt-occitanie-web.jpg" alt="CGT Comité Régional Occitanie">
+<header class="site">
+  <img src="/assets/logo-cgt-occitanie-web.jpg" alt="CGT Comité régional Occitanie">
+  <div class="titre">
+    <strong>Espace stagiaire</strong>
+    <span>Formation AT/MP — CGT Occitanie</span>
   </div>
-  <div class="header-divider"></div>
-  <div class="header-title">
-    <h1>Espace Stagiaire — Formation AT/MP</h1>
-    <span>CGT Occitanie — Comité Régional, secteur privé</span>
-  </div>
-  <div class="access-badge">Stagiaire</div>
-  <a href="/recherche.html" style="color:#fff;text-decoration:none;font-family:'Anton',sans-serif;font-size:.88rem;letter-spacing:.05em;padding:.3rem .75rem;border:1px solid rgba(255,255,255,.35);border-radius:4px;display:flex;align-items:center;gap:.4rem;white-space:nowrap" title="Recherche globale">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    Recherche
-  </a>
-  <button class="theme-toggle" id="theme-toggle" aria-label="Basculer le thème sombre/clair">
-    <!-- Moon icon (shown in light mode) -->
-    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-    </svg>
-    <!-- Sun icon (shown in dark mode) -->
-    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="5"/>
-      <line x1="12" y1="1" x2="12" y2="3"/>
-      <line x1="12" y1="21" x2="12" y2="23"/>
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-      <line x1="1" y1="12" x2="3" y2="12"/>
-      <line x1="21" y1="12" x2="23" y2="12"/>
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-    </svg>
-  </button>
-</header>
-<div class="stripe"></div>
-
-<div class="hero">
-  <img src="/assets/hero-stagiaire.webp" width="1600" height="549" fetchpriority="high" alt="Accompagnement CGT après un accident du travail">
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <div class="hero-kicker">Espace stagiaire — Formation AT/MP CGT Occitanie</div>
-    <div class="hero-title">Vos droits,<br>votre protection</div>
-    <p class="hero-sub">Un accident, une maladie professionnelle — vous n'êtes pas seul·e. Retrouvez ici les ressources pour comprendre, agir et défendre vos droits.</p>
-  </div>
-</div>
-<div class="hero-stripe"></div>
-
-<main>
-
-  <div class="welcome-box">
-    <div class="icon">📋</div>
-    <div>
-      <h2>Bienvenue dans votre espace de formation</h2>
-      <p>Retrouvez ici les supports de votre formation AT/MP CGT Occitanie : présentations, tableaux de maladies professionnelles, lexique et modèles de courriers. Ces documents sont réservés aux stagiaires de la session en cours.</p>
-      <p class="welcome-cgt" style="margin-top:.6rem;font-size:.85rem;font-weight:600">Cette formation ne vise pas seulement à vous informer — elle est là pour former des militants capables de défendre leurs collègues, d'exercer des droits, d'agir collectivement et de contester ce qui doit l'être.</p>
-    </div>
-  </div>
-
-  <!-- BANDEAU AGEFIPH -->
-  <a href="https://crcgt31-my.sharepoint.com/:p:/g/personal/q_leyrat_cgtoccitanie_fr/IQClJl0kbQW-QIR5L7Z8Jh5FAUHxCsSOYV7Qta1GGkSBfA8?e=qeQLud&download=1" download style="text-decoration:none">
-    <div style="background:#1A1A1A;border-left:6px solid var(--jaune);padding:1.25rem 1.5rem;margin-bottom:2rem;display:flex;align-items:center;gap:1.25rem;cursor:pointer;transition:opacity .15s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
-      <div style="background:var(--jaune);color:#1A1A1A;font-family:'Anton',sans-serif;font-size:1rem;padding:.4rem .75rem;white-space:nowrap;flex-shrink:0;line-height:1.3">À LA<br>UNE</div>
-      <div style="flex:1">
-        <div style="font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--jaune);margin-bottom:.3rem">Diaporama AGEFIPH — Nouveau</div>
-        <div style="font-family:'Anton',sans-serif;font-size:1.15rem;color:#fff;letter-spacing:.02em">Handicap &amp; Travail — Diaporama AGEFIPH</div>
-        <div style="font-size:.8rem;color:#aaa;margin-top:.25rem">Reconnaissance du handicap, RQTH, obligations employeur, OETH, aménagements de poste · PowerPoint</div>
-        <div style="font-size:.78rem;color:#FFD200;margin-top:.4rem;font-style:italic">Ces supports ont été adaptés à l'esprit de la formation syndicale CGT — votre rôle va au-delà de l'information.</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:.5rem;background:var(--rouge);color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:.65rem 1.1rem;white-space:nowrap;flex-shrink:0">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Télécharger
-      </div>
-    </div>
-  </a>
-
-  <!-- SEARCH BAR -->
-  <div class="search-wrap">
-    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-    </svg>
-    <input id="search-modules" type="search" aria-label="Rechercher un module ou une ressource" placeholder="Rechercher un module ou une ressource…" autocomplete="off">
-  </div>
-  <div class="no-results" id="no-results">Aucun module trouvé.</div>
-
-  <div class="section-label">Supports de formation</div>
-
-  <div class="modules-grid">
-
-    <div class="card">
-      <div class="card-icon" style="background:linear-gradient(135deg,#C40017 0%,#E2001A 100%);">
-  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M24 8C15.16 8 8 15.16 8 24s7.16 16 16 16 16-7.16 16-16S32.84 8 24 8z" stroke="white" stroke-width="2.5"/>
-    <path d="M24 15v9l6 3.5" stroke="#FFD200" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M18 8.5L14 5M30 8.5L34 5" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <rect x="20" y="30" width="8" height="3" rx="1.5" fill="white"/>
-    <path d="M21 36h6" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-</div>
-      <div class="card-meta">
-        <span class="tag-duree">2 jours</span>
-        <span class="tag-type">Présentation diaporama</span>
-      </div>
-      <h2>Accidents du Travail &amp; Maladies Professionnelles</h2>
-      <p>Régime AT/MP, reconnaissance, réparation, droits des accidentés et malades. Support complet de la formation.</p>
-      <a class="btn-ouvrir" href="/presentations/Presentation_AT-MP_CGT.html" target="_blank">
-        Ouvrir
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-icon" style="background:linear-gradient(135deg,#1A1A1A 0%,#2d2d2d 100%);">
-  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M24 6L8 14v10c0 9.5 6.8 18.4 16 20.8C33.2 42.4 40 33.5 40 24V14L24 6z" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M24 6L8 14v10c0 9.5 6.8 18.4 16 20.8" stroke="#FFD200" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M17 24l5 5 9-9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-</div>
-      <div class="card-meta">
-        <span class="tag-duree">1 jour</span>
-        <span class="tag-type">Présentation diaporama</span>
-      </div>
-      <h2>Prévention des risques — Diagnostic SST</h2>
-      <p>DUER, analyse des AT, plan de prévention, droits du CSE, droit d'alerte. Support de la journée prévention.</p>
-      <a class="btn-ouvrir" href="/presentations/Prevention_SST_CGT_Occitanie.html" target="_blank">
-        Ouvrir
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-icon" style="background:linear-gradient(135deg,#E2001A 0%,#8B0012 100%);">
-  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="24" cy="16" r="7" stroke="white" stroke-width="2.5"/>
-    <path d="M10 40c0-7.73 6.27-14 14-14s14 6.27 14 14" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M30 28l3 3 6-6" stroke="#FFD200" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-</div>
-      <div class="card-meta">
-        <span class="tag-duree">Demi-journée</span>
-        <span class="tag-type">Présentation diaporama</span>
-      </div>
-      <h2>Prévoyance &amp; Invalidité</h2>
-      <p>Garanties de prévoyance collective, régimes d'invalidité, incapacité de travail et complémentaires santé.</p>
-      <a class="btn-ouvrir" href="/presentations/Prevoyance_Invalidite_CGT_Occitanie.html" target="_blank">
-        Ouvrir
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-icon" style="background:linear-gradient(135deg,#1A1A1A 0%,#333 100%);">
-  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="10" y="6" width="28" height="36" rx="3" stroke="white" stroke-width="2.5"/>
-    <line x1="16" y1="14" x2="32" y2="14" stroke="#FFD200" stroke-width="2.5" stroke-linecap="round"/>
-    <line x1="16" y1="21" x2="32" y2="21" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <line x1="16" y1="27" x2="26" y2="27" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <line x1="16" y1="33" x2="28" y2="33" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <rect x="6" y="10" width="5" height="28" rx="2" fill="#FFD200"/>
-  </svg>
-</div>
-      <div class="card-meta">
-        <span class="tag-duree">Nouveau · Scrollable</span>
-        <span class="tag-type">Carnet de formation</span>
-      </div>
-      <h2>Carnet de formation AT/MP</h2>
-      <p>Version scrollable de la formation — projetez et scrollez librement selon votre groupe. Chaque partie : moment fort, développement, cas pratique, point syndical CGT.</p>
-      <a class="btn-ouvrir" href="/carnet-atmp.html">
-        Ouvrir
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="tag-duree">15 min</span>
-        <span class="tag-type">Quiz interactif</span>
-      </div>
-      <h2>Quiz AT/MP — Testez vos connaissances</h2>
-      <p>12 questions sur les accidents du travail et maladies professionnelles. Correction immédiate + explications après chaque réponse.</p>
-      <a class="btn-ouvrir" href="/quiz-atmp.html">
-        Démarrer
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-  </div>
-
-  <div class="section-label">Fonction publique — AT/MP des 3 versants</div>
-
-  <div class="modules-grid">
-
-    <div class="card">
-      <div class="card-icon" style="background:linear-gradient(135deg,#1565C0 0%,#1976D2 100%);">
-  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="8" y="20" width="32" height="20" rx="2" stroke="white" stroke-width="2.5"/>
-    <path d="M4 20h40" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M16 20V14l8-6 8 6v6" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
-    <rect x="20" y="30" width="8" height="10" rx="1" fill="#FFD200"/>
-    <rect x="12" y="27" width="5" height="5" rx="1" fill="white" opacity=".6"/>
-    <rect x="31" y="27" width="5" height="5" rx="1" fill="white" opacity=".6"/>
-    <line x1="24" y1="8" x2="24" y2="11" stroke="#FFD200" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-</div>
-      <div class="card-meta">
-        <span class="tag-duree">Demi-journée</span>
-        <span class="tag-type">Présentation diaporama</span>
-      </div>
-      <h2>AT/MP dans la Fonction Publique</h2>
-      <p>Accident de service, maladie professionnelle, droits et indemnisations dans les 3 versants (FPE, FPT, FPH). Spécificités par rapport au privé, rôle de la F3SCT, CNRACL.</p>
-      <a class="btn-ouvrir" href="/presentations/ATMP_Fonction_Publique_CGT.html" target="_blank">
-        Ouvrir
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-  </div>
-
-  <div class="section-label">Ressources Fonction Publique</div>
-
-  <div class="ressources-grid">
-    <a class="ressource-item" href="/guide-atmp-fp.html">
-      <div class="ressource-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      </div>
-      <div class="ressource-text">
-        <span class="ressource-name">Guide complet AT/MP Fonction Publique</span>
-        <span class="ressource-desc">3 versants · procédures · droits · statistiques · contacts</span>
-      </div>
+  <div class="actions">
+    <a class="btn-entete" href="/recherche.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+      <span class="txt">Rechercher sur le site</span>
     </a>
+    <button class="btn-entete" id="theme-toggle" type="button" aria-pressed="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span class="txt" id="theme-label">Mode sombre</span>
+    </button>
   </div>
+</header>
+<div class="liseré" aria-hidden="true"></div>
 
-  <div class="section-label">Outils pratiques</div>
-
-  <div class="modules-grid">
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="tag-duree">5 modules · 10 questions</span>
-        <span class="tag-type">Quiz interactifs</span>
-      </div>
-      <h2>Quiz de formation — Tous modules</h2>
-      <p>5 quiz QCM couvrant AT/MP, SST, Prévoyance, Handicap et Fonction Publique. Correction immédiate + explication + section "À retenir" par module.</p>
-      <a class="btn-ouvrir" href="/quiz/">
-        Accéder aux quiz
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+<details class="confort" id="confort">
+  <summary><span>Confort de lecture</span><span class="sous">taille du texte, contraste, animations</span></summary>
+  <div class="confort-inner">
+    <div class="groupe-tailles" role="group" aria-label="Taille du texte">
+      <button type="button" data-taille="1" aria-pressed="true" aria-label="Texte normal">A</button>
+      <button type="button" data-taille="2" aria-pressed="false" aria-label="Texte plus grand" style="font-size:1.1em">A</button>
+      <button type="button" data-taille="3" aria-pressed="false" aria-label="Texte très grand" style="font-size:1.25em">A</button>
     </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="tag-duree">Militant</span>
-        <span class="tag-type">Guide d'action rapide</span>
-      </div>
-      <h2>Je suis délégué — Que faire ?</h2>
-      <p>Chronologie d'action J0→2 mois, checklist interactive, script d'appel au collègue accidenté, tableau des droits clés et résolution des problèmes fréquents.</p>
-      <a class="btn-ouvrir" href="/fiche-delegue.html">
-        Ouvrir
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="tag-duree">Calcul</span>
-        <span class="tag-type">Simulateur interactif</span>
-      </div>
-      <h2>Calculateur IJ &amp; Maintien de salaire</h2>
-      <p>Estimez les indemnités journalières CPAM et le complément employeur en arrêt maladie ou AT/MP. Plafonds 2026 intégrés (42,97 €/j maladie · 240,49/320,66 €/j AT).</p>
-      <a class="btn-ouvrir" href="/calculateur-ij.html">
-        Calculer
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="tag-duree">AT · MP tableau · MP hors tableau</span>
-        <span class="tag-type">Guide complet dossier</span>
-      </div>
-      <h2>Monter son dossier AT / MP</h2>
-      <p>Guide point par point avec checklist interactive : déclaration, instruction CPAM, documents obligatoires, délais, recours, faute inexcusable. 3 voies couvertes : AT, MP via tableau, MP hors tableau (CRRMP).</p>
-      <a class="btn-ouvrir" href="/guide-dossier-atmp.html">
-        Ouvrir
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="tag-duree">Référence</span>
-        <span class="tag-type">FAQ</span>
-      </div>
-      <h2>Questions fréquentes AT/MP</h2>
-      <p>17 questions posées en formation avec réponses complètes et références légales. Filtres par thème, recherche plein texte.</p>
-      <a class="btn-ouvrir" href="/faq-atmp.html">
-        Consulter
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="tag-duree">10 étapes</span>
-        <span class="tag-type">Procédure chronologique</span>
-      </div>
-      <h2>Que faire en cas d'AT ?</h2>
-      <p>Chronologie complète de l'accident du travail à la consolidation. Qui fait quoi, dans quels délais : salarié, employeur, CPAM, médecin, CSE, CGT.</p>
-      <a class="btn-ouvrir" href="/procedure-at.html">
-        Ouvrir
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="tag-duree">5 statuts</span>
-        <span class="tag-type">Tableau comparatif</span>
-      </div>
-      <h2>Droits AT/MP selon le statut</h2>
-      <p>Comparatif CDI / CDD / Intérim / Fonctionnaire / Contractuel FP sur 10 thèmes : IJ, maintien de salaire, faute inexcusable, droit de retrait, protection contre le licenciement…</p>
-      <a class="btn-ouvrir" href="/comparatif-statuts.html">
-        Comparer
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="card-icon" style="background:linear-gradient(135deg,#E2001A 0%,#FFD200 100%);">
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-          <rect width="48" height="48" fill="none"/>
-          <rect x="10" y="8" width="28" height="34" rx="2" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="2"/>
-          <line x1="16" y1="16" x2="32" y2="16" stroke="white" stroke-width="2" stroke-linecap="round"/>
-          <line x1="16" y1="22" x2="32" y2="22" stroke="white" stroke-width="2" stroke-linecap="round"/>
-          <line x1="16" y1="28" x2="24" y2="28" stroke="white" stroke-width="2" stroke-linecap="round"/>
-          <path d="M28 32l3 3 5-5" stroke="#FFD200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="card-meta">
-        <span class="tag-duree">5 fiches</span>
-        <span class="tag-type">Imprimable A4</span>
-      </div>
-      <h2>Fiches mémo PDF</h2>
-      <p>Une fiche recto par module (AT/MP, SST, Prévoyance, Handicap, Fonction Publique). Format A4 optimisé impression, avec chiffres clés 2025, droits essentiels et contacts utiles.</p>
-      <a class="btn-ouvrir" href="/fiches-memo/">
-        Accéder
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </div>
-
+    <button type="button" class="bascule" data-option="facile" aria-pressed="false"><span class="pastille" aria-hidden="true"></span>Lecture facilitée</button>
+    <button type="button" class="bascule" data-option="contraste" aria-pressed="false"><span class="pastille" aria-hidden="true"></span>Contraste renforcé</button>
+    <button type="button" class="bascule" data-option="calme" aria-pressed="false"><span class="pastille" aria-hidden="true"></span>Sans animation</button>
   </div>
+</details>
 
-  <div class="section-label">Documents et ressources</div>
+<main id="contenu">
 
-  <!-- ── GROUPE 1 : Monter son dossier ── -->
-  <div class="ressource-group">
-    <div class="ressource-group-header">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      Monter son dossier
-    </div>
-    <div class="ressources-grid">
-      <a class="ressource-item" href="/guide-dossier-atmp.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Guide dossier AT / MP</span><span class="ressource-desc">AT · MP tableau · hors tableau — étapes + documents</span></div>
-      </a>
-      <a class="ressource-item" href="/carnet-atmp.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="9" y1="9" x2="15" y2="9"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Carnet de suivi AT/MP</span><span class="ressource-desc">Suivre votre dossier étape par étape</span></div>
-      </a>
-      <a class="ressource-item" href="/fiches.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Fiches mémo</span><span class="ressource-desc">Délais, barème IPP, invalidité — à imprimer</span></div>
-      </a>
-    </div>
-  </div>
+  <section class="accueil" aria-labelledby="titre-accueil">
+    <h1 id="titre-accueil">Par où voulez-vous <span class="trait-jaune">commencer&nbsp;?</span></h1>
+    <p class="intro">Choisissez la situation qui vous ressemble : on vous propose les documents utiles, dans l’ordre où les lire. Tous les supports de la formation sont aussi rangés plus bas.</p>
+    <ul class="choix" id="choix"></ul>
+    <section class="parcours" id="parcours" hidden tabindex="-1" aria-live="polite">
+      <div class="parcours-tete">
+        <h2 id="parcours-titre"></h2>
+        <button type="button" class="btn-ecoute" id="btn-ecoute" aria-pressed="false" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span>Écouter</span>
+        </button>
+      </div>
+      <p class="chapo" id="parcours-chapo"></p>
+      <ol class="etapes" id="parcours-etapes"></ol>
+    </section>
+  </section>
 
-  <!-- ── GROUPE 2 : Références juridiques ── -->
-  <div class="ressource-group">
-    <div class="ressource-group-header">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-      Références juridiques
+  <section class="biblio" aria-labelledby="titre-biblio">
+    <h2 id="titre-biblio">Tous les documents</h2>
+    <p>Diaporamas de la formation, fiches à imprimer, outils pour agir et quiz pour réviser.</p>
+    <div class="outils-biblio">
+      <div class="champ-recherche">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+        <label class="sr-only" for="recherche">Chercher un document</label>
+        <input id="recherche" type="search" placeholder="Chercher un document : rente, CSE, courrier…" autocomplete="off">
+      </div>
+      <div class="filtres" role="group" aria-label="Filtrer par type" id="filtres"></div>
     </div>
-    <div class="ressources-grid">
-      <a class="ressource-item" href="/veille-juridique.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Veille juridique AT/MP</span><span class="ressource-desc">Arrêts, décrets, circulaires — mis à jour automatiquement</span></div>
-      </a>
-      <a class="ressource-item" href="/jurisprudence.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Jurisprudence AT/MP</span><span class="ressource-desc">Arrêts clés Cour de cassation commentés CGT</span></div>
-      </a>
-      <a class="ressource-item" href="/maladies-pro.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Tableaux maladies professionnelles</span><span class="ressource-desc">99 tableaux régime général + commentaires CGT</span></div>
-      </a>
-      <a class="ressource-item" href="/lexique.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Lexique AT/MP &amp; Prévoyance</span><span class="ressource-desc">50+ définitions, recherche, imprimable</span></div>
-      </a>
-    </div>
-  </div>
+    <p class="compte" id="compte" aria-live="polite"></p>
+    <div id="familles"></div>
+  </section>
 
-  <!-- ── GROUPE 3 : Rédiger et agir ── -->
-  <div class="ressource-group">
-    <div class="ressource-group-header">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      Rédiger et agir
-    </div>
-    <div class="ressources-grid">
-      <a class="ressource-item" href="/generateur-courrier.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Générateur de courrier IA</span><span class="ressource-desc">Courrier personnalisé · 9 types · références légales</span></div>
-      </a>
-      <a class="ressource-item" href="/courriers.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Modèles de courriers fixes</span><span class="ressource-desc">4 lettres types AT/MP à adapter et envoyer</span></div>
-      </a>
-      <a class="ressource-item" href="/generateur-projet-vie.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Générateur Projet de Vie MDPH</span><span class="ressource-desc">Rédigez votre projet de vie MDPH guidé par IA</span></div>
-      </a>
-    </div>
-  </div>
-
-  <!-- ── GROUPE 4 : Formation et pédagogie ── -->
-  <div class="ressource-group">
-    <div class="ressource-group-header">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-      Formation et pédagogie
-    </div>
-    <div class="ressources-grid">
-      <a class="ressource-item" href="/exercices-atmp.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Exercices &amp; Ateliers AT/MP</span><span class="ressource-desc">Mises en situation, cas pratiques corrigés</span></div>
-      </a>
-      <a class="ressource-item" href="/argumentaire.html">
-        <div class="ressource-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-        <div class="ressource-text"><span class="ressource-name">Argumentaire syndical AT/MP</span><span class="ressource-desc">Arguments CGT pour la négociation et la formation</span></div>
-      </a>
-    </div>
-  </div>
-
+  <section class="aide" aria-labelledby="titre-aide">
+    <h2 id="titre-aide">Besoin d’aide ?</h2>
+    <p>Un mot ne vous parle pas ? Le <a href="/lexique.html">lexique</a> l’explique simplement. Une situation réelle à défendre ? Parlez-en à votre formateur·rice ou à votre union départementale CGT : on ne reste pas seul·e face à un dossier.</p>
+  </section>
 </main>
 
-<footer>
-  <strong>CGT</strong> Comité Régional Occitanie — Formation AT/MP secteur privé
-</footer>
-
-<!-- Back to top button -->
-<button id="back-to-top" aria-label="Retour en haut de page">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="18 15 12 9 6 15"/>
-  </svg>
-</button>
-
 <script>
-  // ── Dark mode toggle ──
-  var toggle = document.getElementById('theme-toggle');
-  toggle.addEventListener('click', function() {
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (isDark) {
-      document.documentElement.setAttribute('data-theme', 'light');
-      localStorage.setItem('cgt_theme', 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('cgt_theme', 'dark');
+(function () {
+  'use strict';
+  var root = document.documentElement;
+
+  /* ── Les documents ── */
+  var TYPES = {
+    diaporama: 'Diaporama', fiche: 'Fiche à imprimer', outil: 'Outil en ligne',
+    quiz: 'Quiz', guide: 'Guide', telechargement: 'À télécharger'
+  };
+  var DOCS = {
+    'atmp':        { t: 'Formation AT/MP en 2 jours', d: 'Le diaporama projeté pendant la formation : déclarer, faire reconnaître, être indemnisé, agir en CSE.', h: '/presentations/Presentation_AT-MP_CGT.html', k: 'déclaration reconnaissance indemnités rente faute inexcusable CSE', type: 'diaporama', f: 'formation' },
+    'carnet':      { t: 'Carnet de formation AT/MP', d: 'Toute la formation sur une seule page, pour relire à votre rythme.', h: '/carnet-atmp.html', type: 'guide', f: 'formation' },
+    'recours':     { t: 'Recours et contestations face à la CPAM', d: 'Contester un refus, un taux d’incapacité, une date de consolidation : délais et démarches.', h: '/presentations/Recours_Contestations_CPAM_CGT.html', k: 'rente IPP taux consolidation refus CRA CMRA tribunal pôle social délai', type: 'diaporama', f: 'formation' },
+    'sst':         { t: 'Prévention des risques au travail', d: 'Repérer les risques, le document unique, le rôle du CSE en santé et sécurité.', h: '/presentations/Prevention_SST_CGT_Occitanie.html', k: 'DUERP document unique risques prévention CSSCT', type: 'diaporama', f: 'formation' },
+    'prevoyance':  { t: 'Prévoyance et invalidité', d: 'Ce que paient la prévoyance et la Sécurité sociale quand on ne peut plus travailler.', h: '/presentations/Prevoyance_Invalidite_CGT_Occitanie.html', k: 'invalidité pension arrêt longue maladie mutuelle', type: 'diaporama', f: 'formation' },
+    'agefiph':     { t: 'Handicap et travail (Agefiph)', d: 'Reconnaissance du handicap, obligation d’emploi, aménagement de poste. Fichier PowerPoint.', h: 'https://crcgt31-my.sharepoint.com/:p:/g/personal/q_leyrat_cgtoccitanie_fr/IQClJl0kbQW-QIR5L7Z8Jh5FAUHxCsSOYV7Qta1GGkSBfA8?e=qeQLud&download=1', k: 'RQTH handicap OETH', type: 'telechargement', f: 'formation' },
+
+    'procedure':   { t: 'Que faire en cas d’accident du travail ?', d: 'Les 10 étapes, de l’accident à la reconnaissance.', h: '/procedure-at.html', k: 'DAT déclaration 24 heures 48 heures certificat médical', type: 'guide', f: 'agir' },
+    'checklist':   { t: 'Check-list « Accompagner un·e collègue »', d: 'Les bons réflexes à cocher après un accident. Le document à garder après la formation.', h: '/checklist-at.html', k: 'réflexes accident déclaration', type: 'outil', f: 'agir' },
+    'delegue':     { t: 'Je suis délégué·e : que faire ?', d: 'Ce qu’il faut faire, jour après jour, pour soutenir un·e collègue accidenté·e.', h: '/fiche-delegue.html', type: 'guide', f: 'agir' },
+    'dossier':     { t: 'Monter un dossier AT ou maladie professionnelle', d: 'Les pièces à réunir et les délais, étape par étape.', h: '/guide-dossier-atmp.html', k: 'pièces certificat CRRMP tableau', type: 'guide', f: 'agir' },
+    'courriers':   { t: 'Modèles de courriers', d: 'Quatre lettres types à adapter : employeur, CPAM, recours.', h: '/courriers.html', k: 'lettre modèle recours employeur CPAM', type: 'outil', f: 'agir' },
+    'generateur':  { t: 'Rédiger un courrier avec l’assistant', d: 'Répondez à quelques questions, l’outil prépare un courrier avec les bons articles de loi.', h: '/generateur-courrier.html', k: 'lettre courrier recours IA', type: 'outil', f: 'agir' },
+    'calculateur': { t: 'Calculer ses indemnités journalières', d: 'Ce que versent la CPAM et l’employeur pendant un arrêt, maladie ou accident du travail.', h: '/calculateur-ij.html', k: 'IJ indemnités journalières salaire rente capital IPP maintien de salaire argent', type: 'outil', f: 'agir' },
+    'statuts':     { t: 'Mes droits selon mon statut', d: 'Salarié·e du privé, fonctionnaire, contractuel·le : ce qui change.', h: '/comparatif-statuts.html', k: 'fonctionnaire contractuel privé', type: 'guide', f: 'agir' },
+    'mdph':        { t: 'Écrire son projet de vie pour la MDPH', d: 'Un assistant pour rédiger la partie la plus difficile du dossier MDPH.', h: '/generateur-projet-vie.html', k: 'handicap RQTH dossier', type: 'outil', f: 'agir' },
+
+    'handicap-cse':{ t: 'Handicap : ce que le CSE peut demander', d: 'Fiche pratique pour les élu·es : vos droits et les questions à poser en réunion.', h: '/fiches-memo/fiche-handicap-cse.html', k: 'CSE élu RQTH obligation d’emploi référent handicap BDESE', type: 'fiche', f: 'cse' },
+    'handicap':    { t: 'Fiche mémo Handicap et Agefiph', d: 'RQTH, aides, aménagement de poste, contacts utiles.', h: '/fiches-memo/fiche-handicap.html', k: 'RQTH Agefiph aménagement de poste', type: 'fiche', f: 'cse' },
+    'guide-hand':  { t: 'Guide CGT Handicap 2026', d: 'Le guide complet de la CGT sur le handicap au travail. PDF de 4,6 Mo.', h: '/documents/cgt_-_guide_handicap_2026_cmjn.pdf', k: 'handicap RQTH', type: 'telechargement', f: 'cse' },
+    'arg-accord':  { t: 'Argumentaire pour négocier un accord handicap', d: 'Les arguments CGT pour préparer la négociation. Fichier Word.', h: '/documents/Argumentaire_CGT_negociation_accord_handicap.docx', k: 'négociation accord handicap', type: 'telechargement', f: 'cse', dl: true },
+    'modele':      { t: 'Modèle d’accord handicap à compléter', d: 'Une base d’accord à remplir avec les revendications du syndicat. Fichier Word.', h: '/documents/Modele_CGT_accord_handicap_a_completer.docx', k: 'accord handicap négociation', type: 'telechargement', f: 'cse', dl: true },
+
+    'fp':          { t: 'AT/MP dans la fonction publique', d: 'Accident de service et maladie professionnelle pour les agent·es de l’État, des collectivités et des hôpitaux.', h: '/presentations/ATMP_Fonction_Publique_CGT.html', type: 'diaporama', f: 'fp' },
+    'guide-fp':    { t: 'Guide AT/MP fonction publique', d: 'Les démarches et les droits, versant par versant.', h: '/guide-atmp-fp.html', type: 'guide', f: 'fp' },
+    'fiche-fp':    { t: 'Fiche mémo fonction publique', d: 'L’essentiel à imprimer.', h: '/fiches-memo/fiche-atmp-fp.html', type: 'fiche', f: 'fp' },
+    'quiz-fp':     { t: 'Quiz fonction publique', d: 'Vérifiez vos connaissances sur le régime des agent·es.', h: '/quiz/quiz-fp.html', type: 'quiz', f: 'fp' },
+
+    'faq':         { t: 'Questions fréquentes', d: 'Les réponses courtes aux questions qu’on pose le plus souvent.', h: '/faq-atmp.html', k: 'rente IJ délais', type: 'guide', f: 'comprendre' },
+    'lexique':     { t: 'Lexique', d: 'Les mots compliqués expliqués simplement : consolidation, IPP, CRRMP…', h: '/lexique.html', k: 'définition mot vocabulaire rente IPP consolidation', type: 'guide', f: 'comprendre' },
+    'tableaux':    { t: 'Tableaux des maladies professionnelles', d: 'Retrouver le tableau qui correspond à une maladie et ses conditions.', h: '/maladies-pro.html', k: 'maladie professionnelle tableau TMS amiante', type: 'guide', f: 'comprendre' },
+    'jurisprudence':{ t: 'Décisions de justice utiles', d: 'Des décisions de la Cour de cassation, expliquées par la CGT.', h: '/jurisprudence.html', k: 'faute inexcusable cour de cassation tribunal', type: 'guide', f: 'comprendre' },
+    'veille':      { t: 'Ce qui change dans la loi', d: 'Les nouveaux textes et décisions sur les AT/MP.', h: '/veille-juridique.html', type: 'guide', f: 'comprendre' },
+
+    'fiches':      { t: 'Fiches mémo à imprimer', d: 'Une fiche recto par thème : AT/MP, prévention, prévoyance, handicap, fonction publique.', h: '/fiches-memo/', type: 'fiche', f: 'reviser' },
+    'memo':        { t: 'Délais et barèmes en un coup d’œil', d: 'Les délais à ne pas rater et les montants utiles.', h: '/fiches.html', k: 'rente capital barème IPP délais', type: 'fiche', f: 'reviser' },
+    'quiz-atmp':   { t: 'Quiz AT/MP', d: '12 questions, avec la correction expliquée après chaque réponse.', h: '/quiz-atmp.html', k: 'révision test', type: 'quiz', f: 'reviser' },
+    'quiz-tous':   { t: 'Tous les quiz', d: 'AT/MP, prévention, prévoyance, handicap, fonction publique, vie syndicale.', h: '/quiz/', type: 'quiz', f: 'reviser' },
+    'quiz-hand':   { t: 'Quiz handicap et emploi', d: 'Testez ce que vous savez sur le handicap au travail.', h: '/quiz/quiz-handicap.html', type: 'quiz', f: 'reviser' },
+    'exercices':   { t: 'Exercices et mises en situation', d: 'Des cas pratiques corrigés pour s’entraîner.', h: '/exercices-atmp.html', k: 'cas pratiques atelier', type: 'guide', f: 'reviser' },
+    'argumentaire':{ t: 'Argumentaire syndical AT/MP', d: 'Les arguments CGT, diapo par diapo.', h: '/argumentaire.html', type: 'guide', f: 'reviser' },
+    'evaluation':  { t: 'Donner mon avis sur la formation', d: 'Le questionnaire à remplir en fin de session. Il prend 3 minutes.', h: '/evaluation-formation.html', k: 'avis questionnaire satisfaction', type: 'outil', f: 'reviser' }
+  };
+  var FAMILLES = [
+    { id: 'formation',  titre: 'Les supports de formation', p: 'Les diaporamas projetés en salle et le carnet pour relire.' },
+    { id: 'agir',       titre: 'Agir pour un·e collègue', p: 'Les démarches, les courriers et les calculs, quand il faut aider quelqu’un.' },
+    { id: 'cse',        titre: 'Élu·es CSE et handicap', p: 'Pour défendre le maintien dans l’emploi et négocier dans l’entreprise.' },
+    { id: 'fp',         titre: 'Fonction publique', p: 'Pour les agent·es de l’État, des collectivités et des hôpitaux.' },
+    { id: 'comprendre', titre: 'Comprendre les règles', p: 'Les définitions, les textes et les décisions de justice.' },
+    { id: 'reviser',    titre: 'Réviser et donner son avis', p: 'Fiches, quiz et exercices pour garder ce qu’on a appris.' }
+  ];
+
+  /* ── Les parcours : une situation, des documents dans l'ordre ── */
+  var PICTOS = {
+    livre: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5"/>',
+    aide: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+    courrier: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    cse: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M14 14.3A6 6 0 0 1 22 20"/>',
+    poste: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M12 11v5M9.5 13.5h5"/>',
+    public: '<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6"/><path d="M2 10 12 3l10 7z"/>'
+  };
+  var PARCOURS = [
+    { id: 'collegue', picto: 'aide', q: 'Un·e collègue vient d’avoir un accident', r: 'Les bons réflexes, le dossier, les courriers.',
+      chapo: 'Les premières heures comptent. Suivez ces documents dans l’ordre : d’abord les réflexes, puis le dossier, enfin l’argent et les courriers.',
+      docs: ['procedure', 'checklist', 'delegue', 'dossier', 'calculateur', 'courriers'] },
+    { id: 'cpam', picto: 'courrier', q: 'J’ai reçu une décision de la CPAM', r: 'Comprendre le courrier et le contester à temps.',
+      chapo: 'Un refus, un taux d’incapacité trop bas, une date de consolidation contestable : le délai pour réagir est souvent de 2 mois. Commencez par comprendre le courrier.',
+      docs: ['lexique', 'recours', 'faq', 'generateur', 'jurisprudence'] },
+    { id: 'cse', picto: 'cse', q: 'Je suis élu·e au CSE', r: 'Enquêter, prévenir, poser les bonnes questions.',
+      chapo: 'Le CSE peut enquêter après un accident, faire mettre à jour le document unique et demander des comptes sur le maintien dans l’emploi.',
+      docs: ['sst', 'handicap-cse', 'delegue', 'recours', 'jurisprudence'] },
+    { id: 'emploi', picto: 'poste', q: 'Inaptitude, handicap, garder son emploi', r: 'Aménagement de poste, reclassement, RQTH, MDPH.',
+      chapo: 'Quand la santé ne permet plus de tenir le poste, il existe des droits : aménagement, reclassement, reconnaissance du handicap, prévoyance.',
+      docs: ['handicap', 'handicap-cse', 'prevoyance', 'guide-hand', 'mdph', 'agefiph'] },
+    { id: 'fp', picto: 'public', q: 'Je travaille dans la fonction publique', r: 'Accident de service, maladie professionnelle.',
+      chapo: 'Les agent·es publics ont un régime à part. Ces documents sont faits pour vous.',
+      docs: ['fp', 'guide-fp', 'statuts', 'fiche-fp', 'quiz-fp'] },
+    { id: 'reviser', picto: 'livre', q: 'Je révise ma formation', r: 'Relire, s’entraîner, vérifier ce qu’on a retenu.',
+      chapo: 'Relisez la formation à votre rythme, imprimez les fiches, puis testez-vous avec les quiz.',
+      docs: ['carnet', 'atmp', 'fiches', 'exercices', 'quiz-atmp', 'evaluation'] }
+  ];
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lien(doc, cls) {
+    var ext = /^https?:/.test(doc.h);
+    var attrs = ' href="' + esc(doc.h) + '"' + (cls ? ' class="' + cls + '"' : '');
+    if (doc.dl) attrs += ' download';
+    else if (ext || doc.type === 'diaporama' || doc.type === 'telechargement') attrs += ' target="_blank" rel="noopener"';
+    return attrs;
+  }
+
+  /* ── Choix et parcours ── */
+  var choixEl = document.getElementById('choix');
+  var parcoursEl = document.getElementById('parcours');
+  choixEl.innerHTML = PARCOURS.map(function (p) {
+    return '<li><button type="button" aria-expanded="false" aria-controls="parcours" data-parcours="' + p.id + '">' +
+      '<span class="picto" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + PICTOS[p.picto] + '</svg></span>' +
+      '<span class="q">' + esc(p.q) + '</span><span class="r">' + esc(p.r) + '</span></button></li>';
+  }).join('');
+
+  var courant = null;
+  function ouvrirParcours(id, focus) {
+    var p = PARCOURS.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    courant = p;
+    stopLecture();
+    document.getElementById('parcours-titre').textContent = p.q;
+    document.getElementById('parcours-chapo').textContent = p.chapo;
+    document.getElementById('parcours-etapes').innerHTML = p.docs.map(function (k) {
+      var d = DOCS[k];
+      return '<li><div><a' + lien(d) + '>' + esc(d.t) + '</a><p class="desc">' + esc(d.d) + '</p></div></li>';
+    }).join('');
+    parcoursEl.hidden = false;
+    choixEl.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-expanded', b.dataset.parcours === id ? 'true' : 'false'); });
+    try { sessionStorage.setItem('cgt_parcours', id); } catch (e) {}
+    if (focus) {
+      parcoursEl.focus({ preventScroll: true });
+      parcoursEl.scrollIntoView({ behavior: root.classList.contains('calme') ? 'auto' : 'smooth', block: 'start' });
     }
+  }
+  choixEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-parcours]');
+    if (b) ouvrirParcours(b.dataset.parcours, true);
+  });
+  try { var dernier = sessionStorage.getItem('cgt_parcours'); if (dernier) ouvrirParcours(dernier, false); } catch (e) {}
+
+  /* ── Lecture à voix haute du parcours ── */
+  var btnEcoute = document.getElementById('btn-ecoute');
+  var voix = 'speechSynthesis' in window;
+  if (voix) btnEcoute.hidden = false;
+  function stopLecture() {
+    if (!voix) return;
+    window.speechSynthesis.cancel();
+    btnEcoute.setAttribute('aria-pressed', 'false');
+    btnEcoute.querySelector('span').textContent = 'Écouter';
+  }
+  btnEcoute.addEventListener('click', function () {
+    if (!courant) return;
+    if (btnEcoute.getAttribute('aria-pressed') === 'true') { stopLecture(); return; }
+    var texte = courant.q + '. ' + courant.chapo + ' ' + courant.docs.map(function (k, i) {
+      return 'Étape ' + (i + 1) + ' : ' + DOCS[k].t + '. ' + DOCS[k].d;
+    }).join(' ');
+    var u = new SpeechSynthesisUtterance(texte);
+    u.lang = 'fr-FR'; u.rate = 0.95;
+    u.onend = stopLecture;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    btnEcoute.setAttribute('aria-pressed', 'true');
+    btnEcoute.querySelector('span').textContent = 'Arrêter la lecture';
   });
 
-  // ── Scroll animations (IntersectionObserver) ──
-  var observer = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) {
-        // Find siblings in same grid, assign cascade delay
-        var el = entry.target;
-        var parent = el.parentElement;
-        var siblings = Array.from(parent.querySelectorAll('.card, .ressource-item'));
-        var idx = siblings.indexOf(el);
-        var delay = (idx % 3) * 80; // 0, 80, 160ms
-        el.style.transitionDelay = delay + 'ms';
-        el.classList.add('visible');
-        observer.unobserve(el);
-      }
+  /* ── Bibliothèque : recherche et filtres ── */
+  var filtre = 'tous';
+  var filtresEl = document.getElementById('filtres');
+  filtresEl.innerHTML = '<button type="button" data-type="tous" aria-pressed="true">Tout</button>' +
+    Object.keys(TYPES).map(function (k) { return '<button type="button" data-type="' + k + '" aria-pressed="false">' + TYPES[k] + '</button>'; }).join('');
+  var champ = document.getElementById('recherche');
+  function sansAccent(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function rendreBiblio() {
+    var q = sansAccent(champ.value.trim());
+    var total = 0;
+    var html = FAMILLES.map(function (fam) {
+      var items = Object.keys(DOCS).filter(function (k) {
+        var d = DOCS[k];
+        if (d.f !== fam.id) return false;
+        if (filtre !== 'tous' && d.type !== filtre) return false;
+        return !q || sansAccent(d.t + ' ' + d.d + ' ' + (d.k || '') + ' ' + TYPES[d.type]).indexOf(q) !== -1;
+      });
+      total += items.length;
+      if (!items.length) return '';
+      return '<section class="famille" aria-labelledby="fam-' + fam.id + '"><h3 id="fam-' + fam.id + '">' + esc(fam.titre) + '</h3><p>' + esc(fam.p) + '</p><ul class="liste">' +
+        items.map(function (k) {
+          var d = DOCS[k];
+          return '<li><a' + lien(d, 'ligne') + '><span class="nom">' + esc(d.t) + '</span><span class="type ' + d.type + '">' + TYPES[d.type] + '</span><span class="desc">' + esc(d.d) + '</span></a></li>';
+        }).join('') + '</ul></section>';
+    }).join('');
+    document.getElementById('familles').innerHTML = html ||
+      '<p class="vide">Aucun document ne correspond. Essayez un autre mot, ou cherchez dans tout le site avec <a href="/recherche.html">la recherche</a>.</p>';
+    document.getElementById('compte').textContent = total + (total > 1 ? ' documents' : ' document');
+  }
+  champ.addEventListener('input', rendreBiblio);
+  filtresEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-type]');
+    if (!b) return;
+    filtre = b.dataset.type;
+    filtresEl.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    rendreBiblio();
+  });
+  rendreBiblio();
+
+  /* ── Confort de lecture (mémorisé) ── */
+  function prefs() { try { return JSON.parse(localStorage.getItem('cgt_lecture') || '{}'); } catch (e) { return {}; } }
+  function sauver(p) { try { localStorage.setItem('cgt_lecture', JSON.stringify(p)); } catch (e) {} }
+  var CLASSES = { facile: 'lecture-facile', contraste: 'contraste', calme: 'calme' };
+  function synchroniser() {
+    var p = prefs();
+    var taille = p.taille || '1';
+    document.querySelectorAll('.groupe-tailles button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.taille === taille ? 'true' : 'false'); });
+    document.querySelectorAll('.bascule').forEach(function (b) { b.setAttribute('aria-pressed', p[b.dataset.option] ? 'true' : 'false'); });
+  }
+  document.querySelector('.groupe-tailles').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var p = prefs(); p.taille = b.dataset.taille; sauver(p);
+    if (p.taille === '1') root.removeAttribute('data-taille'); else root.setAttribute('data-taille', p.taille);
+    synchroniser();
+  });
+  document.querySelectorAll('.bascule').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = prefs(); var k = b.dataset.option; p[k] = !p[k]; sauver(p);
+      root.classList.toggle(CLASSES[k], p[k]);
+      synchroniser();
     });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.card, .ressource-item').forEach(function(el) {
-    observer.observe(el);
   });
+  synchroniser();
+  var confort = document.getElementById('confort');
+  var p0 = prefs();
+  if (window.matchMedia('(min-width: 900px)').matches || p0.facile || p0.contraste || p0.calme || (p0.taille && p0.taille !== '1')) confort.open = true;
 
-  // ── Search ──
-  var searchInput = document.getElementById('search-modules');
-  var noResults = document.getElementById('no-results');
-
-  searchInput.addEventListener('input', function() {
-    var q = this.value.toLowerCase().trim();
-    var cards = document.querySelectorAll('.card');
-    var ressources = document.querySelectorAll('.ressource-item');
-    var found = 0;
-
-    cards.forEach(function(el) {
-      var match = !q || el.textContent.toLowerCase().indexOf(q) !== -1;
-      el.style.display = match ? '' : 'none';
-      if (match) found++;
-    });
-    ressources.forEach(function(el) {
-      var match = !q || el.textContent.toLowerCase().indexOf(q) !== -1;
-      el.style.display = match ? '' : 'none';
-      if (match) found++;
-    });
-
-    noResults.style.display = (q && found === 0) ? 'block' : 'none';
+  /* ── Thème clair / sombre ── */
+  var themeBtn = document.getElementById('theme-toggle');
+  function majTheme() {
+    var sombre = root.getAttribute('data-theme') === 'dark';
+    themeBtn.setAttribute('aria-pressed', sombre ? 'true' : 'false');
+    document.getElementById('theme-label').textContent = sombre ? 'Mode clair' : 'Mode sombre';
+  }
+  themeBtn.addEventListener('click', function () {
+    var sombre = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', sombre ? 'light' : 'dark');
+    localStorage.setItem('cgt_theme', sombre ? 'light' : 'dark');
+    majTheme();
   });
-
-  // ── Back to top ──
-  var backBtn = document.getElementById('back-to-top');
-  window.addEventListener('scroll', function() {
-    if (window.scrollY > 300) {
-      backBtn.classList.add('visible');
-    } else {
-      backBtn.classList.remove('visible');
-    }
-  });
-  backBtn.addEventListener('click', function() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  majTheme();
+})();
 </script>
-
 </body>
 </html>
