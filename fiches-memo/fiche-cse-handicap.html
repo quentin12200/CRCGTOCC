@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiche pratique — Handicap : 1re réunion du CSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    :root { --rouge:#E2001A; --jaune:#FFD200; --noir:#1A1A1A; --gris:#555; --border:#ddd; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',sans-serif; font-size:10pt; color:var(--noir); background:#fff; line-height:1.4; }
+    .actions { position:fixed; top:16px; right:16px; display:flex; gap:8px; z-index:999; }
+    .btn-act { background:var(--rouge); color:#fff; border:none; padding:.6rem 1.2rem; font-family:'Inter',sans-serif; font-size:.85rem; font-weight:600; cursor:pointer; border-radius:4px; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+    .btn-act:hover { background:#C40017; }
+    .btn-act.alt { background:#1A1A1A; }
+    .page { width:210mm; min-height:297mm; margin:0 auto; padding:15mm; background:#fff; display:flex; flex-direction:column; }
+    .fiche-head { display:flex; align-items:center; gap:12px; margin-bottom:10px; padding-bottom:10px; border-bottom:4px solid var(--rouge); }
+    .logo-cgt { width:52px; height:52px; background:var(--rouge); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .logo-cgt span { font-family:'Anton',sans-serif; font-size:1.1rem; color:var(--jaune); letter-spacing:.05em; }
+    .header-text { flex:1; }
+    .header-text h1 { font-family:'Anton',sans-serif; font-size:1.3rem; letter-spacing:.04em; color:var(--rouge); line-height:1.1; }
+    .header-text .subtitle { font-size:.72rem; color:var(--gris); font-weight:500; letter-spacing:.06em; text-transform:uppercase; margin-top:2px; }
+    .header-badge { background:var(--jaune); color:var(--noir); font-family:'Anton',sans-serif; font-size:.7rem; letter-spacing:.08em; padding:.3rem .6rem; text-align:center; line-height:1.3; }
+    .intro { background:var(--rouge); color:#fff; padding:8px 12px; margin-bottom:10px; font-size:.84rem; line-height:1.45; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+    .qgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:start; }
+    .stack { display:flex; flex-direction:column; gap:10px; }
+    .section { border:1.5px solid var(--border); padding:6px 9px; break-inside:avoid; }
+    .section h2 { font-family:'Anton',sans-serif; font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rouge); border-bottom:2px solid var(--jaune); padding-bottom:4px; margin-bottom:7px; }
+    .section ul { list-style:none; }
+    .section ul li { padding:1.5px 0 1.5px 16px; position:relative; font-size:.76rem; line-height:1.35; }
+    .section ul li::before { content:'▸'; color:var(--rouge); position:absolute; left:0; font-size:.7rem; top:3px; }
+    .section ul.check li::before { content:''; width:9px; height:9px; border:1.5px solid var(--noir); top:5px; left:1px; }
+    .seuils li strong { color:var(--rouge); }
+    .contacts { list-style:none; }
+    .contacts li { padding:2px 0; font-size:.8rem; line-height:1.4; border-bottom:1px dashed var(--border); }
+    .contacts li:last-child { border-bottom:none; }
+    .contacts li::before { content:none !important; }
+    .contacts .org { font-weight:700; display:block; }
+    .contacts .detail { color:var(--gris); font-size:.73rem; }
+    .note { font-size:.7rem; color:var(--gris); margin-top:8px; font-style:italic; }
+    .page-break { break-before:page; }
+    .fiche-foot { border-top:3px solid var(--jaune); padding-top:6px; display:flex; justify-content:space-between; align-items:center; font-size:.68rem; color:var(--gris); margin-top:auto; }
+    .fiche-foot strong { color:var(--rouge); }
+    @media print {
+      @page { size:A4; margin:10mm 12mm; }
+      body { font-size:10pt; }
+      .actions { display:none !important; }
+      .page { width:100%; padding:0; margin:0; min-height:0; }
+      .page-break { break-before:page; }
+    }
+    @media screen { body { background:#e8e8e8; } .page { box-shadow:0 4px 24px rgba(0,0,0,.15); margin:24px auto; } }
+  </style>
+</head>
+<body>
+<script src="../assets/cgt-ui.js"></script>
+
+<div class="actions">
+  <a class="btn-act alt" href="/documents/Fiche_premiere_reunion_CSE_handicap.docx" download>Version Word</a>
+  <button class="btn-act" type="button" onclick="window.print()">Imprimer / Télécharger PDF</button>
+</div>
+
+<div class="page">
+
+  <div class="fiche-head">
+    <div class="logo-cgt"><span>CGT</span></div>
+    <div class="header-text">
+      <h1>Handicap — 1re réunion du CSE : les questions à poser</h1>
+      <div class="subtitle">Fiche pratique · CGT Occitanie · Formation syndicale</div>
+    </div>
+    <div class="header-badge">FICHE<br>CSE<br>2026</div>
+  </div>
+
+  <div class="intro">À cocher avant, pendant et après la première réunion du CSE. Objectif : mettre le handicap à l'ordre du jour, obtenir des chiffres, des documents et des engagements écrits, sans jamais exposer la santé d'un·e collègue.</div>
+
+  <div class="two-col">
+    <div class="section">
+      <h2>Avant la réunion</h2>
+      <ul class="check"><li>Repérer l'effectif et les seuils (à droite) : ils décident des droits à exiger.</li><li>Recueillir les besoins des collègues, avec leur accord : cas anonymisés, jamais de liste médicale.</li><li>Relire l'accord handicap s'il existe, la BDESE et le dernier bilan.</li><li>Faire inscrire le point « Emploi et maintien dans l'emploi des travailleurs handicapés » à l'ordre du jour (L. 2315-29), communiqué 3 jours avant la réunion (L. 2315-30).</li><li>Imprimer l'argumentaire CGT et le modèle d'accord ; répartir les questions et désigner qui prend les notes.</li></ul>
+    </div>
+    <div class="section">
+      <h2>Seuils à connaître</h2>
+      <ul class="seuils"><li><strong>20 salariés et +</strong> : obligation d'emploi de 6 % de bénéficiaires (L. 5212-1 et L. 5212-2)</li><li><strong>50 salariés et +</strong> : le CSE a toutes ses attributions, dont les consultations récurrentes (L. 2312-8, L. 2312-26)</li><li><strong>250 salariés et +</strong> : référent handicap obligatoire (L. 5213-6-1)</li><li><strong>300 salariés et +</strong> : commission santé, sécurité et conditions de travail (CSSCT) obligatoire (L. 2315-36)</li><li><strong>Toutes tailles</strong> : aménagements raisonnables : leur refus peut être une discrimination (L. 5213-6)</li></ul>
+    </div>
+  </div>
+
+  <div class="section" style="border:none;padding:0;margin-bottom:6px"><h2 style="font-size:.95rem">Les questions à poser à l'employeur</h2></div>
+  <div class="qgrid">
+    <div class="section"><h2>1. Les chiffres de l'entreprise</h2><ul class="check"><li>Combien de bénéficiaires de l'obligation d'emploi (RQTH et autres catégories légales) ? Quel taux d'emploi direct, établissement par établissement ?</li><li>Que dit la déclaration annuelle d'obligation d'emploi (faite par la DSN) ? Combien d'unités manquantes ?</li><li>Quelle contribution à l'Agefiph a été versée ? Quelle part des achats au secteur adapté ou protégé ?</li><li>Évolution sur 3 ans : embauches en CDI, départs, inaptitudes, promotions, formations, rémunérations (données anonymisées).</li></ul></div>
+<div class="section"><h2>2. L'accord handicap</h2><ul class="check"><li>Existe-t-il un accord handicap (d'entreprise, de groupe ou de branche) ? Est-il agréé ? Quelle date d'échéance (3 ans maximum, renouvelable une fois : L. 5212-8) ?</li><li>Où en est le bilan ? Quels objectifs atteints, lesquels non, et pourquoi ?</li><li>Sinon : quand l'employeur ouvre-t-il la négociation ? (Les délégué·es syndicaux·ales portent la demande.)</li><li>Quel budget est consacré au handicap, et qui contrôle son utilisation ?</li></ul></div>
+<div class="section"><h2>3. Le référent handicap</h2><ul class="check"><li>Un·e référent·e est-il ou elle désigné·e (obligatoire dès 250 salariés) ? Nom, missions, temps dédié, formation ?</li><li>Comment les salarié·es le ou la contactent-ils ? Quelles garanties de discrétion ?</li><li>En dessous de 250 salariés : qui assure ce rôle ? Demander une personne identifiée.</li></ul></div>
+<div class="section"><h2>4. Aménagements de poste et conditions de travail</h2><ul class="check"><li>Quelle procédure pour demander un aménagement ? À qui s'adresser, sous quel délai la réponse, par écrit ?</li><li>Combien de demandes en 12 mois : acceptées, refusées, en attente ? Quels délais de réalisation ?</li><li>Qui finance ? Les aides de l'Agefiph sont-elles demandées systématiquement ?</li><li>Quand l'employeur refuse l'avis ou les propositions du médecin du travail, motive-t-il son refus par écrit au salarié et au médecin (L. 4624-6) ?</li><li>Logiciels, télétravail, charge de travail et objectifs : tout est-il adapté ? (L. 5213-6)</li></ul></div>
+  </div>
+
+  <div class="fiche-foot">
+    <div><strong>CGT Occitanie</strong> — Fiche pratique Handicap &amp; CSE 2026</div>
+    <div>Page 1 / 2</div>
+  </div>
+</div>
+
+<div class="page page-break">
+
+  <div class="qgrid">
+    <div class="section"><h2>5. Santé au travail, inaptitude et reclassement</h2><ul class="check"><li>Combien d'avis d'inaptitude, de reclassements proposés et de licenciements pour inaptitude ?</li><li>Le CSE est-il consulté avant toute proposition de reclassement (L. 1226-2 et L. 1226-10) ?</li><li>Visites de pré-reprise et de reprise, rendez-vous de liaison : sont-ils organisés ?</li><li>Le DUERP et le programme annuel de prévention intègrent-ils le handicap et les maladies chroniques ?</li></ul></div>
+<div class="section"><h2>6. Accessibilité et sécurité</h2><ul class="check"><li>Locaux, parkings, sanitaires, signalétique, outils numériques : un diagnostic a-t-il été fait ? Quel plan de travaux ?</li><li>Procédures d'évacuation en cas d'incendie pour les personnes à mobilité réduite ou en situation de handicap.</li><li>Les sous-traitants et les intérimaires accueilli·es sur site sont-ils concernés ?</li></ul></div>
+<div class="section"><h2>7. Recrutement, carrière et non-discrimination</h2><ul class="check"><li>Offres d'emploi, tests et entretiens accessibles ? Embauches en CDI visées et trajectoire vers l'objectif revendiqué par la CGT ?</li><li>Accueil, tutorat et suivi à 1 et 3 mois des nouveaux·elles embauché·es.</li><li>Formation et sensibilisation des managers ; plan contre les discriminations.</li></ul></div>
+<div class="section"><h2>8. Confidentialité</h2><ul class="check"><li>Qui reçoit les justificatifs (RQTH, notification MDPH) ? Où sont-ils conservés, pour combien de temps ?</li><li>Garantie que la hiérarchie ne reçoit jamais de diagnostic, seulement les adaptations nécessaires.</li><li>Aucun objectif individuel de déclaration, aucune liste nominative en commission.</li></ul></div>
+  </div>
+
+  <div class="two-col" style="margin-top:10px">
+    <div class="section">
+      <h2>Pendant la réunion</h2>
+      <ul class="check"><li>Poser les questions dans l'ordre de la fiche, une par une, et exiger une réponse.</li><li>Faire noter au procès-verbal : questions posées, réponses données, engagements pris et dates.</li><li>Quand l'employeur ne répond pas : demander une réponse écrite à une date précise.</li><li>Rappeler que le CSE est consulté sur les mesures pour faciliter la mise, la remise ou le maintien au travail des personnes handicapées et sur l'aménagement des postes (L. 2312-8, II, 5°).</li><li>Proposer un point handicap récurrent à l'ordre du jour, et à défaut de CSSCT, intégré aux réunions santé-sécurité (au moins 4 par an : L. 2315-27).</li><li>Proposer un groupe de travail ou une commission sur le handicap, avec un calendrier.</li></ul>
+    </div>
+    <div class="section">
+      <h2>Après la réunion</h2>
+      <ul class="check"><li>Relire le procès-verbal avant son adoption : les réponses et engagements y figurent-ils ?</li><li>Rendre compte aux collègues (affichage, tract, heure d'information) sans citer de situation individuelle.</li><li>Relancer l'employeur par écrit à la date promise ; garder une trace de chaque relance.</li><li>Saisir si besoin la médecine du travail, l'inspection du travail ou l'Agefiph ; conseiller aux collègues concernés de contacter la CGT.</li><li>Inscrire le suivi à l'ordre du jour de la réunion suivante ; noter le résultat dans le compte rendu du syndicat.</li></ul>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="section">
+      <h2>Documents à demander</h2>
+      <ul class="check"><li>Déclaration annuelle d'obligation d'emploi et justificatifs de calcul.</li><li>Accord handicap en vigueur, son bilan et le programme d'actions.</li><li>BDESE : informations sur les actions en faveur de l'emploi des travailleurs handicapés (L. 2312-26).</li><li>Registre anonymisé des demandes d'aménagement : date, réponse, délai, coût, aides de l'Agefiph obtenues.</li><li>DUERP, programme annuel de prévention, bilan santé-sécurité-conditions de travail.</li><li>Contrats avec le secteur adapté ou protégé (EA, ESAT) et factures de l'année.</li></ul>
+    </div>
+    <div class="section">
+      <h2>Contacts utiles</h2>
+      <ul class="contacts"><li><span class="org">Agefiph Occitanie</span><span class="detail">0800 11 10 09 (gratuit) · agefiph.fr</span></li><li><span class="org">Cap Emploi / SAMETH</span><span class="detail">cap-emploi.net — accompagnement au maintien dans l'emploi</span></li><li><span class="org">Service de prévention et de santé au travail</span><span class="detail">médecin du travail : préconisations d'aménagement</span></li><li><span class="org">CGT Occitanie — Droit au handicap</span><span class="detail">contact@cgt-occitanie.fr · documents : guide CGT Handicap 2026, argumentaire, modèle d'accord</span></li></ul>
+    </div>
+  </div>
+
+  <p class="note">Références vérifiées sur code.travail.gouv.fr. Liste à adapter à la taille de l'entreprise. Ne jamais demander ni communiquer de diagnostic.</p>
+
+  <div class="fiche-foot">
+    <div><strong>CGT Occitanie</strong> — Fiche pratique Handicap &amp; CSE 2026</div>
+    <div>Page 2 / 2</div>
+    <div>Usage interne stagiaires</div>
+  </div>
+</div>
+
+<script>
+  if (localStorage.getItem('cgt_stagiaire_auth') !== 'ok' && localStorage.getItem('cgt_auth') !== 'ok') {
+    window.location.href = '/login.html';
+  }
+</script>
+
+</body>
+</html>
