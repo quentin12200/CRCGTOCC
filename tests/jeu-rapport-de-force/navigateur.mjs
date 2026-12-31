@@ -52,6 +52,7 @@ try {
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
     const enPlan = () => page.evaluate(() => document.body.classList.contains('vue-plan') && !document.getElementById('vue-plan').hidden);
     if (!await enPlan()) throw new Error('le jeu ne s’ouvre pas en 2D');
+    if (!await page.evaluate(() => window.__jeu.renderer.info.programs?.length)) throw new Error('la 3D n’est pas préparée au chargement : le jeu se figerait au premier changement de vue');
     const passer = async () => {
         for (let i = 0; i < 12 && await page.evaluate(() => !!window.__jeu.ui.fiche); i++) {
             await page.evaluate(() => { const u = window.__jeu.ui; u.choisir([u.fiche.choix.filter((c) => !c.bloque)[0].id]); });

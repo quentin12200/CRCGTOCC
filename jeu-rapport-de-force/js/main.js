@@ -1603,7 +1603,9 @@ function demarrer() {
         const allure = THREE.MathUtils.clamp((etat.vitesse - 6) / 3, 0, 1);
         const flou = allure * (0.45 + 0.55 * Math.min(1, foule.suiveurs.length / 80)) * Math.min(1.6, (1 / 60) / dt);
         if (reglages.plan) plan.dessiner({ t, dt, destination: trajet?.points[trajet.points.length - 1], cible: balise.visible ? etat.cible : null, lieuIncident: partie.incident ? lieuIncident() : null });
-        else rendu.dessiner(scene, camera, { net: new THREE.Vector3(foule.joueur.x, 0, foule.joueur.z), flou, expo: ambiance.nombres.exposition, inv: invVP, prec: precVP });
+        // La toute première image passe aussi par la 3D, même en 2D : elle se prépare au chargement,
+        // sinon le jeu se fige au premier changement de vue
+        if (!reglages.plan || premierRendu) rendu.dessiner(scene, camera, { net: new THREE.Vector3(foule.joueur.x, 0, foule.joueur.z), flou, expo: ambiance.nombres.exposition, inv: invVP, prec: precVP });
         precVP.copy(vp);
 
         if (etat.lance) {
