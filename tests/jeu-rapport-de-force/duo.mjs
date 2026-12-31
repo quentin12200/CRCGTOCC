@@ -269,6 +269,33 @@ try {
     await fermerTout(invite);
     console.log('✔ l’invité parle à un collègue, et la partie de l’hôte en tient compte');
 
+    // Un·e sympathisant·e repéré·e chez l'hôte : l'invité va le ou la voir, et la carte compte pour tout le monde
+    const cartes = await hote.evaluate(() => {
+        const p = window.__jeu.partie;
+        // Une sympathie de plus que de cartes : comme quand le jeu repère quelqu'un
+        p.interne = p.adherents + 1;
+        p.reperes.push({ id: 'y99', nom: 'Noé', zone: 'montage', quoi: 'tract', age: 0, repos: 0 });
+        return p.adherents;
+    });
+    await attendre(invite, () => window.__jeu.partie.reperes.some((x) => x.id === 'y99'));
+    await invite.tap('#b-actions');
+    await choisirDans(invite, 'y:y99');
+    let ligne = '';
+    for (let i = 0; i < 3; i++) {
+        // Trois temps : accueillir, écouter, proposer. On attend la réplique suivante
+        await attendre(invite, (avant) => window.__jeu.ui.fiche?.texte !== avant && window.__jeu.ui.fiche?.choix.some((c) => c.id === 'chaud'), ligne);
+        const fiche = await invite.evaluate(() => ({ texte: window.__jeu.ui.fiche.texte, tout: JSON.stringify(window.__jeu.ui.fiche) }));
+        if (fiche.tout.includes('Rémi')) throw new Error(`la visite ne parle pas de l’invité : ${fiche.tout}`);
+        ligne = fiche.texte;
+        await choisirDans(invite, 'chaud');
+    }
+    await choisirDans(invite, 'accueil');
+    await attendre(hote, (n) => window.__jeu.partie.adherents > n && !window.__jeu.partie.reperes.some((x) => x.id === 'y99'), cartes);
+    await attendre(invite, () => !window.__jeu.partie.reperes.some((x) => x.id === 'y99'));
+    await fermerTout(invite);
+    await fermerTout(hote);
+    console.log('✔ l’invité va voir un·e sympathisant·e : la carte compte chez l’hôte');
+
     // Chacun voit l'autre là où il est
     const place = await invite.evaluate(() => ({ x: window.__jeu.foule.joueur.x, z: window.__jeu.foule.joueur.z }));
     await attendre(hote, (p) => window.__jeu.foule.agents.some((a) => a.type === 'camarade' && Math.hypot(a.x - p.x, a.z - p.z) < 1.5), place);

@@ -1144,10 +1144,13 @@ function demarrer() {
         if (!remi) { refrainRemi.e.style.display = 'none'; return; }
         const e = refrainRemi.e;
         placer(e, remi.x, invite ? 3.1 : 2.6, remi.z);
-        // Sur téléphone, les messages passent devant : le refrain se tient juste au-dessus d’eux
-        const messages = $('messages').getBoundingClientRect();
+        // Sur téléphone, les messages passent devant : le refrain se tient juste au-dessus d’eux.
+        // Ce sont les messages affichés qui comptent : leur zone est plus grande, même vide
+        const mots = $('messages').children;
+        if (!mots.length) return;
+        const haut = mots[0].getBoundingClientRect().top;
         const bas = parseFloat(e.style.top);
-        if (messages.height && bas > messages.top && bas - e.offsetHeight < messages.bottom) e.style.top = `${messages.top - 4}px`;
+        if (bas > haut && bas - e.offsetHeight < mots[mots.length - 1].getBoundingClientRect().bottom) e.style.top = `${haut - 4}px`;
     }
 
     // Se parler entre joueurs, quand on est côte à côte

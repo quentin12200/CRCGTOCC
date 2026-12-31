@@ -121,7 +121,14 @@ try {
         if (mesure.couverts || !mesure.dernierEntier || mesure.dessus) throw new Error(`écran ${taille.width}×${taille.height} : ${JSON.stringify(mesure)}`);
     }
     await page.setViewportSize(ecran);
-    await page.evaluate(() => document.getElementById('messages').replaceChildren());
+    // Sans message à l’écran, rien ne pousse le refrain : il reste au-dessus de la tête de Rémi
+    await page.evaluate(() => window.__jeu.partie.refrain());
+    await page.waitForFunction(() => {
+        const zone = document.getElementById('messages');
+        zone.replaceChildren();
+        const e = document.querySelector('.bulle.refrain');
+        return !!e && parseFloat(e.style.top) > zone.getBoundingClientRect().top + 20;
+    }, null, { timeout: 30000 });
     console.log('✔ les messages et les bulles laissent voir les objectifs');
 
     // La démarche des élections : les étapes s'ouvrent au doigt, l'une après l'autre
