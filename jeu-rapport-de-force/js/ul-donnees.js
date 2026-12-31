@@ -56,7 +56,7 @@ export const CAMARADES = 3;
 export const DEMANDES = [
     // ---------- Semaine 1 ----------
     {
-        id: 'ribelle-piquet', semaine: 1, qui: 'Karine', de: 'Transports Ribelle', syndicat: 'ribelle',
+        id: 'ribelle-piquet', lutte: true, semaine: 1, qui: 'Karine', de: 'Transports Ribelle', syndicat: 'ribelle',
         titre: 'Un débrayage demain à 5 heures',
         texte: '« Les plannings tombent la veille pour le lendemain. On débraie demain à l’embauche. C’est notre premier. Vous pouvez venir ? »',
         choix: [
@@ -106,7 +106,7 @@ export const DEMANDES = [
 
     // ---------- Semaine 2 ----------
     {
-        id: 'ribelle-retour', semaine: 2, qui: 'Karine', de: 'Transports Ribelle', syndicat: 'ribelle',
+        id: 'ribelle-retour', lutte: true, semaine: 2, qui: 'Karine', de: 'Transports Ribelle', syndicat: 'ribelle',
         si: (c) => c['ribelle-piquet'] === 'faire',
         titre: 'La direction nous convoque',
         texte: '« Depuis le piquet, ils veulent nous recevoir jeudi. C’est vous qui avez parlé la dernière fois… vous venez à notre place ? »',
@@ -119,7 +119,7 @@ export const DEMANDES = [
         report: { adherents: -3, rapport: -2, suite: 'Personne n’est allé à l’entrevue. La direction dit que le sujet est clos.' }
     },
     {
-        id: 'hopital-manif', semaine: 2, qui: 'Hélène', de: 'Hôpital de Valmerande', syndicat: 'hopital',
+        id: 'hopital-manif', lutte: true, semaine: 2, qui: 'Hélène', de: 'Hôpital de Valmerande', syndicat: 'hopital',
         titre: 'Les urgences ferment la nuit',
         texte: '« Ils veulent fermer les urgences la nuit. On veut manifester samedi en quinze. L’hôpital, c’est toute la ville. »',
         choix: [
@@ -196,7 +196,7 @@ export const DEMANDES = [
         report: { adherents: -2, rapport: -1, suite: 'À Korvane, la négociation a commencé sans tract.' }
     },
     {
-        id: 'ehpad-effectifs', semaine: 3, qui: 'Rachida', de: 'EHPAD Les Glycines', syndicat: 'ehpad',
+        id: 'ehpad-effectifs', lutte: true, semaine: 3, qui: 'Rachida', de: 'EHPAD Les Glycines', syndicat: 'ehpad',
         titre: 'Deux pour un étage entier',
         texte: '« La nuit on est deux pour quarante résidents. On est épuisées. On a besoin que quelqu’un parle à la direction. »',
         choix: [
@@ -270,7 +270,7 @@ export const DEMANDES = [
         report: { adherents: -4, rapport: -1, suite: 'Des nouvelles cartes n’ont pas été renouvelées.' }
     },
     {
-        id: 'poste-bureau', semaine: 4, qui: 'Olivier', de: 'La Poste', syndicat: 'poste',
+        id: 'poste-bureau', lutte: true, semaine: 4, qui: 'Olivier', de: 'La Poste', syndicat: 'poste',
         titre: 'Le bureau du quartier haut va fermer',
         texte: '« Ils ferment le bureau des Hauts-Prés. Pour les anciens du quartier, c’est le dernier service public. »',
         choix: [
@@ -294,7 +294,7 @@ export const DEMANDES = [
         report: { rapport: -2, suite: 'Le congrès se prépare à la dernière minute.' }
     },
     {
-        id: 'ehpad-retour', semaine: 4, qui: 'Rachida', de: 'EHPAD Les Glycines', syndicat: 'ehpad',
+        id: 'ehpad-retour', lutte: true, semaine: 4, qui: 'Rachida', de: 'EHPAD Les Glycines', syndicat: 'ehpad',
         si: (c) => c['ehpad-effectifs'] === 'faire',
         titre: '« Et maintenant ? »',
         texte: '« La direction “étudie”. Les collègues me demandent ce que fait le syndicat. Vous pouvez la relancer ? »',
@@ -370,6 +370,7 @@ export const SCENARIO_UL = {
         affiches: [['ÉLECTIONS CSE', -5.1], ['SALAIRES', -3.7], ['RETRAITES', 3.7], ['SERVICE PUBLIC', 5.1]],
         plan: {
             titre: 'VALMERANDE',
+            parrainer: true, // les entreprises sans CGT y sont à parrainer
             legende: '● tient debout   ◐ a besoin d’aide   ○ fragile   ■ sans CGT au départ',
             // Où se trouve chaque base sur le plan (en points de l’image), et son nom court
             bases: {
