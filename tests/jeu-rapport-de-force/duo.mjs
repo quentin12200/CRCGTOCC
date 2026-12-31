@@ -217,6 +217,8 @@ try {
     await hote.goto(`${adresse}?graine=7`);
     await attendre(hote, () => window.jeuPret);
     if (appels.length) throw new Error('seul, le jeu contacte déjà le service de mise en relation');
+    // L’hôte joue en 3D et l’invité·e en 2D, la vue de départ : les deux dessins servent
+    await hote.tap('#b-vue-accueil');
     await hote.tap('#b-inviter');
     await attendre(hote, () => document.querySelector('#i-etat').textContent.startsWith('Le lien est prêt'));
     const lien = await hote.inputValue('#i-lien');
@@ -352,9 +354,8 @@ try {
     }
     console.log('✔ l’invité consulte le syndicat et le plan');
 
-    // La vue plan chez l’invité : la fiche d’un service, un toucher pour aller, et retour en 3D
-    await invite.tap('#b-vue');
-    await attendre(invite, () => !document.getElementById('vue-plan').hidden);
+    // La vue de départ de l’invité·e : en 2D, un toucher pour aller ; puis la 3D, et retour
+    if (!await invite.evaluate(() => document.body.classList.contains('vue-plan'))) throw new Error('l’invité ne commence pas en 2D');
     await invite.waitForTimeout(1500);
     const ou = () => invite.evaluate(() => { const j = window.__jeu.foule.joueur; return [j.x, j.z]; });
     const avantPlan = await ou();
@@ -373,7 +374,9 @@ try {
     await fermerTout(invite);
     await invite.tap('#b-vue');
     await attendre(invite, () => document.getElementById('vue-plan').hidden && !document.body.classList.contains('vue-plan'));
-    console.log('✔ l’invité passe en vue plan, y va d’un toucher, et revient en 3D');
+    await invite.tap('#b-vue');
+    await attendre(invite, () => !document.getElementById('vue-plan').hidden);
+    console.log('✔ l’invité va d’un toucher en 2D, passe en 3D et revient');
 
     // La messagerie : ce que l'invité a lu reste lu chez lui, sans toucher à celle de l'hôte
     await attendre(invite, () => window.__jeu.partie.courriers.some((c) => c.id === 'premier' && !c.lu));

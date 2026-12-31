@@ -39,10 +39,19 @@ if (process.env.THREE_DIR) {
     });
 }
 
+// Un appareil qui a déjà joué : il a gardé « 3D » quand c’était la vue de départ, sans l’avoir choisi
+await page.addInitScript(() => {
+    if (sessionStorage.getItem('essai-ancien')) return;
+    sessionStorage.setItem('essai-ancien', '1');
+    localStorage.setItem('rapport-de-force', JSON.stringify({ plan: false }));
+});
+
 let echec = null;
 try {
     await page.goto(`http://localhost:${serveur.address().port}/jeu-rapport-de-force/?graine=7`);
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
+    const enPlan = () => page.evaluate(() => document.body.classList.contains('vue-plan') && !document.getElementById('vue-plan').hidden);
+    if (!await enPlan()) throw new Error('le jeu ne s’ouvre pas en 2D');
     const passer = async () => {
         for (let i = 0; i < 12 && await page.evaluate(() => !!window.__jeu.ui.fiche); i++) {
             await page.evaluate(() => { const u = window.__jeu.ui; u.choisir([u.fiche.choix.filter((c) => !c.bloque)[0].id]); });
@@ -82,6 +91,22 @@ try {
 
     const capture = async (nom) => { if (process.env.CAPTURES) await page.screenshot({ path: path.join(process.env.CAPTURES, `${nom}.png`) }); };
 
+    // En 2D, tout dézoomé : la bulle de Rémi reste dans l’écran, et aucun nom n’en cache un autre
+    for (let i = 0; i < 5; i++) await page.tap('#b-zoom-moins');
+    await page.evaluate(() => window.__jeu.partie.refrain());
+    await page.waitForFunction(() => document.querySelector('.bulle.refrain')?.offsetWidth > 0, null, { timeout: 30000 });
+    await page.waitForTimeout(1000);
+    await capture('plan-loin');
+    const loin = await page.evaluate(() => {
+        const r = document.querySelector('.bulle.refrain').getBoundingClientRect();
+        const noms = window.__jeu.plan.etiquettes?.() || [];
+        const paires = noms.flatMap((a, i) => noms.slice(i + 1)
+            .filter((c) => a.x0 < c.x1 && a.x1 > c.x0 && a.y0 < c.y1 && a.y1 > c.y0).map((c) => `${a.texte} / ${c.texte}`));
+        return { bulle: [Math.round(r.left), Math.round(r.right), innerWidth], noms: noms.length, paires };
+    });
+    if (loin.bulle[0] < 0 || loin.bulle[1] > loin.bulle[2] || !loin.noms || loin.paires.length) throw new Error(`2D dézoomée : ${JSON.stringify(loin)}`);
+    console.log('✔ le jeu s’ouvre en 2D, et de loin tout se lit');
+
     // Les messages et les bulles ne passent jamais sur les objectifs, même sur un petit écran ou téléphone couché
     const ecran = page.viewportSize();
     for (const taille of [{ width: 320, height: 568 }, ecran, { width: 750, height: 342 }, { width: 568, height: 320 }]) {
@@ -113,7 +138,7 @@ try {
             bulle.remove();
             // Les boutons du haut : assez grands pour le doigt, sans passer sur les objectifs ni sur les commandes
             const boites = (choix) => [...document.querySelectorAll(choix)].map((x) => x.getBoundingClientRect()).filter((r) => r.width);
-            const outils = boites('.outils button'), commandes = boites('.commandes > button:not(.a-cote)');
+            const outils = boites('.outils button'), commandes = boites('.commandes > button:not(.a-cote), #plan-zoom button');
             const croise = (a, c) => a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top;
             return {
                 petits: outils.filter((r) => r.width < 44 || r.height < 44).length,
@@ -127,6 +152,9 @@ try {
         if (mesure.couverts || !mesure.dernierEntier || mesure.dessus || mesure.petits || mesure.genes) throw new Error(`écran ${taille.width}×${taille.height} : ${JSON.stringify(mesure)}`);
     }
     await page.setViewportSize(ecran);
+    // La suite se joue en 3D, qui reste sur son bouton
+    await page.tap('#b-vue');
+    if (await enPlan()) throw new Error('le bouton 3D ne change pas de vue');
     // Sans message à l’écran, rien ne pousse le refrain : il reste au-dessus de la tête de Rémi
     await page.evaluate(() => window.__jeu.partie.refrain());
     await page.waitForFunction(() => {
@@ -257,6 +285,7 @@ try {
     await page.tap('#b-pause');
     await page.tap('#b-accueil');
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
+    if (await enPlan()) throw new Error('la 3D choisie n’est pas gardée');
     await page.tap('#vue-ul');
     await page.waitForURL(/vue=ul/);
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });

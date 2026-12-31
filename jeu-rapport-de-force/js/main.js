@@ -1144,6 +1144,9 @@ function demarrer() {
         if (!remi) { refrainRemi.e.style.display = 'none'; return; }
         const e = refrainRemi.e;
         placer(e, remi.x, invite ? 3.1 : 2.6, remi.z);
+        // Rémi près d’un bord : la bulle reste entière dans l’écran
+        const demi = e.offsetWidth / 2 + 4;
+        e.style.left = `${Math.max(demi, Math.min(largeur - demi, parseFloat(e.style.left)))}px`;
         // Sur téléphone, les messages passent devant : le refrain se tient juste au-dessus d’eux.
         // Ce sont les messages affichés qui comptent : leur zone est plus grande, même vide
         const mots = $('messages').children;
@@ -1312,6 +1315,7 @@ function demarrer() {
     }
     function changerVue() {
         reglages.plan = !reglages.plan;
+        reglages.vueChoisie = true;
         memoriser();
         majVue();
     }
