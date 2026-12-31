@@ -26,7 +26,10 @@ await new Promise((ok) => serveur.once('listening', ok));
 const navigateur = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await (await navigateur.newContext({ ...devices['iPhone 13'] })).newPage();
 const erreurs = [];
-page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
+page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); 
+    // Les avertissements du jeu (un chargement abandonné, par exemple) aident à comprendre un échec
+    if (m.type() === 'warning' && !/GL Driver|GPU stall/.test(m.text())) console.log('· avertissement :', m.text().slice(0, 300));
+});
 page.on('pageerror', (e) => erreurs.push(e.stack || e.message));
 page.on('response', (q) => { if (q.status() >= 400 && !q.url().endsWith('favicon.ico')) erreurs.push(`HTTP ${q.status()} ${q.url()}`); });
 if (process.env.THREE_DIR) {
