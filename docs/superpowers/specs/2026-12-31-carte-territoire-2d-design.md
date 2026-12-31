@@ -24,6 +24,12 @@ La carte remplit l'écran, à la place du local.
 - Les ronds se remplissent et les carrés changent de couleur quand on les fait avancer.
 - Clore la semaine (ou le mois) se fait comme aujourd'hui.
 
+## Deux repères sur la carte de l'union locale
+Demandés à l'accord du plan.
+
+- **En lutte ✊** : un syndicat qui a, cette semaine, une demande de lutte : débrayage, manifestation, effectifs, service public menacé.
+- **À parrainer 🤝** : une entreprise où la CGT n'est pas encore installée. Le repère disparaît quand la CGT y est. C'est une indication, pas une nouvelle action.
+
 ## Où se place une demande
 1. Sur son syndicat (ou son union locale).
 2. Sinon, sur l'entreprise ou le lieu qu'elle concerne (Quaivert, Maurel, les Quatre-Vents…).
