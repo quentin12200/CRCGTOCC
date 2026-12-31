@@ -1144,10 +1144,16 @@ function demarrer() {
         if (!remi) { refrainRemi.e.style.display = 'none'; return; }
         const e = refrainRemi.e;
         placer(e, remi.x, invite ? 3.1 : 2.6, remi.z);
-        // Sur téléphone, les messages passent devant : le refrain se tient juste au-dessus d’eux
-        const messages = $('messages').getBoundingClientRect();
+        // Rémi près d’un bord : la bulle reste entière dans l’écran
+        const demi = e.offsetWidth / 2 + 4;
+        e.style.left = `${Math.max(demi, Math.min(largeur - demi, parseFloat(e.style.left)))}px`;
+        // Sur téléphone, les messages passent devant : le refrain se tient juste au-dessus d’eux.
+        // Ce sont les messages affichés qui comptent : leur zone est plus grande, même vide
+        const mots = $('messages').children;
+        if (!mots.length) return;
+        const haut = mots[0].getBoundingClientRect().top;
         const bas = parseFloat(e.style.top);
-        if (messages.height && bas > messages.top && bas - e.offsetHeight < messages.bottom) e.style.top = `${messages.top - 4}px`;
+        if (bas > haut && bas - e.offsetHeight < mots[mots.length - 1].getBoundingClientRect().bottom) e.style.top = `${haut - 4}px`;
     }
 
     // Se parler entre joueurs, quand on est côte à côte
@@ -1309,6 +1315,7 @@ function demarrer() {
     }
     function changerVue() {
         reglages.plan = !reglages.plan;
+        reglages.vueChoisie = true;
         memoriser();
         majVue();
     }
@@ -1596,7 +1603,9 @@ function demarrer() {
         const allure = THREE.MathUtils.clamp((etat.vitesse - 6) / 3, 0, 1);
         const flou = allure * (0.45 + 0.55 * Math.min(1, foule.suiveurs.length / 80)) * Math.min(1.6, (1 / 60) / dt);
         if (reglages.plan) plan.dessiner({ t, dt, destination: trajet?.points[trajet.points.length - 1], cible: balise.visible ? etat.cible : null, lieuIncident: partie.incident ? lieuIncident() : null });
-        else rendu.dessiner(scene, camera, { net: new THREE.Vector3(foule.joueur.x, 0, foule.joueur.z), flou, expo: ambiance.nombres.exposition, inv: invVP, prec: precVP });
+        // La toute première image passe aussi par la 3D, même en 2D : elle se prépare au chargement,
+        // sinon le jeu se fige au premier changement de vue
+        if (!reglages.plan || premierRendu) rendu.dessiner(scene, camera, { net: new THREE.Vector3(foule.joueur.x, 0, foule.joueur.z), flou, expo: ambiance.nombres.exposition, inv: invVP, prec: precVP });
         precVP.copy(vp);
 
         if (etat.lance) {

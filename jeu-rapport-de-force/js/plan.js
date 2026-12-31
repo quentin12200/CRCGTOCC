@@ -179,15 +179,26 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         g.roundRect((x0 - cx) * zoom + l / 2, (z0 - cz) * zoom + h / 2, (x1 - x0) * zoom, (z1 - z0) * zoom, rond * zoom);
         g.fill();
     };
+    // Les noms écrits sur l’image en cours : aucun ne doit en cacher un autre
+    let etiquettes = [];
     const ecrire = (texte, x, z, taillePx, couleur = '#2b2533', fond = 'rgba(255,255,255,0.82)') => {
         const p = projeter(x, 0, z);
         g.font = `700 ${taillePx}px system-ui, sans-serif`;
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        const large = g.measureText(texte).width + taillePx;
+        const large = g.measureText(texte).width + taillePx, haut = taillePx * 1.6;
+        const boite = { texte, x0: p.x - large / 2, x1: p.x + large / 2, y0: p.y - haut / 2, y1: p.y + haut / 2 };
+        // Un nom qui tomberait sur un autre descend juste en dessous
+        let gene;
+        while ((gene = etiquettes.find((e) => boite.x0 < e.x1 && boite.x1 > e.x0 && boite.y0 < e.y1 && boite.y1 > e.y0))) {
+            boite.y0 = gene.y1 + 1;
+            boite.y1 = boite.y0 + haut;
+            p.y = boite.y0 + haut / 2;
+        }
+        etiquettes.push(boite);
         g.fillStyle = fond;
         g.beginPath();
-        g.roundRect(p.x - large / 2, p.y - taillePx * 0.8, large, taillePx * 1.6, taillePx * 0.5);
+        g.roundRect(p.x - large / 2, p.y - haut / 2, large, haut, taillePx * 0.5);
         g.fill();
         g.fillStyle = couleur;
         g.fillText(texte, p.x, p.y);
@@ -315,6 +326,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         for (const a of [...foule.agents].sort((a, b) => a.z - b.z)) bonhomme(a);
 
         const petit = Math.max(10, Math.min(15, zoom * 1.1));
+        etiquettes = [];
         for (const z of ZONES) {
             const e = EMPRISES[z.id], n = p.nombreZone(z.id);
             // De près, le nom et le compte ; de loin, le strict nécessaire
@@ -325,5 +337,5 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         remplir();
     }
 
-    return { projeter, inverse, dessiner, zoomer, cadrer: () => cadrer(0, true), cacher: () => montrer(null) };
+    return { projeter, inverse, dessiner, zoomer, etiquettes: () => etiquettes, cadrer: () => cadrer(0, true), cacher: () => montrer(null) };
 }

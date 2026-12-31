@@ -334,13 +334,17 @@ body.tactile .aide kbd { display: inline-block; }
     .jauge.rapport strong { font-size: 0.98rem; }
     .jauge .long { display: none; }
     #j-dehors, #j-treso { font-size: 0.5rem; }
-    #objectifs { top: 66px; left: 4px; width: min(230px, 62vw); }
+    /* La liste peut s’allonger : il reste toujours la place d’un message au-dessus des boutons */
+    #objectifs { top: 66px; left: 4px; width: min(230px, 62vw); max-height: calc(100dvh - 362px); overflow-y: auto; }
     #replier { font-size: 0.75rem; }
     #liste-objectifs { font-size: 0.72rem; }
-    .outils { top: 66px; right: 4px; }
-    .outils button { width: 36px; height: 36px; }
-    #messages { top: auto; bottom: 230px; width: 92vw; }
-    .message { font-size: 0.75rem; }
+    /* Au doigt il faut 44 points : sur deux colonnes, pour ne pas descendre jusqu’aux commandes */
+    .outils { top: 66px; right: 4px; display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
+    .outils button { width: 44px; height: 44px; }
+    /* Entre les objectifs et les boutons */
+    /* Sous les objectifs, et sous les quatre rangées de boutons */
+    #messages { top: calc(max(var(--objectifs-bas, 240px), 254px) + 6px); bottom: 230px; width: 92vw; justify-content: flex-end; overflow: hidden; }
+    .message { font-size: 0.75rem; flex-shrink: 0; }
     #fleche { bottom: 190px; }
     #manche { width: 124px; height: 124px; }
     #b-actions { padding: 12px 14px; font-size: 0.9rem; }
@@ -360,10 +364,12 @@ body.tactile .aide kbd { display: inline-block; }
     .etiq { font-size: 0.55rem; }
     .jauge strong, .jauge.rapport strong { font-size: 0.92rem; }
     .trait { height: 3px; margin-top: 2px; }
-    #objectifs { top: 54px; }
-    .outils { top: 54px; flex-direction: row; }
-    .outils button { width: 36px; height: 36px; }
-    #messages { top: 96px; bottom: auto; width: 40vw; }
+    #objectifs { top: 54px; width: min(290px, 32vw); max-height: calc(100dvh - 184px); overflow-y: auto; }
+    .outils { top: 54px; display: flex; flex-direction: row; gap: 2px; }
+    .outils button { width: 44px; height: 44px; }
+    /* Couché : à droite des objectifs, avant les boutons */
+    #messages { top: 102px; bottom: 46px; left: calc(var(--objectifs-droite, 300px) + 8px); transform: none; width: min(40vw, calc(100vw - var(--objectifs-droite, 300px) - 226px)); justify-content: flex-start; overflow: hidden; }
+    .message { flex-shrink: 0; }
     #fleche { bottom: 14px; }
     #manche { width: 108px; height: 108px; }
     #manche span { width: 46px; height: 46px; margin: -23px 0 0 -23px; }

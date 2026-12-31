@@ -217,6 +217,8 @@ try {
     await hote.goto(`${adresse}?graine=7`);
     await attendre(hote, () => window.jeuPret);
     if (appels.length) throw new Error('seul, le jeu contacte déjà le service de mise en relation');
+    // L’hôte joue en 3D et l’invité·e en 2D, la vue de départ : les deux dessins servent
+    await hote.tap('#b-vue-accueil');
     await hote.tap('#b-inviter');
     await attendre(hote, () => document.querySelector('#i-etat').textContent.startsWith('Le lien est prêt'));
     const lien = await hote.inputValue('#i-lien');
@@ -268,6 +270,33 @@ try {
     if (!await hote.evaluate((id) => window.__jeu.partie.personne(id).ecoute, qui)) throw new Error('l’hôte n’a pas enregistré l’écoute');
     await fermerTout(invite);
     console.log('✔ l’invité parle à un collègue, et la partie de l’hôte en tient compte');
+
+    // Un·e sympathisant·e repéré·e chez l'hôte : l'invité va le ou la voir, et la carte compte pour tout le monde
+    const cartes = await hote.evaluate(() => {
+        const p = window.__jeu.partie;
+        // Une sympathie de plus que de cartes : comme quand le jeu repère quelqu'un
+        p.interne = p.adherents + 1;
+        p.reperes.push({ id: 'y99', nom: 'Noé', zone: 'montage', quoi: 'tract', age: 0, repos: 0 });
+        return p.adherents;
+    });
+    await attendre(invite, () => window.__jeu.partie.reperes.some((x) => x.id === 'y99'));
+    await invite.tap('#b-actions');
+    await choisirDans(invite, 'y:y99');
+    let ligne = '';
+    for (let i = 0; i < 3; i++) {
+        // Trois temps : accueillir, écouter, proposer. On attend la réplique suivante
+        await attendre(invite, (avant) => window.__jeu.ui.fiche?.texte !== avant && window.__jeu.ui.fiche?.choix.some((c) => c.id === 'chaud'), ligne);
+        const fiche = await invite.evaluate(() => ({ texte: window.__jeu.ui.fiche.texte, tout: JSON.stringify(window.__jeu.ui.fiche) }));
+        if (fiche.tout.includes('Rémi')) throw new Error(`la visite ne parle pas de l’invité : ${fiche.tout}`);
+        ligne = fiche.texte;
+        await choisirDans(invite, 'chaud');
+    }
+    await choisirDans(invite, 'accueil');
+    await attendre(hote, (n) => window.__jeu.partie.adherents > n && !window.__jeu.partie.reperes.some((x) => x.id === 'y99'), cartes);
+    await attendre(invite, () => !window.__jeu.partie.reperes.some((x) => x.id === 'y99'));
+    await fermerTout(invite);
+    await fermerTout(hote);
+    console.log('✔ l’invité va voir un·e sympathisant·e : la carte compte chez l’hôte');
 
     // Chacun voit l'autre là où il est
     const place = await invite.evaluate(() => ({ x: window.__jeu.foule.joueur.x, z: window.__jeu.foule.joueur.z }));
@@ -325,9 +354,8 @@ try {
     }
     console.log('✔ l’invité consulte le syndicat et le plan');
 
-    // La vue plan chez l’invité : la fiche d’un service, un toucher pour aller, et retour en 3D
-    await invite.tap('#b-vue');
-    await attendre(invite, () => !document.getElementById('vue-plan').hidden);
+    // La vue de départ de l’invité·e : en 2D, un toucher pour aller ; puis la 3D, et retour
+    if (!await invite.evaluate(() => document.body.classList.contains('vue-plan'))) throw new Error('l’invité ne commence pas en 2D');
     await invite.waitForTimeout(1500);
     const ou = () => invite.evaluate(() => { const j = window.__jeu.foule.joueur; return [j.x, j.z]; });
     const avantPlan = await ou();
@@ -346,7 +374,9 @@ try {
     await fermerTout(invite);
     await invite.tap('#b-vue');
     await attendre(invite, () => document.getElementById('vue-plan').hidden && !document.body.classList.contains('vue-plan'));
-    console.log('✔ l’invité passe en vue plan, y va d’un toucher, et revient en 3D');
+    await invite.tap('#b-vue');
+    await attendre(invite, () => !document.getElementById('vue-plan').hidden);
+    console.log('✔ l’invité va d’un toucher en 2D, passe en 3D et revient');
 
     // La messagerie : ce que l'invité a lu reste lu chez lui, sans toucher à celle de l'hôte
     await attendre(invite, () => window.__jeu.partie.courriers.some((c) => c.id === 'premier' && !c.lu));

@@ -39,10 +39,20 @@ if (process.env.THREE_DIR) {
     });
 }
 
+// Un appareil qui a déjà joué : il a gardé « 3D » quand c’était la vue de départ, sans l’avoir choisi
+await page.addInitScript(() => {
+    if (sessionStorage.getItem('essai-ancien')) return;
+    sessionStorage.setItem('essai-ancien', '1');
+    localStorage.setItem('rapport-de-force', JSON.stringify({ plan: false }));
+});
+
 let echec = null;
 try {
     await page.goto(`http://localhost:${serveur.address().port}/jeu-rapport-de-force/?graine=7`);
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
+    const enPlan = () => page.evaluate(() => document.body.classList.contains('vue-plan') && !document.getElementById('vue-plan').hidden);
+    if (!await enPlan()) throw new Error('le jeu ne s’ouvre pas en 2D');
+    if (!await page.evaluate(() => window.__jeu.renderer.info.programs?.length)) throw new Error('la 3D n’est pas préparée au chargement : le jeu se figerait au premier changement de vue');
     const passer = async () => {
         for (let i = 0; i < 12 && await page.evaluate(() => !!window.__jeu.ui.fiche); i++) {
             await page.evaluate(() => { const u = window.__jeu.ui; u.choisir([u.fiche.choix.filter((c) => !c.bloque)[0].id]); });
@@ -80,8 +90,83 @@ try {
     await passer();
     console.log('✔ la partie démarre');
 
-    // La démarche des élections : les étapes s'ouvrent au doigt, l'une après l'autre
     const capture = async (nom) => { if (process.env.CAPTURES) await page.screenshot({ path: path.join(process.env.CAPTURES, `${nom}.png`) }); };
+
+    // En 2D, tout dézoomé : la bulle de Rémi reste dans l’écran, et aucun nom n’en cache un autre
+    for (let i = 0; i < 5; i++) await page.tap('#b-zoom-moins');
+    await page.evaluate(() => window.__jeu.partie.refrain());
+    await page.waitForFunction(() => document.querySelector('.bulle.refrain')?.offsetWidth > 0, null, { timeout: 30000 });
+    await page.waitForTimeout(1000);
+    await capture('plan-loin');
+    const loin = await page.evaluate(() => {
+        const r = document.querySelector('.bulle.refrain').getBoundingClientRect();
+        const noms = window.__jeu.plan.etiquettes?.() || [];
+        const paires = noms.flatMap((a, i) => noms.slice(i + 1)
+            .filter((c) => a.x0 < c.x1 && a.x1 > c.x0 && a.y0 < c.y1 && a.y1 > c.y0).map((c) => `${a.texte} / ${c.texte}`));
+        return { bulle: [Math.round(r.left), Math.round(r.right), innerWidth], noms: noms.length, paires };
+    });
+    if (loin.bulle[0] < 0 || loin.bulle[1] > loin.bulle[2] || !loin.noms || loin.paires.length) throw new Error(`2D dézoomée : ${JSON.stringify(loin)}`);
+    console.log('✔ le jeu s’ouvre en 2D, et de loin tout se lit');
+
+    // Les messages et les bulles ne passent jamais sur les objectifs, même sur un petit écran ou téléphone couché
+    const ecran = page.viewportSize();
+    for (const taille of [{ width: 320, height: 568 }, ecran, { width: 750, height: 342 }, { width: 568, height: 320 }]) {
+        await page.setViewportSize(taille);
+        if (await page.isHidden('#liste-objectifs')) await page.tap('#replier');
+        await page.waitForTimeout(500);
+        await page.evaluate(() => {
+            const u = window.__jeu.ui;
+            document.getElementById('messages').replaceChildren();
+            for (let i = 1; i <= 3; i++) u.message(`Message ${i} : une phrase assez longue pour tenir sur deux lignes d’un écran de téléphone.`);
+            u.notifier('Union locale CGT', 'Un parcours pour vous : « Renforcer la CGT »', () => {});
+        });
+        await page.waitForTimeout(400); // la fin de l’arrivée des messages
+        const mesure = await page.evaluate(() => {
+            const o = document.getElementById('objectifs').getBoundingClientRect(), zone = document.getElementById('messages').getBoundingClientRect();
+            // Ce qui se voit d’un message : sa boîte, limitée à la zone des messages
+            const vus = [...document.querySelectorAll('#messages > *')].map((e) => {
+                const r = e.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: Math.max(r.top, zone.top), bottom: Math.min(r.bottom, zone.bottom), entier: r.top >= zone.top - 1 && r.bottom <= zone.bottom + 1 };
+            });
+            // Une bulle posée sur les objectifs doit passer dessous
+            const bulle = document.createElement('div');
+            bulle.className = 'bulle parole';
+            bulle.textContent = 'Salut camarade !';
+            Object.assign(bulle.style, { left: `${o.left + 60}px`, top: `${o.top + 30}px`, pointerEvents: 'auto' });
+            document.getElementById('bulles').append(bulle);
+            const b = bulle.getBoundingClientRect();
+            const dessus = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === bulle;
+            bulle.remove();
+            // Les boutons du haut : assez grands pour le doigt, sans passer sur les objectifs ni sur les commandes
+            const boites = (choix) => [...document.querySelectorAll(choix)].map((x) => x.getBoundingClientRect()).filter((r) => r.width);
+            const outils = boites('.outils button'), commandes = boites('.commandes > button:not(.a-cote), #plan-zoom button');
+            const croise = (a, c) => a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top;
+            return {
+                petits: outils.filter((r) => r.width < 44 || r.height < 44).length,
+                genes: outils.filter((r) => croise(r, o) || commandes.some((c) => croise(r, c)) || r.left < 0 || r.right > innerWidth).length,
+                couverts: vus.filter((r) => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top).length,
+                dernierEntier: vus.length > 0 && vus.at(-1).entier,
+                dessus
+            };
+        });
+        await capture(`messages-${taille.width}x${taille.height}`);
+        if (mesure.couverts || !mesure.dernierEntier || mesure.dessus || mesure.petits || mesure.genes) throw new Error(`écran ${taille.width}×${taille.height} : ${JSON.stringify(mesure)}`);
+    }
+    await page.setViewportSize(ecran);
+    // La suite se joue en 3D, qui reste sur son bouton
+    await page.tap('#b-vue');
+    if (await enPlan()) throw new Error('le bouton 3D ne change pas de vue');
+    // Sans message à l’écran, rien ne pousse le refrain : il reste au-dessus de la tête de Rémi
+    await page.evaluate(() => window.__jeu.partie.refrain());
+    await page.waitForFunction(() => {
+        const zone = document.getElementById('messages');
+        zone.replaceChildren();
+        const e = document.querySelector('.bulle.refrain');
+        return !!e && parseFloat(e.style.top) > zone.getBoundingClientRect().top + 20;
+    }, null, { timeout: 30000 });
+    console.log('✔ les messages et les bulles laissent voir les objectifs, les boutons sont assez grands');
+
+    // La démarche des élections : les étapes s'ouvrent au doigt, l'une après l'autre
     const garde = await page.evaluate(() => {
         const { partie, ui } = window.__jeu;
         const intacte = JSON.stringify(partie.exporter());
@@ -201,6 +286,7 @@ try {
     await page.tap('#b-pause');
     await page.tap('#b-accueil');
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
+    if (await enPlan()) throw new Error('la 3D choisie n’est pas gardée');
     await page.tap('#vue-ul');
     await page.waitForURL(/vue=ul/);
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
