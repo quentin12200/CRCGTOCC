@@ -111,14 +111,20 @@ try {
             const b = bulle.getBoundingClientRect();
             const dessus = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === bulle;
             bulle.remove();
+            // Les boutons du haut : assez grands pour le doigt, sans passer sur les objectifs ni sur les commandes
+            const boites = (choix) => [...document.querySelectorAll(choix)].map((x) => x.getBoundingClientRect()).filter((r) => r.width);
+            const outils = boites('.outils button'), commandes = boites('.commandes > button:not(.a-cote)');
+            const croise = (a, c) => a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top;
             return {
+                petits: outils.filter((r) => r.width < 44 || r.height < 44).length,
+                genes: outils.filter((r) => croise(r, o) || commandes.some((c) => croise(r, c)) || r.left < 0 || r.right > innerWidth).length,
                 couverts: vus.filter((r) => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top).length,
                 dernierEntier: vus.length > 0 && vus.at(-1).entier,
                 dessus
             };
         });
         await capture(`messages-${taille.width}x${taille.height}`);
-        if (mesure.couverts || !mesure.dernierEntier || mesure.dessus) throw new Error(`écran ${taille.width}×${taille.height} : ${JSON.stringify(mesure)}`);
+        if (mesure.couverts || !mesure.dernierEntier || mesure.dessus || mesure.petits || mesure.genes) throw new Error(`écran ${taille.width}×${taille.height} : ${JSON.stringify(mesure)}`);
     }
     await page.setViewportSize(ecran);
     // Sans message à l’écran, rien ne pousse le refrain : il reste au-dessus de la tête de Rémi
@@ -129,7 +135,7 @@ try {
         const e = document.querySelector('.bulle.refrain');
         return !!e && parseFloat(e.style.top) > zone.getBoundingClientRect().top + 20;
     }, null, { timeout: 30000 });
-    console.log('✔ les messages et les bulles laissent voir les objectifs');
+    console.log('✔ les messages et les bulles laissent voir les objectifs, les boutons sont assez grands');
 
     // La démarche des élections : les étapes s'ouvrent au doigt, l'une après l'autre
     const garde = await page.evaluate(() => {
