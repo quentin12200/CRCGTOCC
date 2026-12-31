@@ -76,6 +76,15 @@ export class Interface {
         for (const b of document.querySelectorAll('[data-fermer]')) b.addEventListener('click', () => this.fermerPanneau());
         $('b-reglages').addEventListener('click', () => this.ouvrirPanneau('reglages'));
         $('b-reperes').addEventListener('click', () => this.ouvrirPanneau('reperes'));
+        // La place prise par les objectifs : la feuille de style met les messages à côté, jamais dessus
+        const situer = () => {
+            const { bottom, right } = $('objectifs').getBoundingClientRect();
+            document.documentElement.style.setProperty('--objectifs-bas', `${Math.ceil(bottom)}px`);
+            document.documentElement.style.setProperty('--objectifs-droite', `${Math.ceil(right)}px`);
+            this.rangerMessages();
+        };
+        new ResizeObserver(situer).observe($('objectifs'));
+        window.addEventListener('resize', situer);
     }
 
     // Tant que rien n’a été choisi, sur un petit écran le panneau se ferme à partir de la section
@@ -174,7 +183,16 @@ export class Interface {
         const m = el('div', `message ${ton}`, texte);
         $('messages').append(m);
         while ($('messages').children.length > 3) $('messages').firstChild.remove();
+        this.rangerMessages();
         setTimeout(() => m.remove(), 4200);
+    }
+
+    // Faute de place, les plus anciens s’effacent : le dernier arrivé reste lisible en entier
+    rangerMessages() {
+        const zone = $('messages');
+        const hauteur = () => [...zone.children].reduce((h, m) => h + m.offsetHeight, 5 * (zone.children.length - 1));
+        // Quelques points de marge : les hauteurs sont arrondies
+        while (zone.children.length > 1 && hauteur() > zone.clientHeight + 3) zone.firstElementChild.remove();
     }
 
     // Un texto qui arrive : on le touche pour le lire
@@ -186,6 +204,7 @@ export class Interface {
         b.append(el('small', null, `✉ ${de}`), el('strong', null, objet));
         b.addEventListener('click', () => { b.remove(); ouvrir(); });
         $('messages').append(b);
+        this.rangerMessages();
         setTimeout(() => b.remove(), 9000);
     }
 

@@ -80,8 +80,51 @@ try {
     await passer();
     console.log('✔ la partie démarre');
 
-    // La démarche des élections : les étapes s'ouvrent au doigt, l'une après l'autre
     const capture = async (nom) => { if (process.env.CAPTURES) await page.screenshot({ path: path.join(process.env.CAPTURES, `${nom}.png`) }); };
+
+    // Les messages et les bulles ne passent jamais sur les objectifs, même sur un petit écran ou téléphone couché
+    const ecran = page.viewportSize();
+    for (const taille of [{ width: 320, height: 568 }, ecran, { width: 750, height: 342 }, { width: 568, height: 320 }]) {
+        await page.setViewportSize(taille);
+        if (await page.isHidden('#liste-objectifs')) await page.tap('#replier');
+        await page.waitForTimeout(500);
+        await page.evaluate(() => {
+            const u = window.__jeu.ui;
+            document.getElementById('messages').replaceChildren();
+            for (let i = 1; i <= 3; i++) u.message(`Message ${i} : une phrase assez longue pour tenir sur deux lignes d’un écran de téléphone.`);
+            u.notifier('Union locale CGT', 'Un parcours pour vous : « Renforcer la CGT »', () => {});
+        });
+        await page.waitForTimeout(400); // la fin de l’arrivée des messages
+        const mesure = await page.evaluate(() => {
+            const o = document.getElementById('objectifs').getBoundingClientRect(), zone = document.getElementById('messages').getBoundingClientRect();
+            // Ce qui se voit d’un message : sa boîte, limitée à la zone des messages
+            const vus = [...document.querySelectorAll('#messages > *')].map((e) => {
+                const r = e.getBoundingClientRect();
+                return { left: r.left, right: r.right, top: Math.max(r.top, zone.top), bottom: Math.min(r.bottom, zone.bottom), entier: r.top >= zone.top - 1 && r.bottom <= zone.bottom + 1 };
+            });
+            // Une bulle posée sur les objectifs doit passer dessous
+            const bulle = document.createElement('div');
+            bulle.className = 'bulle parole';
+            bulle.textContent = 'Salut camarade !';
+            Object.assign(bulle.style, { left: `${o.left + 60}px`, top: `${o.top + 30}px`, pointerEvents: 'auto' });
+            document.getElementById('bulles').append(bulle);
+            const b = bulle.getBoundingClientRect();
+            const dessus = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === bulle;
+            bulle.remove();
+            return {
+                couverts: vus.filter((r) => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top).length,
+                dernierEntier: vus.length > 0 && vus.at(-1).entier,
+                dessus
+            };
+        });
+        await capture(`messages-${taille.width}x${taille.height}`);
+        if (mesure.couverts || !mesure.dernierEntier || mesure.dessus) throw new Error(`écran ${taille.width}×${taille.height} : ${JSON.stringify(mesure)}`);
+    }
+    await page.setViewportSize(ecran);
+    await page.evaluate(() => document.getElementById('messages').replaceChildren());
+    console.log('✔ les messages et les bulles laissent voir les objectifs');
+
+    // La démarche des élections : les étapes s'ouvrent au doigt, l'une après l'autre
     const garde = await page.evaluate(() => {
         const { partie, ui } = window.__jeu;
         const intacte = JSON.stringify(partie.exporter());
