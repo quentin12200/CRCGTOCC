@@ -614,3 +614,28 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 .bulle.marque.sympa { background: #ffd9dc; box-shadow: 0 0 12px rgba(227, 18, 31, 0.75); }
 @keyframes murit { to { scale: 1.3; box-shadow: 0 0 18px 8px rgba(255, 210, 63, 0.75); } }
 @keyframes murit-nom { to { box-shadow: 0 0 14px 4px rgba(255, 210, 63, 0.75); } }
+
+/* ---------- La carte du territoire : l’union locale et départementale en 2D ---------- */
+#carte-territoire { position: fixed; inset: 0; overflow: hidden; background: #efe8d8; touch-action: none; }
+#carte-territoire svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
+#carte-territoire .riviere { stroke: #a9c6d8; stroke-width: 34; }
+#carte-territoire .rues { stroke: #d9cfb8; stroke-width: 12; }
+#carte-territoire .lieu { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 44px; min-height: 44px; padding: 1px 2px; background: none; border: 0; border-radius: 10px; box-shadow: none; color: #2a2620; font: 700 0.72rem/1.15 system-ui, sans-serif; white-space: nowrap; text-shadow: 0 0 3px #efe8d8, 0 0 3px #efe8d8; cursor: pointer; }
+#carte-territoire .lieu i { width: 24px; height: 24px; border-radius: 50%; border: 4px solid #9d0a14; background: #fff; }
+#carte-territoire .lieu.a1 i { background: linear-gradient(90deg, #fff 50%, #d5101d 50%); }
+#carte-territoire .lieu.a2 i { background: #d5101d; }
+#carte-territoire .lieu.entreprise i { border: 3px dashed #2a2620; border-radius: 3px; background: #b9b5ab; }
+#carte-territoire .lieu.n1 i { background: #ffcc33; }
+#carte-territoire .lieu.entreprise.n2 i { border-style: solid; background: #d5101d; }
+#carte-territoire .lieu.maison i { width: auto; height: 24px; border: 0; background: none; font-style: normal; font-size: 1.6rem; line-height: 24px; color: #9d0a14; }
+#carte-territoire .lieu.maison i::before { content: "⌂"; }
+#carte-territoire .appel:empty { display: none; }
+#carte-territoire .appel { padding: 0 7px; border-radius: 999px; background: var(--jaune); color: #1a1420; text-shadow: none; }
+#carte-legende { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); max-width: min(330px, calc(100vw - 190px)); padding: 4px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.88); color: #2a2620; font-size: 0.65rem; line-height: 1.5; pointer-events: none; }
+/* Téléphone couché : des repères plus petits, pour que tous les lieux tiennent */
+@media (max-height: 500px) {
+    #carte-territoire .lieu { font-size: 0.66rem; line-height: 1.1; gap: 0; }
+    #carte-territoire .lieu i { width: 15px; height: 15px; border-width: 3px; }
+    #carte-territoire .lieu.maison i { width: auto; height: 16px; font-size: 1.1rem; line-height: 16px; }
+    #carte-legende { max-width: min(270px, calc(100vw - 190px)); font-size: 0.56rem; line-height: 1.35; }
+}

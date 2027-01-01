@@ -11,3 +11,16 @@ try {
     Object.assign(reglages, gardes);
 } catch { /* stockage indisponible */ }
 export const memoriser = () => { try { localStorage.setItem('rapport-de-force', JSON.stringify(reglages)); } catch { /* idem */ } };
+
+// La 2D ou la 3D : un choix de la personne, gardé, et le même pour tous les points de vue
+export function choisirVue(plat) {
+    reglages.plan = plat;
+    reglages.vueChoisie = true;
+    memoriser();
+}
+export function nommerBoutonsVue() {
+    const plat = reglages.plan;
+    for (const b of document.querySelectorAll('.b-vue')) {
+        b.textContent = b.id === 'b-vue' ? (plat ? '3D' : '2D') : (plat ? '🏙️ Jouer en vue 3D' : '🗺 Jouer en vue plan');
+    }
+}

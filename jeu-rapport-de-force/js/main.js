@@ -13,7 +13,7 @@ import { construireAtelier, ATELIER } from './atelier.js';
 import { construireEntrepot, ENTREPOT } from './entrepot.js';
 import { construireCour } from './cour.js';
 import { Son } from './son.js';
-import { reglages, memoriser, tactile, modeste } from './reglages.js';
+import { reglages, memoriser, choisirVue, nommerBoutonsVue, tactile, modeste } from './reglages.js';
 import { creerManche } from './manche.js';
 import { chercherChemin } from './chemin.js';
 import { creerPlan, zoneSous, dansZone } from './plan.js';
@@ -1305,18 +1305,14 @@ function demarrer() {
         const plat = reglages.plan;
         document.body.classList.toggle('vue-plan', plat);
         $('vue-plan').hidden = $('plan-zoom').hidden = !plat;
-        for (const b of document.querySelectorAll('.b-vue')) {
-            b.textContent = b.id === 'b-vue' ? (plat ? '3D' : '2D') : (plat ? '🏙️ Jouer en vue 3D' : '🗺 Jouer en vue plan');
-        }
+        nommerBoutonsVue();
         trajet = null;
         ui.majRepli();
         // Sur le plan, « haut » est toujours le haut de l’écran
         if (plat) { yaw3d = etat.yaw; etat.yaw = 0; plan.cadrer(); } else { etat.yaw = yaw3d; plan.cacher(); premiereImage = true; }
     }
     function changerVue() {
-        reglages.plan = !reglages.plan;
-        reglages.vueChoisie = true;
-        memoriser();
+        choisirVue(!reglages.plan);
         majVue();
     }
     for (const b of document.querySelectorAll('.b-vue')) b.addEventListener('click', () => { b.blur(); changerVue(); });
@@ -1669,8 +1665,8 @@ if (vue) {
     $(`vue-${vue}`).setAttribute('aria-current', 'page');
     $('barre-ul').hidden = false;
     $('barre-korvane').hidden = true;
-    // La vue plan ne montre que l’entreprise, pour le moment
-    for (const id of ['b-syndicat', 'b-plan', 'b-vue', 'b-vue-accueil']) $(id).hidden = true;
+    // Le bureau du syndicat et le plan de l’usine n’existent que dans l’entreprise
+    for (const id of ['b-syndicat', 'b-plan']) $(id).hidden = true;
     $('b-actions').innerHTML = `📋 ${vue === 'ud' ? 'Le mois' : 'La semaine'} <kbd>R</kbd>`;
     $('chargement').textContent = 'Ouverture du local…';
 }

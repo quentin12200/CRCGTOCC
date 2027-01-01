@@ -52,7 +52,7 @@ const el = (balise, classe, texte) => Object.assign(document.createElement(balis
 const FOND = '<svg viewBox="0 0 1024 600" preserveAspectRatio="none" aria-hidden="true">'
     + '<path class="riviere" d="M0 340 C260 250 520 420 1024 330"/>'
     + '<path class="rues" d="M0 190L1024 180M330 0L440 600M760 0L720 600M0 450L1024 440"/></svg>';
-const AUTONOMIE = ['fragile', 'a besoin d’aide', 'tient debout'];
+export const AUTONOMIE = ['fragile', 'a besoin d’aide', 'tient debout'];
 // Ce qui passe devant la carte : aucun lieu ne doit se trouver dessous
 const DEVANT = '#hud .barre, #objectifs, .outils button, .commandes > button, #carte-legende';
 
