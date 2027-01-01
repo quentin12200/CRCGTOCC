@@ -39,14 +39,15 @@ export function brancherCompte({ ui, partie, repris }) {
         $('c-connexion').hidden = !!moi;
         $('c-inscription').hidden = !!fiche;
         $('c-valider').hidden = !moi || !!fiche;
-        $('c-dedans').hidden = !moi || !fiche;
+        // Aussi sans fiche : après un effacement interrompu, il faut pouvoir effacer le compte qui reste
+        $('c-dedans').hidden = !moi;
         $('a-avantages').hidden = !!fiche;
         // Avec un compte, on peut se composer une partie
         $('c-surmesure').hidden = !fiche;
         const base = !document.body.classList.contains('sur-mesure');
         if (base) $('b-surmesure').hidden = !fiche;
         $('a-conseil').hidden = $('c-conseil').hidden = !(base && aDecouvrir(fiche));
-        if (moi) $('c-qui').textContent = `Connecté·e : ${moi.email}. Ta partie et ta progression sont gardées dans ton compte.`;
+        if (moi) $('c-qui').textContent = `Connecté·e : ${moi.email}.${fiche ? ' Ta partie et ta progression sont gardées dans ton compte.' : ''}`;
     }
 
     const document_ = (collection) => acces.base.collection(collection).doc(moi.uid);
