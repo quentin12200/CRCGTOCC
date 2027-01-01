@@ -34,7 +34,7 @@ Dans le code, le personnage joué reste l'identifiant `'Rémi'` (bureau, fiches,
 ## Tâches
 - [x] 1. `roles.js`, rôle dans `Partie`, sauvegarde (tests : accords, départ, reprise, ancienne sauvegarde).
 - [x] 2. Atouts et pièges (tests : hésitation de Sarah, précaire, demande à Corinne, effets des deux réponses).
-- [x] 3. Équilibre : 60 parties par rôle, patient et pressé. Sarah et Corinne ne gagnent pas plus que Rémi (marge 3) ni beaucoup moins (marge 12).
+- [x] 3. Équilibre : 300 parties par rôle, en fonçant, en décidant seul, avec patience. Sarah et Corinne ne gagnent pas plus que Rémi (marge 6 points) ni beaucoup moins (marge 15).
 - [x] 4. Textes : marques d'accord et histoires de Sarah et Corinne (test : toutes les marques bien formées).
 - [x] 5. Écran : accueil, affichage, figurine, jeu à plusieurs (test navigateur avec Sarah).
 - [ ] 6. Relecture à part, envoi sur la branche, contrôle GitHub, adresse d'essai.
