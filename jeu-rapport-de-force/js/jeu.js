@@ -9,6 +9,7 @@ import {
 import { situation, ENTRE_SITUATIONS } from './situations.js';
 import { COLLEGUES } from './collegues.js';
 import { VIE, SEUIL_SYNDICAT } from './vie.js';
+import { RETENUE, HEURES } from './retenue.js';
 import { CAMPAGNE, DELAI_RETARD, ATTENDU, laOS, Majuscule } from './campagne.js';
 import { ROLES, ROLE_REGLES, DEMANDE_ELUE } from './roles.js';
 import { PARCOURS, PARCOURS_REGLES } from './parcours.js';
@@ -98,6 +99,7 @@ export class Partie {
         this.prochainEvenement = 70;
         this.prochainSpontane = 14;
         this.evenementsVus = new Set();
+        this.retenue = null;         // la paie retenue après la première assemblée (js/retenue.js)
         this.entendus = {};  // revendications entendues auprès des collègues
         this.remontees = {}; // et qui les a fait remonter
         this.dernierTract = null;
@@ -1052,6 +1054,7 @@ export class Partie {
             ],
             suite: ([c]) => {
                 if (c === 'non') return null;
+                this.assembleeTenue();
                 if (c === 'virer') return this.ficheVirement();
                 this.delais.ag = 40;
                 this.jour += 1;
@@ -1098,6 +1101,7 @@ export class Partie {
     // Dans le public, elles sont écrites sur le préavis ; le privé n’en demande pas
     noteALaDirection() {
         const noms = REVENDICATIONS.filter((r) => this.faits.cahier?.includes(r.id)).map((r) => r.nom);
+        if (this.retenue?.regle === 'cahier') noms.push(HEURES);
         return `\n\nRemis à la direction, tiré du cahier : ${noms.join(', ')}. Dans le privé, pas de préavis à déposer, mais l’employeur doit connaître les revendications. Dans le public, elles vont sur le préavis.`;
     }
 
@@ -1461,6 +1465,8 @@ export class Partie {
     }
 
     finir(type, lignes = [], score = 0) {
+        // Les heures retenues, notées au cahier, sont rendues avec l'accord
+        if (type !== 'essoufflement' && this.retenue?.regle === 'cahier') lignes = [...lignes, 'Les heures d’assemblée retenues sont remboursées'];
         const titres = {
             victoire: 'Victoire importante !',
             compromis: 'Un compromis arraché',
@@ -1590,6 +1596,7 @@ export class Partie {
         if (this.session && (this.session.reste -= dt) <= 0) this.retourDeFormation();
         if (this.stage && (this.stage.reste -= dt) <= 0) this.retourDeStage();
         this.prochainEvenement -= dt;
+        if (this.retenue?.dans > 0) this.retenue.dans -= dt;
         if (this.faits.section && this.niveau >= 2) {
             this.prochaineReunion -= dt;
             if (this.incident) {
@@ -1633,7 +1640,7 @@ export class Partie {
     }
 
     evenementPret() {
-        return !this.fin && (this.demandeEluePrete() || this.niveau >= 2 && (!!this.departsEnAttente || this.bilans.length > 0 || this.rivalPret || this.syndicatDemande() || this.avsDemandee() || this.assembleePrete() || (this.prochaineSection <= 0 && !!this.sectionAProposer()) || this.prochainEvenement <= 0 || this.prochaineReunion <= 0 || (!this.incident && this.prochainIncident <= 0)));
+        return !this.fin && (this.demandeEluePrete() || this.retenuePrete() || this.niveau >= 2 && (!!this.departsEnAttente || this.bilans.length > 0 || this.rivalPret || this.syndicatDemande() || this.avsDemandee() || this.assembleePrete() || (this.prochaineSection <= 0 && !!this.sectionAProposer()) || this.prochainEvenement <= 0 || this.prochaineReunion <= 0 || (!this.incident && this.prochainIncident <= 0)));
     }
 
     // Les syndiqué·es demandent d’eux-mêmes le syndicat, puis tiennent leurs assemblées
@@ -1646,6 +1653,7 @@ export class Partie {
         if (!forcer && this.rivalPret) return this.ficheRival();
         if (!forcer && this.prochaineReunion <= 0) return this.reunionChef();
         if (!forcer && !this.incident && this.prochainIncident <= 0) return this.alerteChef();
+        if (!forcer && this.retenuePrete()) return this.ficheRetenue();
         if (!forcer && this.syndicatDemande()) return this.a_syndicat();
         if (!forcer && this.avsDemandee()) return this.a_avs();
         if (!forcer && this.assembleePrete()) return this.a_assemblee();
@@ -1781,6 +1789,6 @@ export class Partie {
     }
 }
 
-Object.assign(Partie.prototype, VIE, CAMPAGNE, ROLE_REGLES, PARCOURS_REGLES, DEMARCHE, RENFORT, ANIMER, SCENE, SUIVI);
+Object.assign(Partie.prototype, VIE, CAMPAGNE, ROLE_REGLES, PARCOURS_REGLES, DEMARCHE, RENFORT, ANIMER, SCENE, SUIVI, RETENUE);
 
 export { ENTREPRISE, EFFECTIF };

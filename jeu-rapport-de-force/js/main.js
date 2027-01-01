@@ -4,7 +4,7 @@ import { brancherCompte } from './compte.js';
 import { brancherSurMesure } from './surmesure.js';
 import { feter } from './recompense.js';
 import { visage } from './portraits.js';
-import { PERSO, surveiller } from './perso.js';
+import { PERSO, surveiller, traduire } from './perso.js';
 import { EFFECTIF, ENTREPRISE } from './donnees.js';
 import * as THREE from 'three';
 import { Partie, hasard } from './jeu.js';
@@ -239,7 +239,7 @@ function demarrer() {
 
     const etat = {
         lance: false, pause: false, yaw: 0, vitesse: 0, elan: 0, manif: null, repere: null, rassemble: false,
-        finMontree: false, confettiJusqua: 0, ambiance: null, cible: null, lutteJusqua: 0
+        finMontree: false, confettiJusqua: 0, ambiance: null, cible: null, lutteJusqua: 0, delegationJusqua: 0
     };
 
     function peupler() {
@@ -454,10 +454,14 @@ function demarrer() {
         if (etat.lance && !etat.pause && !ui.bloque) ui.ouvrir(enLecture(partie.ficheAnimation()));
     });
     function majRenfort() {
-        for (const [id, { texte, etat: ou }] of [['b-renforcer', partie.boutonRenfort()], ['b-animer', partie.boutonAnimation()]]) {
+        for (const [id, nom, { texte, etat: ou }] of [['b-renforcer', 'Renforcer la CGT', partie.boutonRenfort()], ['b-animer', 'Animer le syndicat', partie.boutonAnimation()]]) {
             const b = $(id);
             if (b.textContent !== texte) b.textContent = texte;
-            if (b.dataset.etat !== ou) b.dataset.etat = ou;
+            if (b.dataset.etat === ou) continue;
+            b.dataset.etat = ou;
+            // Fermé, le bouton n'est qu'un cadenas : son nom s'affiche quand on passe dessus
+            if (ou === 'verrou') { b.dataset.nom = traduire(nom); b.setAttribute('aria-label', `${traduire(nom)} : fermé pour l’instant`); }
+            else b.removeAttribute('aria-label');
         }
     }
     $('b-syndicat').addEventListener('click', (e) => {
@@ -883,6 +887,8 @@ function demarrer() {
                     foule.slogan(3.5);
                     break;
                 case 'debrayage': foule.slogan(7); etat.lutteJusqua = temps.value + 45; break;
+                // Tout le monde monte au bureau du patron
+                case 'delegation': allerAuBureau(); break;
                 case 'carte': feter(e.n, e.total); son.recompense(); break;
                 case 'adhesion': tracts.lancer(j.x, 2.2, j.z, ['#e3121f', '#ff5a64', '#ffcc33'], 70, { elan: 4, rayon: 6, vie: 5 }); foule.slogan(3); break;
                 case 'collecte': tracts.lancer(j.x, 2, j.z, ['#ffcc33', '#f7e08a'], 45, { elan: 2.5, vie: 4 }); break;
@@ -924,6 +930,7 @@ function demarrer() {
             const ids = new Set(partie.personnes.filter((p) => p.rejoint).map((p) => p.id));
             return { ids, cartes, total: Math.max(ids.size, etat.manif ? partie.mobilises : partie.interne) };
         }
+        if (etat.delegationJusqua && temps.value >= etat.delegationJusqua) { etat.delegationJusqua = 0; foule.defiler(); }
         const appel = foule.mode === 'rassemblement' || !!partie.incident?.bloc;
         const ids = new Set(appel ? tous : tous.slice(0, ESCORTE));
         // Rémi, et les invité·es s’il y en a, sont déjà là
@@ -1043,6 +1050,21 @@ function demarrer() {
         etat.yaw = 0;
         premiereImage = true;
         ui.message('La nuit tombée, le cortège est revenu devant la direction.', 'bien');
+    }
+
+    // Tout le monde au bureau du patron : Rémi devant, les syndiqué·es arrivent de leurs services
+    function allerAuBureau() {
+        const j = foule.joueur, x = LIEUX.direction.x, z = LIEUX.direction.z + 4;
+        // L’invité reste où il est : il voit arriver les autres
+        if (!invite) {
+            Object.assign(j, { x, z, vx: 0, vz: 0, yaw: Math.PI });
+            mettreEnRang(x, z);
+            etat.yaw = 0;
+            premiereImage = true;
+        }
+        foule.rassembler(x, z);
+        foule.slogan(6);
+        etat.delegationJusqua = temps.value + 20;
     }
 
     function recommencer() {
