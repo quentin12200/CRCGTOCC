@@ -30,6 +30,15 @@ async function ouvrir(appareil, avant) {
     page.on('pageerror', (e) => erreurs.push(e.stack || e.message));
     await page.goto(adresse);
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 180000 });
+    // Sans carte graphique, les premières images bloquent l’écran : on touche quand il répond de nouveau
+    const debut = Date.now();
+    await page.evaluate(() => new Promise((ok) => {
+        let bonnes = 0, avant = performance.now();
+        const fin = avant + 60000;
+        const suivre = (t) => { bonnes = t - avant < 500 ? bonnes + 1 : 0; avant = t; if (bonnes >= 10 || t > fin) ok(); else requestAnimationFrame(suivre); };
+        requestAnimationFrame(suivre);
+    }));
+    console.log(`  (${appareil} : l’écran répond ${((Date.now() - debut) / 1000).toFixed(1)} s après le chargement)`);
     return page;
 }
 
