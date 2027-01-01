@@ -5,6 +5,7 @@ import { CLE_PERSO, CLE_PARTIE_PERSO } from './perso.js';
 export const CASES = { korvane: 'rapport-de-force-partie', reglages: CLE_PERSO, surmesure: CLE_PARTIE_PERSO };
 const DATES = 'rapport-de-force-dates';
 const DERNIER = 'rapport-de-force-dernier-compte';
+const MARQUE = 'rapport-de-force-derniere-marque';
 
 const dates = () => { try { return JSON.parse(localStorage.getItem(DATES)) || {}; } catch { return {}; } };
 export function dater(cle, le = Date.now()) {
@@ -75,4 +76,14 @@ export function sansNoms(texte) {
 }
 
 export function dernierCompte() { try { return localStorage.getItem(DERNIER); } catch { return null; } }
-export function noterCompte(uid) { try { localStorage.setItem(DERNIER, uid); } catch { /* idem */ } }
+export function derniereMarque() { try { return localStorage.getItem(MARQUE); } catch { return null; } }
+export function noterCompte(uid, marque) { try { localStorage.setItem(DERNIER, uid); localStorage.setItem(MARQUE, marque); } catch { /* idem */ } }
+export function oublierCompte() { try { localStorage.removeItem(DERNIER); localStorage.removeItem(MARQUE); } catch { /* idem */ } }
+
+// Pour reconnaître la même personne sous un compte recréé, sans garder son adresse : une empreinte
+export async function marqueDe(adresse) {
+    try {
+        const octets = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adresse.toLowerCase()));
+        return [...new Uint8Array(octets)].map((o) => o.toString(16).padStart(2, '0')).join('');
+    } catch { return ''; }
+}
