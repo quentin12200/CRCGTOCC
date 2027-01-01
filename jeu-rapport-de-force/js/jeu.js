@@ -608,9 +608,10 @@ export class Partie {
             fiche.sousTexte += ' Agir avec vous n’est pas encore être syndiqué.';
             fiche.choix = [
                 { id: 'carte', label: 'Lui proposer l’adhésion', detail: 'Ne jamais supposer : la proposer vraiment.' },
+                { id: 'rdv', label: '« Tu veux qu’on se revoie pour parler de l’adhésion ? »', detail: 'Je te laisse de l’info sur qui on est.' },
                 { id: 'ok', label: 'Pas maintenant' }
             ];
-            fiche.suite = ([c]) => c === 'carte' ? this.sceneCarte(p) : null;
+            fiche.suite = ([c]) => c === 'carte' ? this.sceneCarte(p) : c === 'rdv' ? this.prendreRendezVous(p) : null;
         }
         return fiche;
     }

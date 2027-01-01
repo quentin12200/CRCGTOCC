@@ -312,6 +312,15 @@ export const SUIVI = {
         p.mur = false;
     },
 
+    // « Tu veux qu’on se revoie pour parler de l’adhésion ? » : on laisse de quoi nous connaître,
+    // et la personne y repense
+    prendreRendezVous(p) {
+        p.annonce = true;
+        this.murir(p, MUR_ANNONCE);
+        return this.info('Rendez-vous pris', `${p.nom} : « D’accord. Laisse-moi ça, je lis et on en reparle. »`,
+            `${p.nom} garde de l’information sur la CGT : qui on est, ce qu’on fait ici. Un signe sur le plan dira quand repasser.`);
+    },
+
     // « Tu devais me reparler de l’adhésion » : la personne a réfléchi
     ficheMur(p) {
         const annonce = p.annonce;
@@ -321,7 +330,7 @@ export const SUIVI = {
         return {
             genre: 'dialogue',
             titre: `${p.nom} — ${p.role}`,
-            texte: annonce ? '« Tu devais me reparler de l’adhésion. Vas-y, je t’écoute. »' : '« Tiens, Rémi. J’ai repensé à ce qu’on s’est dit. »',
+            texte: annonce ? '« J’ai lu ce que tu m’as laissé. Tu devais me reparler de l’adhésion : vas-y, je t’écoute. »' : '« Tiens, Rémi. J’ai repensé à ce qu’on s’est dit. »',
             sousTexte: `${p.nom} a eu le temps d’y réfléchir.`,
             choix: [
                 { id: 'carte', label: p.niveau >= 4 ? 'Lui proposer d’agir ensemble' : 'Lui proposer l’adhésion' },
@@ -357,7 +366,8 @@ export const SUIVI = {
             if (p.gaffes >= 2) { p.aRevoir = true; continue; }
             p.mur = true;
             p.attente = 0;
-            this.annoncer(`✨ ${p.nom} a repensé à votre discussion : repasse la voir.`, 'bien');
+            this.annoncer(p.annonce ? `🤝 ${p.nom} a lu ce que tu as laissé : c’est le moment de reparler de l’adhésion.`
+                : `✨ ${p.nom} a repensé à votre discussion : repasse la voir.`, 'bien');
         }
         for (const x of this.reperes) { x.age += dt; if (x.repos > 0) x.repos -= dt; }
         const perdus = this.reperes.filter((x) => x.age > REPERE_PERDU);
