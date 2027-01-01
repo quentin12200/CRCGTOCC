@@ -1,4 +1,4 @@
-const CACHE = 'cgt-atmp-v30';
+const CACHE = 'cgt-atmp-v31';
 const PRECACHE = [
   '/', '/index.html', '/stagiaires.html', '/carnet-atmp.html',
   '/fiche-delegue.html', '/argumentaire.html', '/lexique.html',
@@ -25,6 +25,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
+  // Les pages de connexion (relayées vers Firebase) ne passent pas par le cache
+  if (url.pathname.startsWith('/__/')) return;
 
   // Fichiers du site (pages, scripts, documents) : réseau d'abord, pour que chaque
   // mise à jour soit visible tout de suite ; le cache ne sert que hors connexion.
