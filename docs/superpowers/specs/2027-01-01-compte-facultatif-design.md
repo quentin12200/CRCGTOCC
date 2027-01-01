@@ -26,3 +26,7 @@ Demande : « ajoute compte facultatif », pour voir qui joue et son niveau, de f
 - Seul le jeu chez Korvane est suivi (pas l’union locale ni départementale).
 - La progression est envoyée par le navigateur : une personne qui s’y connaît peut la falsifier.
 - Un invité en jeu à plusieurs n’enregistre rien : la partie est celle de l’hôte.
+
+## Mail de bienvenue (demandé ensuite)
+
+Le script Google envoie à chaque nouvel inscrit un mail chaleureux avec le lien du jeu. Il lit la fiche avec le compte propriétaire du projet. Un seul mail par adresse, 30 par jour au plus, et le prénom n’est repris que s’il ressemble à un prénom : une adresse d’inscription n’est pas vérifiée.
