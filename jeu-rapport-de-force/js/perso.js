@@ -6,6 +6,9 @@ export const CLE_PARTIE_PERSO = 'rapport-de-force-perso-partie';
 export const TAILLES = [100, 250, 500, 1000];
 export const SERVICES = ['gardiennage', 'maintenance', 'nettoyage', 'bureaux', 'nuit', 'montage', 'logistique'];
 export const DEPARTS = ['remi', 'sarah', 'corinne'];
+const DECORS = ['sante', 'commerce', 'transports'];
+// Les parties enregistrées avant que le décor suive le scénario
+const DECOR_DE = { 'Santéval': 'sante', 'Distrival': 'commerce', 'Autocars Sorbier': 'transports' };
 export const SUJETS = ['salaire', 'horaires', 'fatigue', 'precarite', 'harcelement', 'represailles'];
 export const VESTES = ['#1d4f91', '#2f8f4e', '#6a3fa0', '#b35c00', '#20202c'];
 export const PEAUX = ['#f2c9a0', '#d9a066', '#a86f46', '#f7d7b5'];
@@ -31,7 +34,9 @@ export function nettoyerPerso(brut) {
     }
     const metiers = {};
     for (const [id, m] of Object.entries(brut.metiers || {})) if (/^[a-z]+$/.test(id) && ligne(m, 40)) metiers[id] = ligne(m, 40);
+    const decor = parmi(brut.decor, DECORS, DECOR_DE[brut.entreprise] || null);
     return {
+        ...(decor ? { decor } : {}),
         depart: parmi(brut.depart, DEPARTS, 'remi'),
         // Seulement dans le public : les réglages déjà gardés restent les mêmes
         ...(brut.secteur === 'public' ? { secteur: 'public' } : {}),

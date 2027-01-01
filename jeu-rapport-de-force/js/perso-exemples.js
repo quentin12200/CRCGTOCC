@@ -9,6 +9,7 @@ const s = (nom, court, sujet) => ({ nom, court, sujet });
 
 export const EXEMPLES = {
     sante: {
+        decor: 'sante',
         titre: 'Santé : une clinique',
         entreprise: 'Santéval', ville: 'Brumont', produit: 'des soins', sujet: 'fatigue',
         histoire: 'Santéval est une clinique privée de Brumont. Il y a un an, un groupe financier l’a rachetée. Depuis, les lits se remplissent plus vite que les plannings, et un mot revient à toutes les réunions : « efficience ».',
@@ -35,6 +36,7 @@ export const EXEMPLES = {
         ]
     },
     commerce: {
+        decor: 'commerce',
         titre: 'Commerce : un grand magasin',
         entreprise: 'Distrival', ville: 'Valroche', produit: 'la vente', sujet: 'horaires',
         histoire: 'Distrival est le grand magasin de la zone de Valroche. Il y a un an, une enseigne nationale l’a racheté. Depuis, les plannings changent d’une semaine à l’autre, et un mot revient à toutes les réunions : « flexibilité ».',
@@ -61,6 +63,7 @@ export const EXEMPLES = {
         ]
     },
     transports: {
+        decor: 'transports',
         titre: 'Transports : une société de cars',
         entreprise: 'Autocars Sorbier', ville: 'Pontaride', produit: 'du transport', sujet: 'horaires',
         histoire: 'Autocars Sorbier assure les cars scolaires et les lignes autour de Pontaride. Il y a un an, un grand groupe de transport l’a racheté. Depuis, les journées sont coupées en morceaux, et un mot revient à toutes les réunions : « productivité ».',

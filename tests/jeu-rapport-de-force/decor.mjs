@@ -1,5 +1,7 @@
 // Le décor de la vue 2D : chaque objet a un nom, et un dessin.
-import { SORTES, quoiEst, dessinerObjet } from '../../jeu-rapport-de-force/js/decor.js';
+import { SORTES, ANIMES, LIEUX_DECOR, choisirLieu, quoiEst, dessinerObjet } from '../../jeu-rapport-de-force/js/decor.js';
+import { nettoyerPerso } from '../../jeu-rapport-de-force/js/perso.js';
+import { EXEMPLES } from '../../jeu-rapport-de-force/js/perso-exemples.js';
 import { readFileSync } from 'node:fs';
 
 let echecs = 0;
@@ -31,6 +33,21 @@ verifier(quoiEst({ x0: 0, x1: 40, z0: 0, z1: 0.5, h: 0 }) === 'mur' && quoiEst({
 // Les noms donnés dans l'usine sont tous connus
 const donnes = ['monde', 'atelier', 'cour', 'entrepot'].flatMap((f) => [...readFileSync(new URL(`../../jeu-rapport-de-force/js/${f}.js`, import.meta.url), 'utf8').matchAll(/solide\([^;]*?'([a-z]+)'/g)].map((m) => m[1]));
 verifier(donnes.length > 35 && donnes.every((s) => SORTES.includes(s)), `${donnes.length} objets nommés, tous connus${donnes.filter((s) => !SORTES.includes(s)).join(' ')}`);
+
+// Chaque scénario a son décor : on ne soude pas dans une clinique
+const USINE = ['presse', 'soudure', 'cabine', 'chaine'];
+for (const [lieu, montre] of [['sante', 'lit'], ['commerce', 'caisse'], ['transports', 'car']]) {
+    choisirLieu(lieu);
+    const vus = [...new Set(donnes)].map((quoi) => quoiEst({ quoi }));
+    verifier(!vus.some((v) => USINE.includes(v)) && vus.includes(montre) && vus.every((v) => SORTES.includes(v)), `${lieu} : plus de machines d’usine, des dessins à lui`);
+    verifier(Object.values(LIEUX_DECOR[lieu]).every((v) => SORTES.includes(v)), `${lieu} : chaque remplacement a son dessin`);
+    verifier(nettoyerPerso(EXEMPLES[lieu]).decor === lieu, `${lieu} : le scénario prêt choisit son décor`);
+    const { decor, ...ancien } = nettoyerPerso(EXEMPLES[lieu]);
+    verifier(JSON.stringify(nettoyerPerso(ancien)) === JSON.stringify(nettoyerPerso(EXEMPLES[lieu])), `${lieu} : une partie enregistrée avant le retrouve, sans passer pour une autre`);
+}
+choisirLieu(null);
+verifier(quoiEst({ quoi: 'presse' }) === 'presse' && !nettoyerPerso({ entreprise: 'Ma boîte' }).decor, 'chez Korvane et ailleurs, le décor reste celui de l’usine');
+verifier([...ANIMES].every((s) => SORTES.includes(s)), 'les objets animés existent');
 
 console.log(echecs ? `${echecs} en échec` : 'Tout passe.');
 process.exit(echecs ? 1 : 0);

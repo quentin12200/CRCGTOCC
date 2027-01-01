@@ -47,7 +47,7 @@ function construire() {
 }
 
 // Ce qui vient d'un exemple et ne se tape pas à la main : métiers, constats, noms courts
-let caches = { metiers: {}, constats: [], courts: {}, secteur: null };
+let caches = { metiers: {}, constats: [], courts: {}, secteur: null, decor: null };
 
 function remplir(r) {
     for (const c of TEXTES) $(`s-${c}`).value = r?.[c] || '';
@@ -58,7 +58,7 @@ function remplir(r) {
     $('s-cheveux').value = r?.cheveux ?? '';
     $('s-sujet').value = r?.sujet || '';
     $('s-effectif').value = String(r?.effectif || 500);
-    caches = { metiers: r?.metiers || {}, constats: r?.constats || [], courts: {}, secteur: r?.secteur || null };
+    caches = { metiers: r?.metiers || {}, constats: r?.constats || [], courts: {}, secteur: r?.secteur || null, decor: r?.decor || null };
     for (const id of SERVICES) {
         const s = r?.services?.[id] || {};
         $(`s-ouvert-${id}`).checked = s.ouvert !== false;
@@ -83,6 +83,7 @@ function reglages() {
         metiers: caches.metiers,
         constats: caches.constats,
         secteur: caches.secteur,
+        decor: caches.decor,
         services: Object.fromEntries(SERVICES.map((id) => {
             const nom = valeur(`s-nom-${id}`);
             const court = caches.courts[id]?.[0] === nom ? caches.courts[id][1] : '';
@@ -92,6 +93,9 @@ function reglages() {
 }
 
 const lire = (cle) => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
+
+// Les réglages gardés, relus comme aujourd'hui : un champ ajouté depuis ne doit pas effacer la partie
+const dejaGarde = () => JSON.stringify(nettoyerPerso(lire(CLE_PERSO)));
 
 const PRENOMS = { remi: 'Rémi', sarah: 'Sarah', corinne: 'Corinne' };
 
@@ -108,7 +112,7 @@ function lancer(r) {
     const texte = JSON.stringify(r);
     try {
         // Une partie commencée avec d'autres réglages ne se reprend pas
-        if (localStorage.getItem(CLE_PERSO) !== texte) {
+        if (dejaGarde() !== texte) {
             localStorage.removeItem(CLE_PARTIE_PERSO);
             dater(CLE_PARTIE_PERSO);
             localStorage.setItem(CLE_PERSO, texte);
@@ -134,7 +138,7 @@ function choisirPret(id, b) {
     const r = nettoyerPerso(EXEMPLES[id]);
     let ancien = null;
     try { ancien = localStorage.getItem(CLE_PERSO); } catch { /* lancer() le dira */ }
-    if (ancien && ancien !== JSON.stringify(r) && !b.dataset.sur) {
+    if (ancien && dejaGarde() !== JSON.stringify(r) && !b.dataset.sur) {
         for (const autre of $('s-prets').children) delete autre.dataset.sur;
         b.dataset.sur = '1';
         $('s-etat').textContent = 'Toucher encore pour remplacer ton scénario enregistré.';
@@ -197,8 +201,8 @@ export function brancherSurMesure({ ui }) {
         const e = EXEMPLES[id];
         // Le personnage choisi reste : l'exemple ne touche qu'au lieu
         const garde = reglages();
-        remplir(e ? { ...garde, ...e, services: Object.fromEntries(SERVICES.map((s) => [s, { ...e.services[s], ouvert: garde.services[s].ouvert }])) }
-            : { ...garde, entreprise: '', ville: '', produit: '', histoire: '', sujet: null, metiers: {}, constats: [], services: {} });
+        remplir(e ? { ...garde, ...e, decor: e.decor || null, services: Object.fromEntries(SERVICES.map((s) => [s, { ...e.services[s], ouvert: garde.services[s].ouvert }])) }
+            : { ...garde, decor: null, entreprise: '', ville: '', produit: '', histoire: '', sujet: null, metiers: {}, constats: [], services: {} });
     });
     $('s-jouer').addEventListener('click', () => lancer(reglages()));
 }

@@ -625,6 +625,7 @@ export function construireMonde(scene, graine = 7) {
         for (let x = 18; x < 74; x += entre(6, 13)) { if (rng() < 0.7) voiture(x, c + 3.6, Math.PI / 2); if (rng() < 0.6) voiture(-x, c - 3.6, -Math.PI / 2); }
     }
     for (let x = -54; x < -14; x += 4.6) if (rng() < 0.6) voiture(x, 23.8, 0);
+    voiture(-12.55, 23.8, 0); // au parking, il y a toujours une voiture près du portail
 
     // Panneaux de rue vers les lieux
     for (const [texte, x, z] of [['UNION LOCALE ←', -10.8, -38], ['PLACE DE LA MAIRIE ↑', 10.8, -92], ['UD →', 10.8, -148], ['KORVANE ↓', -10.8, -26]]) {

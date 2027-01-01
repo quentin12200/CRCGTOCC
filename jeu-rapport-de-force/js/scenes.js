@@ -5,6 +5,10 @@
 import { FREINS, RELANCES, AUSSI, tropProches } from './donnees.js';
 import { COLLEGUES } from './collegues.js';
 import { MUR_ANNONCE, APPROCHES } from './suivi.js';
+
+const RDV = 'Tu veux qu’on se revoie pour parler de l’adhésion ? Je te laisse de l’info sur qui on est.';
+// Proposé tant que la conversation n’a pas été trop ratée : sinon, un tract doit d’abord tourner
+const rendezVous = (p) => ((p.gaffes || 0) < 2 ? [{ id: 'rdv', dis: RDV }] : []);
 import { SCENES } from './scenes-textes.js';
 
 export { SCENES };
@@ -28,15 +32,16 @@ export const SCENE = {
             if (c.mot) mots[c.mot] = c.id;
             notes[c.id] = c.o ?? 0;
         }
-        const melanges = this.melanger(offerts.filter((c) => c.id !== 'partir'));
-        const partir = offerts.find((c) => c.id === 'partir');
+        // Le rendez-vous et le départ ferment toujours la liste
+        const fin = ['rdv', 'partir'].map((id) => offerts.find((c) => c.id === id)).filter(Boolean);
+        const melanges = this.melanger(offerts.filter((c) => !fin.includes(c)));
         return {
             genre: 'dialogue',
             titre: `${p.nom} — ${p.role}`,
             texte: sansMarques(etat.ligne),
             sousTexte: etat.dit ? `Rémi : « ${etat.dit} »` : '',
             scene: { ...this.decorScene(etat), mots, notes },
-            choix: [...melanges, ...(partir ? [partir] : [])].map((c) => ({ id: c.id, label: c.dis.startsWith('(') || c.dis.startsWith('…') ? c.dis : `« ${c.dis} »`, mot: c.mot }))
+            choix: [...melanges, ...fin].map((c) => ({ id: c.id, label: c.dis.startsWith('(') || c.dis.startsWith('…') ? c.dis : `« ${c.dis} »`, mot: c.mot }))
         };
     },
 
@@ -120,7 +125,7 @@ export const SCENE = {
     // La pause est finie : proposer maintenant, ou revenir
     finDePause(etat) {
         const { s } = etat;
-        const annonce = etat.p.niveau < 4 ? [{ id: 'annoncer', dis: 'La prochaine fois, je te parle de l’adhésion.' }] : [];
+        const annonce = etat.p.niveau < 4 ? [{ id: 'annoncer', dis: RDV }] : [];
         const choix = [{ id: 'proposer', dis: s.sonnerie.proposer }, ...annonce, { id: 'partir', dis: s.sonnerie.partir }];
         const derniere = sansMarques(etat.ligne);
         const fiche = this.ficheScene({ ...etat, ligne: s.sonnerie.dit, fil: [...etat.fil, { moi: false, t: derniere }] }, choix);
@@ -128,9 +133,7 @@ export const SCENE = {
             if (id !== 'proposer') {
                 etat.p.vu ||= etat.ferme.length ? 'mal' : 'bien';
                 if (id !== 'annoncer') return null;
-                etat.p.annonce = true;
-                this.murir(etat.p, MUR_ANNONCE);
-                return this.info(etat.p.nom, '« D’accord. On en reparle. »', 'Laisse-lui le temps d’y penser : un point différent t’indiquera quand repasser.');
+                return this.prendreRendezVous(etat.p);
             }
             etat.fil.push({ moi: false, t: derniere });
             etat.ligne = s.sonnerie.dit;
@@ -194,7 +197,8 @@ export const SCENE = {
         p.vu = p.rejoint ? p.vu : (etat.ferme.length ? 'mal' : 'bien');
         if (p.rejoint && p.niveau < 4) {
             etat.ouverture = 3;
-            fiche.suite = ([c]) => c === 'carte' ? this.sceneCarte(p, etat) : null;
+            const suite = fiche.suite;
+            fiche.suite = ([c]) => c === 'carte' ? this.sceneCarte(p, etat) : suite?.([c]) ?? null;
         }
         return this.habillerFin(fiche, etat);
     },
@@ -238,11 +242,12 @@ export const SCENE = {
             { id: 'demander', dis: 'Qu’est-ce qui te fait hésiter ?', o: 1, note: 'Demander avant de répondre.' },
             { id: 'plaider', dis: 'Fais-moi confiance, tu as tout à y gagner.', o: -1, note: 'Répondre sans avoir compris ne lève aucun frein.' },
             { id: 'deviner', dis: nu(FREINS[etat.devine].devine), o: juste ? 0 : -1, note: juste ? '' : 'Deviner à sa place ferme la porte.' }
-        ].filter((c) => !etat.faits.has(c.id));
+        ].filter((c) => !etat.faits.has(c.id)).concat(rendezVous(p));
         const fiche = this.ficheScene(etat, choix);
         fiche.suite = ([id]) => {
             const c = choix.find((x) => x.id === id);
             if (!c) return null;
+            if (id === 'rdv') return this.seRevoir(etat);
             etat.faits.add(id);
             if (id === 'plaider') this.changer({ confiance: -2 });
             this.noter(etat, c);
@@ -320,6 +325,7 @@ export const SCENE = {
         const choix = [
             { id: 'juste', dis: nu(FREINS[id].argument), o: 1, note: 'Un frein peut en cacher un autre : chacun se lève à son tour.' },
             ...etat.faux,
+            ...rendezVous(p),
             { id: 'partir', dis: 'Je repasse quand les tracts auront tourné.' }
         ];
         const fiche = this.ficheScene(etat, choix);
@@ -329,6 +335,7 @@ export const SCENE = {
             etat.fil.push({ moi: false, t: sansMarques(etat.ligne) }, { moi: true, t: c.dis });
             etat.dit = c.dis;
             if (c.id === 'partir') return this.onRepassera(etat);
+            if (c.id === 'rdv') return this.seRevoir(etat);
             this.noter(etat, c);
             if (c.id === 'juste') {
                 p.autres.shift();
@@ -347,6 +354,7 @@ export const SCENE = {
         etat.ligne = etat.mur ? '« J’y ai repensé. Redemande-moi. »' : '« J’ai lu le tract. Redemande-moi. »';
         const choix = [
             { id: 'carte', dis: 'Alors, tu prends ta carte à la CGT ?', o: 1, note: 'Revenir, et redemander simplement.' },
+            ...rendezVous(etat.p),
             { id: 'partir', dis: 'Prends ton temps.' }
         ];
         const fiche = this.ficheScene(etat, choix);
@@ -355,11 +363,18 @@ export const SCENE = {
             if (!c) return null;
             etat.fil.push({ moi: false, t: etat.ligne }, { moi: true, t: c.dis });
             etat.dit = c.dis;
+            if (id === 'rdv') return this.seRevoir(etat);
             if (id !== 'carte') return this.onRepassera(etat);
             this.noter(etat, c);
             return this.conclureCarte(etat);
         };
         return fiche;
+    },
+
+    // Le rendez-vous, depuis la conversation : elle se referme dessus
+    seRevoir(etat) {
+        etat.dit = RDV;
+        return this.habillerFin(this.prendreRendezVous(etat.p), etat);
     },
 
     onRepassera(etat) {

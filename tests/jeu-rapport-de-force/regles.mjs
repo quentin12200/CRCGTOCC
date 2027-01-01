@@ -880,7 +880,7 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
         Object.assign(el, { frein: COLLEGUES.elodie.frein, hesite: '« Hum. »', autres: ['peur', 'temps'], ecoute: true });
         fr.accueillir(el, false);
         let c = fr.sceneCarte(el).suite(['demander']).suite(['juste']).suite(['juste']);
-        verifier(el.leve && /ça se sait/.test(c.texte) && c.choix.at(-1).id === 'partir' && c.choix.length === 4, 'après le premier frein, un autre apparaît, et on peut repasser plus tard');
+        verifier(el.leve && /ça se sait/.test(c.texte) && c.choix.at(-1).id === 'partir' && c.choix.at(-2).id === 'rdv' && c.choix.length === 5, 'après le premier frein, un autre apparaît, et on peut repasser plus tard');
         c = c.suite(['juste']);
         c = c.suite(['partir']);
         verifier(!el.adherent && el.autres.join() === 'temps' && fr.dialogue('elodie') === null && !fr.joignables().includes(el), 'on repasse : pas avant qu’un tract ait tourné');

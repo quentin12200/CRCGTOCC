@@ -26,7 +26,7 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
         trait([[2, 29.4], [7.6, 29.4]], blanc, 9);
         // Stationnement
         for (let x = -40; x <= -10; x += 4.6) trait([[x, 20.6], [x, 27]], blanc, 4);
-        mot('VISITEURS', -13, 29, 1.2);
+        mot('PARKING', -14, 29.6, 1.6);
         hachures(3.2, 12.4, 52.6, 63.4, 0.35);
         mot('MAGASIN', 7.8, 65, 1.4);
         // Usure et flaques d’huile
@@ -56,6 +56,9 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
     for (const z of [54, 58, 62]) for (const dx of [-0.55, 0.55]) decor.boite(4.4 + dx, 1.2, z, 0.1, 2.4, 0.1, '#2b4c7e');
     for (const y of [0.2, 1.1, 2]) for (let z = 54.6; z < 62; z += 0.95) if (rng() < 0.8) decor.boite(4.4, y + 0.33, z, 0.9, 0.55, 0.75, ['#4f6d8f', '#8a8f98', '#6f7784'][Math.floor(rng() * 3)]);
     solide(3.7, 5.1, 53.8, 62.2, 'stock');
+    // Le parking, signalé près du portail
+    decor.boite(-10.4, 1.2, 30.6, 0.14, 2.4, 0.14, ACIER);
+    ecriteau('P  PARKING', -10.4, 2.75, 30.6, { fond: '#2f6fd0', taille: 0.34 });
     ecriteau('25 KG — À LA MAIN', 5.2, 2.75, 58, { fond: '#e8b820', couleur: '#141414', rot: Math.PI / 2, taille: 0.34 });
     decor.boite(8.6, 0.16, 61, 1.6, 0.12, 0.75, '#e8b21d');
     decor.boite(9.45, 0.55, 61, 0.45, 0.85, 0.7, '#e8b21d');
