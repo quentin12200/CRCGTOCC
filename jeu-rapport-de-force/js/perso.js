@@ -33,6 +33,8 @@ export function nettoyerPerso(brut) {
     for (const [id, m] of Object.entries(brut.metiers || {})) if (/^[a-z]+$/.test(id) && ligne(m, 40)) metiers[id] = ligne(m, 40);
     return {
         depart: parmi(brut.depart, DEPARTS, 'remi'),
+        // Seulement dans le public : les réglages déjà gardés restent les mêmes
+        ...(brut.secteur === 'public' ? { secteur: 'public' } : {}),
         prenom: ligne(brut.prenom, 20),
         femme: typeof brut.femme === 'boolean' ? brut.femme : null,
         peau: rang(brut.peau, PEAUX),
@@ -67,6 +69,45 @@ export const PERSO = lireReglages();
 
 const VOYELLE = /^[aeiouyhàâéèêëîïôöûù]/i;
 
+// Dans le public, on ne dit pas les mêmes mots. Les accolades {mot|…} des dialogues ne sont pas touchées.
+const L = 'A-Za-zÀ-ÿ';
+const mot = (expression) => new RegExp(`(?<![${L}{])(?:${expression})(?![${L}|}])`, 'g');
+const maj = (texte) => texte[0].toUpperCase() + texte.slice(1);
+// Chaque ligne vaut aussi avec la majuscule du début de phrase
+const PUBLIC = [
+    ['CSE', 'CST'],
+    ['le salarié', 'l’agent'], ['la salariée', 'l’agente'], ['du salarié', 'de l’agent'], ['au salarié', 'à l’agent'], ['ce salarié', 'cet agent'],
+    ['de salarié·es', 'd’agent·es'], ['de salariés', 'd’agents'],
+    ['salarié·es', 'agent·es'], ['salarié·e', 'agent·e'], ['salariées', 'agentes'], ['salariés', 'agents'], ['salariée', 'agente'], ['salarié', 'agent'],
+    // Les dirigeant·es du syndicat restent « la direction » ; les patrons et entreprises des voisins restent les leurs
+    ['la [Dd]irection(?! syndicale| élue| du syndicat)', 'la mairie'],
+    ['de l[’\']usine et remonter', 'des ateliers et remonter'], ['l[’\']usine', 'la mairie'], ['une usine', 'une mairie'], ['usine', 'mairie'],
+    ['l[’\']entreprise', 'la collectivité'], ['d[’\']entreprise', 'de collectivité'], ['mon entreprise', 'ma collectivité'], ['ton entreprise', 'ta collectivité'], ['son entreprise', 'sa collectivité'],
+    ['métallurgie', 'services publics'], ['au montage', 'aux services techniques'], ['(?:opérateur|opératrice) de montage', 'à la voirie'],
+    ['le client', 'l’usager'], ['du client', 'de l’usager'], ['au client', 'à l’usager'], ['la cliente', 'l’usagère'], ['de clients', 'd’usagers'],
+    ['clients', 'usagers'], ['client', 'usager'], ['clientes', 'usagères'], ['cliente', 'usagère'],
+    ['l[’\']intérimaire', 'le contractuel'], ['d[’\']intérimaires', 'de contractuels'], ['intérimaires', 'contractuels'], ['une intérimaire', 'une contractuelle'], ['intérimaire', 'contractuel'],
+    ['l[’\']intérim', 'le contrat court'], ['d[’\']intérim', 'de contrat court'], ['intérim', 'contrat court'],
+    ['le conseil de prud[’\']hommes', 'le tribunal administratif'],
+    ['inspection du travail', 'inspection santé et sécurité'], ['inspecteur du travail', 'inspecteur santé et sécurité'], ['inspectrice du travail', 'inspectrice santé et sécurité'],
+    ['l[’\']opérateur', 'l’agent technique'], ['opérateur', 'agent technique'], ['opératrice', 'agente technique']
+].flatMap(([avant, apres]) => [[mot(avant), apres], [mot(maj(avant)), maj(apres)]]);
+
+function auPublic(texte, { entreprise }) {
+    // « chez Korvane » : à la mairie de …, et non « chez Mairie »
+    const ici = `la ${entreprise[0].toLowerCase()}${entreprise.slice(1)}`;
+    let t = texte
+        .replace(/CGT Korvane(?: Industries)?/g, `CGT ${entreprise}`)
+        .replace(/(?:L’e|l’e|E)ntreprise Korvane(?: Industries)?/g, ici)
+        .replace(/\b([Dd])e chez Korvane(?: Industries)?/g, (_, d) => `${d}e ${ici}`)
+        .replace(/\b([Cc])hez Korvane(?: Industries)?/g, (_, c) => `${c === 'C' ? 'À' : 'à'} ${ici}`)
+        .replace(/(?<![A-Za-zÀ-ÿ])([àÀ]|[Dd]e) Korvane(?: Industries)?/g, (_, p) => `${p} ${ici}`)
+        .replace(/(^|[.!?…] |« ?)Korvane(?: Industries)?/g, (_, debut) => `${debut}${maj(ici)}`)
+        .replace(/Korvane(?: Industries)?/g, ici);
+    for (const [expression, apres] of PUBLIC) t = t.replace(expression, apres);
+    return t;
+}
+
 // Les textes déjà écrits, retouchés à l'affichage : nom, ville, et « l'atelier » s'il est renommé
 export function traduire(texte, reglages = PERSO) {
     if (!reglages) return texte;
@@ -81,6 +122,7 @@ export function traduire(texte, reglages = PERSO) {
             .replace(/l[’']atelier/g, 'le service').replace(/L[’']atelier/g, 'Le service')
             .replace(/d[’']atelier/g, 'de service').replace(/\bcet atelier\b/g, 'ce service').replace(/\bun atelier\b/g, 'un service');
     }
+    if (reglages.secteur === 'public') t = auPublic(t, reglages);
     for (const [ancien, neuf] of [['Korvane Industries', reglages.entreprise], ['Korvane', reglages.entreprise], ['Valmerande', reglages.ville]]) {
         if (!neuf) continue;
         t = t.replaceAll(ancien.toUpperCase(), () => neuf.toUpperCase());

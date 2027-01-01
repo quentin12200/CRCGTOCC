@@ -18,8 +18,11 @@ function option(liste, valeur, texte) {
     liste.append(o);
 }
 
+// Un scénario encore à l'état de brouillon n'est pas proposé
+const PRETS = Object.entries(EXEMPLES).filter(([, e]) => !e.brouillon);
+
 function construire() {
-    for (const [id, e] of Object.entries(EXEMPLES)) option($('s-exemple'), id, e.titre);
+    for (const [id, e] of PRETS) option($('s-exemple'), id, e.titre);
     VESTES.forEach((v, i) => option($('s-veste'), v, VESTES_NOMS[i]));
     PEAUX.forEach((_, i) => option($('s-peau'), i, PEAUX_NOMS[i]));
     CHEVEUX.forEach((_, i) => option($('s-cheveux'), i, CHEVEUX_NOMS[i]));
@@ -44,7 +47,7 @@ function construire() {
 }
 
 // Ce qui vient d'un exemple et ne se tape pas à la main : métiers, constats, noms courts
-let caches = { metiers: {}, constats: [], courts: {} };
+let caches = { metiers: {}, constats: [], courts: {}, secteur: null };
 
 function remplir(r) {
     for (const c of TEXTES) $(`s-${c}`).value = r?.[c] || '';
@@ -55,7 +58,7 @@ function remplir(r) {
     $('s-cheveux').value = r?.cheveux ?? '';
     $('s-sujet').value = r?.sujet || '';
     $('s-effectif').value = String(r?.effectif || 500);
-    caches = { metiers: r?.metiers || {}, constats: r?.constats || [], courts: {} };
+    caches = { metiers: r?.metiers || {}, constats: r?.constats || [], courts: {}, secteur: r?.secteur || null };
     for (const id of SERVICES) {
         const s = r?.services?.[id] || {};
         $(`s-ouvert-${id}`).checked = s.ouvert !== false;
@@ -79,6 +82,7 @@ function reglages() {
         effectif: Number(valeur('s-effectif')),
         metiers: caches.metiers,
         constats: caches.constats,
+        secteur: caches.secteur,
         services: Object.fromEntries(SERVICES.map((id) => {
             const nom = valeur(`s-nom-${id}`);
             const court = caches.courts[id]?.[0] === nom ? caches.courts[id][1] : '';
@@ -114,7 +118,7 @@ function lancer(r) {
     aller('perso');
 }
 
-const ICONES = { sante: '🏥', commerce: '🛒' };
+const ICONES = { sante: '🏥', commerce: '🛒', transports: '🚌', mairie: '🏛️' };
 
 // Une image, puis le titre et sa précision
 function carte(icone, titre, detail) {
@@ -161,7 +165,7 @@ function proposer() {
 
 export function brancherSurMesure({ ui }) {
     construire();
-    for (const [id, e] of Object.entries(EXEMPLES)) {
+    for (const [id, e] of PRETS) {
         const b = Object.assign(document.createElement('button'), { type: 'button' });
         b.append(...carte(ICONES[id], e.titre, `${e.entreprise}, à ${e.ville} · avec Rémi`));
         b.dataset.scenario = id;

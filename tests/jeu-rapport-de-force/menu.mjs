@@ -52,7 +52,7 @@ try {
             await page.tap('#b-surmesure');
             await page.waitForTimeout(600);
             const icones = await page.evaluate(() => [...document.querySelectorAll('#s-choix button')].filter((b) => b.offsetParent).map((b) => b.querySelector('.s-icone')?.textContent || ''));
-            verifier(icones.length === 4 && icones.every(Boolean), `chaque scénario a son image (${icones.join(' ')})`);
+            verifier(icones.length === 5 && icones.every(Boolean), `chaque scénario a son image (${icones.join(' ')})`);
             if (process.env.CAPTURE) await page.screenshot({ path: `${process.env.CAPTURE}-scenarios.png` });
         } else if (process.env.CAPTURE) {
             await page.evaluate(() => { document.querySelector('#accueil .carte').scrollTop = 0; });

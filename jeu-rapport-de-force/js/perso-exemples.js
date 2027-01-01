@@ -1,4 +1,4 @@
-// Les services tels qu'ils sont chez Korvane, et deux exemples préremplis pour une partie sur mesure.
+// Les services tels qu'ils sont chez Korvane, et les scénarios préremplis d'une partie sur mesure.
 // Les exemples sont des propositions : à relire et changer. Tous les noms sont inventés.
 export const SERVICES_NOMS = {
     montage: 'Atelier de montage', maintenance: 'Maintenance et magasin', logistique: 'Entrepôt et quais',
@@ -58,6 +58,60 @@ export const EXEMPLES = {
             { nom: 'La pause', texte: 'sautée les jours d’affluence.' },
             { nom: 'La réserve', texte: 'une issue de secours encombrée par les palettes.' },
             { nom: 'Lucas', texte: 'intérimaire depuis deux ans sur le même poste.' }
+        ]
+    },
+    transports: {
+        titre: 'Transports : une société de cars',
+        entreprise: 'Autocars Sorbier', ville: 'Pontaride', produit: 'du transport', sujet: 'horaires',
+        histoire: 'Autocars Sorbier assure les cars scolaires et les lignes autour de Pontaride. Il y a un an, un grand groupe de transport l’a racheté. Depuis, les journées sont coupées en morceaux, et un mot revient à toutes les réunions : « productivité ».',
+        services: {
+            montage: s('Conducteurs de ligne', 'Conducteurs', '« Je pars à six heures, je finis à vingt heures, et on ne me paie pas le milieu. »'),
+            maintenance: s('Mécanique', 'Mécanique', '« On fait rouler des cars fatigués avec des pièces qui n’arrivent pas. »'),
+            logistique: s('Cars scolaires', 'Scolaires', '« Deux heures le matin, deux heures le soir, et un salaire qui va avec. »'),
+            bureaux: s('Régulation et bureaux', 'Régulation', '« Les plannings changent dans la nuit, et c’est moi qui appelle les gens. »'),
+            nuit: s('Lignes du soir', 'Soir', '« Le soir, on est seul dans le car, même quand ça tourne mal. »'),
+            nettoyage: s('Lavage (sous-traitance)', 'Lavage', '« On lave vingt cars par nuit, à deux, et l’eau est froide. »'),
+            gardiennage: s('Accueil et billetterie', 'Billetterie', '« Les retards, c’est sur moi qu’on crie, seul derrière le guichet. »')
+        },
+        metiers: {
+            samira: 'Conductrice scolaire', bruno: 'Mécanicien', karim: 'Conducteur de ligne', elodie: 'Conductrice', lucas: 'Conducteur en contrat court',
+            nadia: 'Agente de billetterie', jeanmarc: 'Contrôleur', ines: 'Apprentie conductrice', fatou: 'Agente de lavage (sous-traitance)',
+            thomas: 'Électricien du dépôt', aurelie: 'Magasinière', said: 'Agent de sécurité', marc: 'Conducteur de grand tourisme', julie: 'Régulatrice',
+            kevin: 'Conducteur intérimaire', claire: 'Responsable qualité', olivier: 'Comptable', leila: 'Secrétaire d’exploitation'
+        },
+        constats: [
+            { nom: 'La paie', texte: 'des temps d’attente entre deux services, jamais payés.' },
+            { nom: 'La pause', texte: 'sautée dès qu’un car a du retard.' },
+            { nom: 'Les freins', texte: 'signalés sur le carnet, et le car repart quand même.' },
+            { nom: 'Lucas', texte: 'en contrat court depuis deux ans sur la même ligne.' }
+        ]
+    },
+    mairie: {
+        titre: 'Service public : une mairie',
+        // Pas encore proposé : les passages sur le droit parlent encore du privé, à valider avant de le proposer
+        brouillon: true,
+        entreprise: 'Mairie de Rocheval', ville: 'Rocheval', produit: 'le service public', sujet: 'precarite', secteur: 'public',
+        histoire: 'La mairie de Rocheval fait tourner les écoles, la cantine, la voirie et l’accueil. Il y a un an, une nouvelle équipe est arrivée. Depuis, les départs ne sont plus remplacés, et un mot revient à toutes les réunions : « économies ».',
+        services: {
+            montage: s('Services techniques', 'Technique', '« On était douze à la voirie, on est huit, et la liste des travaux n’a pas bougé. »'),
+            maintenance: s('Espaces verts et ateliers', 'Verts', '« Le matériel tombe en panne, et on nous dit qu’il n’y a plus de budget. »'),
+            logistique: s('Cantines scolaires', 'Cantines', '« On sert deux cents repas à trois, debout, sans pause avant quinze heures. »'),
+            bureaux: s('Administration et accueil', 'Accueil', '« Les dossiers s’empilent, et le public attend de plus en plus longtemps. »'),
+            nuit: s('Astreintes et police', 'Astreintes', '« On m’appelle la nuit, et les heures ne sont ni payées ni rendues. »'),
+            nettoyage: s('Entretien des locaux', 'Entretien', '« Contrat après contrat, depuis des années, sans savoir si je reviens en septembre. »'),
+            gardiennage: s('Gymnases et gardiens', 'Gardiens', '« Seul pour ouvrir, fermer et calmer tout le monde. »')
+        },
+        metiers: {
+            samira: 'Agente d’animation', bruno: 'Maçon à la voirie', karim: 'Chef d’équipe voirie', elodie: 'Secrétaire de mairie', lucas: 'Agent contractuel',
+            nadia: 'Agente d’accueil', jeanmarc: 'Jardinier', ines: 'Apprentie en cuisine', fatou: 'Agente d’entretien',
+            thomas: 'Électricien municipal', aurelie: 'Cuisinière', said: 'Gardien de gymnase', marc: 'Conducteur d’engins', julie: 'Agente de restauration',
+            kevin: 'Saisonnier aux espaces verts', claire: 'Responsable du personnel', olivier: 'Agent des finances', leila: 'Agente d’état civil'
+        },
+        constats: [
+            { nom: 'La paie', texte: 'des heures supplémentaires ni payées ni récupérées.' },
+            { nom: 'La pause', texte: 'sautée à la cantine, faute de monde.' },
+            { nom: 'L’échelle', texte: 'cassée, et toujours utilisée pour élaguer.' },
+            { nom: 'Lucas', texte: 'contractuel depuis deux ans sur un poste permanent.' }
         ]
     }
 };

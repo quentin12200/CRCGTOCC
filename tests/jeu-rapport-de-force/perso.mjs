@@ -86,5 +86,41 @@ const tordu = jouer({ prenom: '<b>{x|y}[z]' + 'a'.repeat(80), effectif: 7, depar
 verifier(tordu && tordu.perso.effectif === 500 && tordu.perso.depart === 'remi' && tordu.perso.prenom.length <= 20 && !/[<>{}[\]|]/.test(tordu.perso.prenom) && tordu.ENTREPRISE === 'Korvane Industries' && tordu.zones.length === 7 && tordu.perso.peau === null && tordu.perso.veste === null,
     'des réglages bizarres sont ramenés à des valeurs sûres, l’atelier reste ouvert');
 
+// Les scénarios tout prêts : complets, et avec la même difficulté
+const { EXEMPLES } = await import(`${JS}perso-exemples.js`);
+const { SERVICES } = await import(`${JS}perso.js`);
+const METIERS = Object.keys(EXEMPLES.commerce.metiers).sort().join();
+for (const [id, nom] of [['transports', 'Autocars Sorbier'], ['mairie', 'Mairie de Rocheval']]) {
+    const e = EXEMPLES[id];
+    const complet = !!e && e.entreprise === nom && e.entreprise.length <= 30 && e.histoire.length <= 600 && e.constats.length === 4
+        && Object.keys(e.metiers).sort().join() === METIERS
+        && SERVICES.every((z) => e.services[z]?.nom && e.services[z].nom.length <= 30 && e.services[z].court.length <= 14 && e.services[z].sujet.length <= 200);
+    verifier(complet, `${id} : un scénario complet`);
+    if (!complet) continue;
+    const r = jouer(e, 25);
+    verifier(r && r.ENTREPRISE === nom && r.zones.length === 7 && compte(r.issues.patient, 'victoire') === 25 && compte(r.issues.frontal, 'victoire') <= 2,
+        `${id} : la méthode patiente gagne, la frontale non (${r ? `${compte(r.issues.patient, 'victoire')}/25 et ${compte(r.issues.frontal, 'victoire')}/25` : 'panne'})`);
+}
+
+// À la mairie, on parle comme dans le public
+const { traduire, nettoyerPerso } = await import(`${JS}perso.js`);
+const mairie = nettoyerPerso(EXEMPLES.mairie);
+for (const [avant, apres] of [
+    ['La direction convoque le CSE.', 'La mairie convoque le CST.'],
+    ['Les salarié·es de l’entreprise, devant l’usine.', 'Les agent·es de la collectivité, devant la mairie.'],
+    ['Un salarié seul, la parole d’un salarié, le salarié.', 'Un agent seul, la parole d’un agent, l’agent.'],
+    ['Deux cents salariés au montage.', 'Deux cents agents aux services techniques.'],
+    ['La direction syndicale répond à la direction.', 'La direction syndicale répond à la mairie.'],
+    ['Ton patron et une entreprise voisine.', 'Ton patron et une entreprise voisine.'],
+    ['Le syndicat CGT Korvane, de chez Korvane.', 'Le syndicat CGT Mairie de Rocheval, de la mairie de Rocheval.'],
+    ['Saisir le conseil de prud’hommes pour un intérimaire.', 'Saisir le tribunal administratif pour un contractuel.'],
+    ['Les clients attendent.', 'Les usagers attendent.'],
+    ['Une {patron|petite phrase} reste entière.', 'Une {patron|petite phrase} reste entière.']
+]) {
+    const dit = mairie ? traduire(avant, mairie) : '';
+    verifier(dit === apres, `mairie : « ${avant} » se dit « ${dit} »`);
+}
+verifier(traduire('La direction et le CSE.', nettoyerPerso(EXEMPLES.commerce)) === 'La direction et le CSE.', 'dans le privé, les mots ne changent pas');
+
 console.log(echecs ? `${echecs} en échec` : 'Tout passe.');
 process.exit(echecs ? 1 : 0);
