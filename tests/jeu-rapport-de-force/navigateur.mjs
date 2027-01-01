@@ -224,8 +224,13 @@ try {
         const jeu = await page.evaluate(() => ({ demandes: !!window.__jeu.foule.chargement, voulus: window.__jeu.foule.voulu }));
         throw new Error(`${e.message}\npersonnages détaillés jamais arrivés : ${JSON.stringify(jeu)} ; fichiers : ${JSON.stringify([...modeles])}`);
     });
-    await page.evaluate(() => window.__jeu.foule.detailler(true));
-    await page.waitForFunction(() => window.__jeu.foule.joueur.figure, null, { timeout: 120000 }).catch(async (e) => {
+    // La coupure automatique peut encore arriver après la demande : on redemande, et on compte au même instant
+    const tenues = await page.waitForFunction(() => {
+        const f = window.__jeu.foule;
+        if (!f.voulu) f.detailler(true);
+        if (!f.joueur.figure) return null;
+        return { detailles: [...f.detailles].filter((a) => a.figure).length, remi: f.joueur.chasuble, chefs: f.agents.filter((a) => a.type === 'chef' && a.chasuble).length };
+    }, null, { timeout: 120000 }).then((r) => r.jsonValue()).catch(async (e) => {
         const jeu = await page.evaluate(() => new Promise((ok) => {
             const { foule, etat, ui } = window.__jeu;
             let images = 0;
@@ -235,10 +240,6 @@ try {
                 figures: !!foule.figures, modele: foule.joueur.modele, fenetre: ui.fiche?.titre }), 10000);
         }));
         throw new Error(`${e.message}\nRémi sans personnage détaillé : ${JSON.stringify(jeu)}`);
-    });
-    const tenues = await page.evaluate(() => {
-        const f = window.__jeu.foule;
-        return { detailles: [...f.detailles].filter((a) => a.figure).length, remi: f.joueur.chasuble, chefs: f.agents.filter((a) => a.type === 'chef' && a.chasuble).length };
     });
     if (tenues.detailles < 5) throw new Error('les personnages détaillés manquent');
     if (!tenues.remi || tenues.chefs) throw new Error('le chasuble CGT n’est pas sur les bonnes personnes');
