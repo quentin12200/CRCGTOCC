@@ -22,7 +22,17 @@ function remplir(fiches) {
     dire(fiches.length ? `${fiches.length} personne${fiches.length > 1 ? 's' : ''} avec un compte.` : 'Personne n’a encore de compte.');
 }
 
-ouvrirFirebase().then(({ auth, base }) => {
+// La fenêtre Google fermée par la personne ne mérite pas de message
+const ERREURS = {
+    'auth/popup-closed-by-user': '',
+    'auth/cancelled-popup-request': '',
+    'auth/popup-blocked': 'La fenêtre Google a été bloquée. Autorisez les fenêtres, puis réessayez.',
+    'auth/invalid-email': 'Cette adresse e-mail n’est pas complète.',
+    'auth/network-request-failed': 'Pas de connexion à internet.'
+};
+const rater = (e) => dire(ERREURS[e?.code] ?? 'Ça n’a pas marché. Réessayez.');
+
+ouvrirFirebase().then(({ auth, base, firebase }) => {
     auth.onAuthStateChanged((user) => {
         const formateur = user?.uid === FORMATEUR;
         arreter?.();
@@ -30,7 +40,8 @@ ouvrirFirebase().then(({ auth, base }) => {
         remplir([]);
         $('f-connexion').hidden = formateur;
         $('f-suivi').hidden = !formateur;
-        if (!formateur) { dire(user ? 'Cette page est réservée au compte formateur.' : ''); return; }
+        // On dit quelle adresse est connectée : avec Google, on se trompe facilement de compte
+        if (!formateur) { dire(user ? `Vous êtes connecté avec ${user.email}. Cette page est réservée au compte formateur.` : ''); return; }
         dire('Chargement…');
         arreter = base.collection('joueurs').orderBy('maj', 'desc').onSnapshot(
             (photo) => remplir(photo.docs.map((d) => d.data())),
@@ -42,6 +53,20 @@ ouvrirFirebase().then(({ auth, base }) => {
             await auth.signInWithEmailAndPassword($('f-email').value.trim(), $('f-mdp').value);
             $('f-mdp').value = '';
         } catch { dire('Connexion refusée : vérifiez l’e-mail et le mot de passe.'); }
+    });
+    $('f-google').addEventListener('click', () => {
+        const google = new firebase.auth.GoogleAuthProvider();
+        google.setCustomParameters({ prompt: 'select_account' });
+        // La fenêtre doit s'ouvrir dans le geste même, sinon le navigateur la bloque
+        auth.signInWithPopup(google).catch(rater);
+    });
+    $('f-oubli').addEventListener('click', async () => {
+        const email = $('f-email').value.trim();
+        if (!email) { dire('Écrivez d’abord votre adresse e-mail.'); return; }
+        try {
+            await auth.sendPasswordResetEmail(email);
+            dire('Si un compte existe à cette adresse, un e-mail vient de partir pour choisir un mot de passe.');
+        } catch (e) { rater(e); }
     });
     $('f-sortir').addEventListener('click', () => auth.signOut());
 }).catch(() => dire('Impossible de charger le service. Vérifiez la connexion, puis rechargez la page.'));
