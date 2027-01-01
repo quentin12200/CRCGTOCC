@@ -46,7 +46,7 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
     scene.add(sol);
 
     // ----- Le magasin : des caisses de 25 kg et un transpalette en panne -----
-    for (const [dx, dz] of [[3.4, 53], [3.4, 63], [12, 53], [12, 63]]) { haut.boite(dx, 1.7, dz, 0.18, 3.4, 0.18, ACIER); decor.boite(dx, 0.3, dz, 0.3, 0.6, 0.3, JAUNE); solide(dx - 0.2, dx + 0.2, dz - 0.2, dz + 0.2); }
+    for (const [dx, dz] of [[3.4, 53], [3.4, 63], [12, 53], [12, 63]]) { haut.boite(dx, 1.7, dz, 0.18, 3.4, 0.18, ACIER); decor.boite(dx, 0.3, dz, 0.3, 0.6, 0.3, JAUNE); solide(dx - 0.2, dx + 0.2, dz - 0.2, dz + 0.2, 'poteau'); }
     // Un auvent à claire-voie : on doit voir ce qui se passe dessous
     for (const x of [3.4, 12]) haut.boite(x, 3.45, 58, 0.18, 0.18, 10.4, '#59616c');
     for (let z = 53; z <= 63; z += 2.5) haut.boite(7.7, 3.56, z, 9, 0.09, 0.16, '#59616c');
@@ -55,15 +55,15 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
     for (const y of [0.15, 1.05, 1.95]) decor.boite(4.4, y, 58, 1.2, 0.09, 8, '#d9741f');
     for (const z of [54, 58, 62]) for (const dx of [-0.55, 0.55]) decor.boite(4.4 + dx, 1.2, z, 0.1, 2.4, 0.1, '#2b4c7e');
     for (const y of [0.2, 1.1, 2]) for (let z = 54.6; z < 62; z += 0.95) if (rng() < 0.8) decor.boite(4.4, y + 0.33, z, 0.9, 0.55, 0.75, ['#4f6d8f', '#8a8f98', '#6f7784'][Math.floor(rng() * 3)]);
-    solide(3.7, 5.1, 53.8, 62.2);
+    solide(3.7, 5.1, 53.8, 62.2, 'stock');
     ecriteau('25 KG — À LA MAIN', 5.2, 2.75, 58, { fond: '#e8b820', couleur: '#141414', rot: Math.PI / 2, taille: 0.34 });
     decor.boite(8.6, 0.16, 61, 1.6, 0.12, 0.75, '#e8b21d');
     decor.boite(9.45, 0.55, 61, 0.45, 0.85, 0.7, '#e8b21d');
     decor.boite(9.55, 1.15, 61, 0.08, 0.9, 0.08, SOMBRE);
     ecriteau('EN PANNE DEPUIS MARS', 9.3, 1.85, 61, { fond: '#c5121f', taille: 0.26 });
-    solide(7.8, 9.8, 60.6, 61.4);
+    solide(7.8, 9.8, 60.6, 61.4, 'transpalette');
     for (let k = 0; k < 6; k++) decor.boite(7 + (k % 2) * 0.95, 0.3 + Math.floor(k / 2) * 0.57, 54.4, 0.9, 0.55, 0.75, '#4f6d8f');
-    solide(6.5, 8.5, 54, 54.8);
+    solide(6.5, 8.5, 54, 54.8, 'caisses');
 
     // ----- Le ménage : chariot, seau et panneau « sol mouillé » -----
     decor.boite(-16.2, 0.7, 52.6, 0.7, 0.8, 1.1, '#2e86c1');
@@ -72,7 +72,7 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
     decor.cylindre(-15.4, 0.22, 53.4, 0.26, 0.22, 0.44, JAUNE, 12);
     for (const dz of [-0.16, 0.16]) { const g = new THREE.BoxGeometry(0.55, 0.9, 0.05); g.rotateX(dz > 0 ? -0.34 : 0.34); g.translate(-13.2, 0.44, 53.4 + dz); decor.ajouter(g, JAUNE); }
     ecriteau('SOL MOUILLÉ', -13.2, 1.15, 53.4, { fond: '#e8b820', couleur: '#141414', taille: 0.2 });
-    solide(-16.6, -15.1, 52, 53.7);
+    solide(-16.6, -15.1, 52, 53.7, 'menage');
 
     // ----- La maintenance : armoire électrique ouverte et astreinte -----
     decor.boite(-36.2, 1.2, 56, 0.6, 2.4, 1.6, '#c9cbd1');
@@ -80,10 +80,10 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
     for (let k = 0; k < 14; k++) lueurs.boite(-35.86, 0.6 + (k % 7) * 0.24, 55.6 + Math.floor(k / 7) * 0.55, 0.03, 0.09, 0.16, k % 5 === 0 ? new THREE.Color(3, 0.3, 0.2) : new THREE.Color(0.3, 2, 0.8));
     decor.boite(-35.4, 0.4, 54.4, 0.8, 0.8, 0.55, '#c5121f');
     ecriteau('ASTREINTE', -36.2, 2.75, 56, { rot: Math.PI / 2 });
-    solide(-36.6, -35.2, 54, 57.4);
+    solide(-36.6, -35.2, 54, 57.4, 'armoire');
 
     // ----- L’abri de pause près de la cantine -----
-    for (const [x, z] of [[-39, 43.4], [-32, 43.4], [-39, 49], [-32, 49]]) { haut.boite(x, 1.4, z, 0.14, 2.8, 0.14, ACIER); solide(x - 0.15, x + 0.15, z - 0.15, z + 0.15); }
+    for (const [x, z] of [[-39, 43.4], [-32, 43.4], [-39, 49], [-32, 49]]) { haut.boite(x, 1.4, z, 0.14, 2.8, 0.14, ACIER); solide(x - 0.15, x + 0.15, z - 0.15, z + 0.15, 'poteau'); }
     for (const z of [43.4, 49]) haut.boite(-35.5, 2.82, z, 7.4, 0.14, 0.14, '#3f6f5a');
     for (let x = -39; x <= -31.9; x += 1.4) haut.boite(x, 2.92, 46.2, 0.22, 0.07, 6.2, '#3f6f5a');
     hautLueurs.boite(-35.5, 2.8, 46.2, 3, 0.05, 0.2, new THREE.Color(2.4, 2.1, 1.5));
@@ -93,7 +93,7 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
         for (const dz of [-0.95, 0.95]) decor.boite(x, 0.46, 46.2 + dz, 1.5, 0.09, 0.35, '#8f6a40');
         decor.boite(x, 0.4, 46.2, 0.14, 0.8, 1.8, SOMBRE);
         decor.cylindre(x + 0.3, 0.95, 46.1, 0.07, 0.06, 0.16, '#f4efe2', 8);
-        solide(x - 0.8, x + 0.8, 45.1, 47.3);
+        solide(x - 0.8, x + 0.8, 45.1, 47.3, 'pique');
     }
     decor.boite(-39.4, 1, 46.2, 0.8, 2, 1.2, '#8a1f26');
     lueurs.boite(-38.98, 1.3, 46.2, 0.03, 0.8, 0.8, new THREE.Color(1.6, 1.3, 0.8));
@@ -102,14 +102,14 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
     function banc(x, z) {
         decor.boite(x, 0.46, z, 2.2, 0.1, 0.6, '#7b5b3a'); decor.boite(x, 0.9, z - 0.3, 2.2, 0.55, 0.08, '#7b5b3a');
         for (const dx of [-0.9, 0.9]) decor.boite(x + dx, 0.22, z, 0.1, 0.45, 0.55, SOMBRE);
-        solide(x - 1.15, x + 1.15, z - 0.4, z + 0.35);
+        solide(x - 1.15, x + 1.15, z - 0.4, z + 0.35, 'banc');
     }
     banc(25, 48.2); banc(46.8, 48.2);
     lueurs.boite(25.4, 0.66, 48.2, 0.5, 0.32, 0.04, new THREE.Color(0.6, 1.4, 2.6));
     for (const x of [21.5, 30.5, 43.5, 50.5]) {
         decor.boite(x, 0.35, 46.6, 1.5, 0.7, 0.8, '#6f6a64');
         for (let k = 0; k < 4; k++) { const g = new THREE.IcosahedronGeometry(entre(0.25, 0.42), 0); g.translate(x - 0.5 + k * 0.34, 0.85, 46.6 + entre(-0.15, 0.15)); decor.ajouter(g, new THREE.Color().setHSL(entre(0.25, 0.34), 0.4, entre(0.2, 0.3))); }
-        solide(x - 0.8, x + 0.8, 46.2, 47);
+        solide(x - 0.8, x + 0.8, 46.2, 47, 'bac');
     }
     decor.cylindre(34.2, 0.55, 54.2, 0.2, 0.2, 1.1, ACIER, 10);
 
@@ -125,9 +125,9 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
             scene.add(p);
         }
     }
-    solide(6.4, 9.6, 39.7, 40.3);
+    solide(6.4, 9.6, 39.7, 40.3, 'totem');
     decor.cylindre(-6, 3.2, 42, 0.07, 0.1, 6.4, INOX, 8);
-    solide(-6.2, -5.8, 41.8, 42.2);
+    solide(-6.2, -5.8, 41.8, 42.2, 'poteau');
     const geoDrapeau = new THREE.PlaneGeometry(2.4, 1.4, 14, 4).translate(1.2, 0, 0);
     const repos = geoDrapeau.attributes.position.array.slice();
     const drapeau = new THREE.Mesh(geoDrapeau, new THREE.MeshLambertMaterial({ color: 0x24508f, side: THREE.DoubleSide }));
@@ -141,17 +141,17 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
         decor.boite(x, 0.62, z, 1, 0.05, 0.05, ['#c5121f', '#2e86c1', '#2f6b52', '#c98a1b'][k]);
         decor.boite(x + 0.46, 0.8, z, 0.05, 0.4, 0.05, SOMBRE);
     }
-    solide(-30.7, -28.9, 40.4, 44);
+    solide(-30.7, -28.9, 40.4, 44, 'velos');
     for (const [x, z, c] of [[57, 34, '#8a2f2f'], [57, 42, '#2f6b52'], [-57, 70, '#2b4c7e']]) {
         decor.boite(x, 1.3, z, 3, 2.6, 6.5, c);
         for (let k = -2.8; k <= 2.8; k += 0.7) decor.boite(x - Math.sign(x) * 1.52, 1.3, z + k, 0.06, 2.4, 0.12, SOMBRE);
-        solide(x - 1.6, x + 1.6, z - 3.3, z + 3.3);
+        solide(x - 1.6, x + 1.6, z - 3.3, z + 3.3, 'benne', c);
     }
 
     // ----- Barrière du portail -----
     decor.boite(8.2, 0.6, 22.8, 0.55, 1.2, 0.55, '#4b515c');
     lueurs.boite(8.2, 1.26, 22.8, 0.18, 0.12, 0.18, new THREE.Color(3, 1.2, 0.1));
-    solide(7.9, 8.5, 22.5, 23.1);
+    solide(7.9, 8.5, 22.5, 23.1, 'poteau');
     const lotB = new Lot();
     for (let k = 0; k < 10; k++) lotB.boite(-0.35 - k * 0.7, 0, 0, 0.7, 0.14, 0.1, k % 2 ? '#f4efe2' : '#c5121f');
     const barriere = lotB.maillage(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
@@ -162,7 +162,7 @@ export function construireCour(scene, monde, rng, coupe, { modeste = false } = {
     const cameras = [];
     for (const x of [-7.6, 7.6]) {
         decor.cylindre(x, 2.4, 24.6, 0.07, 0.1, 4.8, SOMBRE, 8);
-        solide(x - 0.2, x + 0.2, 24.4, 24.8);
+        solide(x - 0.2, x + 0.2, 24.4, 24.8, 'poteau');
         const tete = new THREE.Group();
         const corps = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.62), new THREE.MeshStandardMaterial({ color: 0xd9dde3, roughness: 0.4 }));
         corps.position.z = 0.2;

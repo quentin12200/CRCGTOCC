@@ -149,7 +149,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     for (const y of [-0.66, 0.66]) carter.boite(0, y, 0, 2.4, 0.09, 0.09, JAUNE);
     for (const g of carter.geos) { g.rotateX(-0.36); g.rotateY(-0.14); g.translate(P.x - 0.9, 0.66, P.z + 1.7); decor.geos.push(g); }
     ecriteau('PRESSE 3', P.x, 4.45, P.z - 0.35, { fond: '#e8b820', couleur: '#141414' });
-    solide(P.x - 1.9, P.x + 1.9, P.z - 1.3, P.z + 1.9);
+    solide(P.x - 1.9, P.x + 1.9, P.z - 1.3, P.z + 1.9, 'presse');
 
     // ----- La soudure, l’aspiration en panne -----
     const S = { x: -13.2, z: 73.6 };
@@ -171,7 +171,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     }
     decor.cylindre(S.x + 0.86, 1.72, S.z - 1.4, 0.16, 0.42, 0.34, '#5a616c', 12);
     ecriteau('ASPIRATION HORS SERVICE', S.x - 0.4, 2.95, S.z - 2.4, { fond: '#e8b820', couleur: '#141414', taille: 0.28 });
-    solide(S.x - 2.8, S.x + 1.3, S.z - 2.7, S.z + 0.7);
+    solide(S.x - 2.8, S.x + 1.3, S.z - 2.7, S.z + 0.7, 'soudure');
     const eclair = new THREE.PointLight(0xaad4ff, 0, 14, 1.6);
     eclair.position.set(S.x - 0.3, 1.5, S.z + 0.2);
     scene.add(eclair);
@@ -200,7 +200,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     for (const dz of [-1.6, 0, 1.6]) lueurs.boite(C.x - 3.0, 2.3, C.z + dz, 0.04, 0.3, 1.2, new THREE.Color(2.2, 2.4, 2.6));
     ecriteau('PEINTURE', C.x, 3.75, C.z + 3.1, {});
     ecriteau('CARTOUCHES : EN ATTENTE', C.x + 3.22, 2.35, C.z - 2, { fond: '#f4efe2', couleur: '#8a1f1f', taille: 0.26, rot: Math.PI / 2 });
-    solide(C.x - 3.3, C.x + 3.2, C.z - 3.3, C.z + 3.3);
+    solide(C.x - 3.3, C.x + 3.2, C.z - 3.3, C.z + 3.3, 'cabine');
 
     // ----- La chaîne de montage des pompes -----
     const L = { x0: -21.5, x1: -10.5, z: 95 };
@@ -217,7 +217,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     lueurs.boite(L.x1 + 0.04, 1.7, L.z, 0.03, 0.3, 0.6, new THREE.Color(0.4, 2.2, 1.1));
     ecriteau('MONTAGE POMPES', lm, 2.9, L.z - 1.3, {});
     for (const x of [L.x0, L.x1]) decor.cylindre(x, 1.45, L.z - 1.3, 0.04, 0.04, 2.9, ACIER, 5);
-    solide(L.x0 - 0.2, L.x1 + 1, L.z - 1.6, L.z + 0.75);
+    solide(L.x0 - 0.2, L.x1 + 1, L.z - 1.6, L.z + 0.75, 'chaine');
     const pompe = (() => {
         const lot = new Lot();
         lot.cylindre(0, 0.22, 0, 0.26, 0.26, 0.4, '#2f6690', 14);
@@ -243,7 +243,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     lueurs.boite(R.x + 1.71, 0.95, R.z + 0.2, 0.04, 0.12, 0.6, new THREE.Color(2.4, 1.3, 0.2));
     decor.boite(R.x + 1.72, 1.45, R.z + 0.2, 0.02, 0.8, 1, SOMBRE);
     ecriteau('NOUVELLE LIGNE', R.x, 2.75, R.z, {});
-    solide(R.x - 1.8, R.x + 1.8, R.z - 1, R.z + 1);
+    solide(R.x - 1.8, R.x + 1.8, R.z - 1, R.z + 1, 'ligne');
 
     // ----- Le contrôle qualité -----
     const Q = { x: -18.6, z: 80.2 };
@@ -255,7 +255,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     for (let k = 0; k < 4; k++) decor.cylindre(Q.x - 1.1 + k * 0.45, 1.13, Q.z, 0.16, 0.16, 0.24, k % 2 ? INOX : '#2f6690', 12);
     decor.boite(Q.x + 0.7, 1.08, Q.z + 0.15, 0.55, 0.12, 0.4, '#c98a1b');
     ecriteau('CONTRÔLE', Q.x, 2.55, Q.z - 0.4, {});
-    solide(Q.x - 1.6, Q.x + 1.6, Q.z - 0.7, Q.z + 0.7);
+    solide(Q.x - 1.6, Q.x + 1.6, Q.z - 0.7, Q.z + 0.7, 'controle');
 
     // ----- L’établi de l’apprentie -----
     const E = { x: -33.6, z: 87.2 };
@@ -266,7 +266,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     decor.boite(E.x, 1.75, E.z - 0.52, 2.6, 1.3, 0.06, '#7a8089');
     for (let k = 0; k < 9; k++) decor.boite(E.x - 1.05 + k * 0.26, 1.8 + (k % 3) * 0.14, E.z - 0.46, 0.07, 0.42 - (k % 3) * 0.08, 0.04, k % 2 ? INOX : '#c5121f');
     ecriteau('APPRENTISSAGE', E.x, 2.75, E.z - 0.5, {});
-    solide(E.x - 1.4, E.x + 1.4, E.z - 0.7, E.z + 0.65);
+    solide(E.x - 1.4, E.x + 1.4, E.z - 0.7, E.z + 0.65, 'etabli');
 
     // ----- Palettes et chariot -----
     function pile(x, z, niveaux) {
@@ -276,7 +276,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
             decor.boite(x, y + 0.16, z, 1.3, 0.05, 1.2, '#b58d57');
             decor.boite(x + entre(-0.05, 0.05), y + 0.43, z, 1.1, 0.48, 1, ['#a9804f', '#8f6a40', '#b9925e'][k % 3], entre(-0.08, 0.08));
         }
-        solide(x - 0.75, x + 0.75, z - 0.7, z + 0.7);
+        solide(x - 0.75, x + 0.75, z - 0.7, z + 0.7, 'palette');
     }
     pile(-48.6, 100.4, 3); pile(-46.9, 101.6, 2); pile(-48.4, 93, 2);
     pile(-48.6, 68, 3); pile(-47, 68.2, 1); pile(-10, 101.8, 2);
@@ -286,7 +286,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     F.boite(0, 1.35, 1.05, 0.95, 2.4, 0.1, '#3a3d44'); F.boite(0, 0.18, 1.55, 0.85, 0.08, 1, '#3a3d44');
     for (const dx of [-0.7, 0.7]) for (const dz of [-0.6, 0.6]) F.boite(dx, 0.33, dz, 0.24, 0.66, 0.66, '#131418');
     for (const g of F.geos) { g.rotateY(-2.3); g.translate(-43.6, 0, 100.2); decor.geos.push(g); }
-    solide(-44.8, -42.4, 99, 101.4);
+    solide(-44.8, -42.4, 99, 101.4, 'chariot');
 
     // ----- Coin café -----
     decor.boite(-9, 1, 95, 0.9, 2, 1.1, '#8a1f26');
@@ -296,8 +296,8 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     for (const [dx, dz] of [[-0.25, 0.1], [0.2, -0.2], [0.15, 0.25]]) decor.cylindre(-11.4 + dx, 1.06, 97.2 + dz, 0.07, 0.06, 0.15, '#f4efe2', 8);
     decor.boite(-9.2, 0.45, 98.3, 0.55, 0.9, 2, '#6f4e32');
     ecriteau('PAUSE', -8.8, 2.75, 95, { rot: -Math.PI / 2 });
-    solide(-9.6, -8.3, 94.4, 99.4);
-    solide(-12, -10.8, 96.6, 97.8);
+    solide(-9.6, -8.3, 94.4, 99.4, 'cafe');
+    solide(-12, -10.8, 96.6, 97.8, 'table');
 
     // ----- Pointeuse et casiers -----
     decor.boite(-19.6, 1.45, 66.38, 0.8, 1.05, 0.26, '#3f4652');
@@ -309,7 +309,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
         decor.boite(x, 1.1, 66.6, 0.62, 2.2, 0.6, i % 2 ? '#4f6d8f' : '#47627f');
         decor.boite(x + 0.18, 1.25, 66.92, 0.06, 0.22, 0.03, INOX);
     }
-    solide(-18.6, -12.6, 66.2, 66.95);
+    solide(-18.6, -12.6, 66.2, 66.95, 'casiers');
 
     // ----- Panneau d’affichage syndical -----
     const panneauxY = 1.75;
@@ -317,7 +317,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
     decor.boite(-34.6, panneauxY + 1, 66.36, 4.02, 0.1, 0.12, SOMBRE);
     decor.boite(-34.6, panneauxY - 1, 66.36, 4.02, 0.1, 0.12, SOMBRE);
     for (const dx of [-1.6, 1.6]) decor.cylindre(-34.6 + dx, 0.4, 66.45, 0.05, 0.05, 0.8, SOMBRE, 6);
-    solide(-36.6, -32.6, 66.2, 66.6);
+    solide(-36.6, -32.6, 66.2, 66.6, 'affichage');
     const note = feuille('NOTE DE SERVICE', { bandeau: '#3f4652' });
     note.position.set(-36, panneauxY, 66.4);
     scene.add(note);
@@ -345,7 +345,7 @@ export function construireAtelier(scene, monde, rng, coupe, { modeste = false } 
         for (const y of [0.5, 1.4, 2.3]) decor.boite(-49.2, y, z, 0.9, 0.08, 2.6, '#d9741f');
         for (const dz of [-1.3, 1.3]) decor.boite(-49.2, 1.35, z + dz, 0.9, 2.7, 0.1, '#2b4c7e');
         for (let k = 0; k < 8; k++) decor.cylindre(-49.2, [0.74, 1.64, 2.54][k % 3], z + entre(-1, 1), 0.2, 0.2, 0.36, k % 2 ? '#2f6690' : INOX, 10);
-        solide(-49.8, -48.6, z - 1.4, z + 1.4);
+        solide(-49.8, -48.6, z - 1.4, z + 1.4, 'etagere');
     }
 
     // ----- Étincelles de soudure -----
