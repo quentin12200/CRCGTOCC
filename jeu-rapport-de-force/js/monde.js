@@ -1,5 +1,6 @@
 // La ville de Valmerande et les ateliers Korvane, entièrement construits par le code.
 
+import { traduire } from './perso.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hasard } from './jeu.js';
@@ -186,6 +187,7 @@ export class Lot {
 }
 
 export function panneau(texte, { couleur = '#ff3b4a', fond = null, taille = 1, lueur = true, police = '800' } = {}) {
+    texte = traduire(texte);
     const c = document.createElement('canvas');
     const g = c.getContext('2d');
     const fonte = `${police} 84px "Arial Narrow", "Roboto Condensed", Impact, sans-serif`;

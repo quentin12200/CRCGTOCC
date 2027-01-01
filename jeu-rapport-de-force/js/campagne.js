@@ -2,7 +2,7 @@
 // service par service, et la place qu'une autre organisation prend quand la CGT ne l'occupe pas.
 // Ces méthodes complètent la classe Partie.
 
-import { ZONES, EFFECTIF, REFRAIN } from './donnees.js';
+import { ZONES, EFFECTIF, REFRAIN, siegesCse } from './donnees.js';
 import { ETAPES } from './demarche.js';
 
 // Au-delà de ce délai, une demande est en retard ; bien plus tard, la personne rend sa carte
@@ -419,7 +419,7 @@ export const CAMPAGNE = {
         const sautees = ETAPES.filter(([id]) => !this.etapeFaite(id)).map(([, , nom]) => nom);
         const cartesAdverses = Object.values(this.autres).reduce((s, n) => s + n - 1, 0);
         const score = borne(elan * (0.3 + 0.7 * couverture) * this.poidsDemarche() - (this.rival ? this.rival.audience * 0.5 : 0) - 0.3 * cartesAdverses - this.passif(), 11, 82);
-        const sieges = 13; // de 500 à 599 salarié·es (article R2314-1)
+        const sieges = siegesCse();
         const elus = Math.max(1, Math.round(sieges * score / 100));
         this.faits.elus = elus;
         this.voix = Math.round(score);

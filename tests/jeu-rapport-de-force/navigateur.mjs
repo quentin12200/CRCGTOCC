@@ -31,6 +31,9 @@ page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text());
     if (m.type() === 'warning' && !/GL Driver|GPU stall/.test(m.text())) console.log('· avertissement :', m.text().slice(0, 300));
 });
 page.on('pageerror', (e) => erreurs.push(e.stack || e.message));
+// Sans compte, le jeu ne contacte pas Google
+const versGoogle = [];
+page.on('request', (q) => { if (/firebasejs|identitytoolkit|firestore\.googleapis/.test(q.url())) versGoogle.push(q.url()); });
 // Les fichiers des personnages détaillés : s’ils n’arrivent jamais, on veut savoir lequel a bloqué
 const modeles = new Map();
 for (const [quand, mot] of [['request', 'demandé'], ['requestfinished', 'reçu'], ['requestfailed', 'raté']]) {
@@ -221,8 +224,13 @@ try {
         const jeu = await page.evaluate(() => ({ demandes: !!window.__jeu.foule.chargement, voulus: window.__jeu.foule.voulu }));
         throw new Error(`${e.message}\npersonnages détaillés jamais arrivés : ${JSON.stringify(jeu)} ; fichiers : ${JSON.stringify([...modeles])}`);
     });
-    await page.evaluate(() => window.__jeu.foule.detailler(true));
-    await page.waitForFunction(() => window.__jeu.foule.joueur.figure, null, { timeout: 120000 }).catch(async (e) => {
+    // La coupure automatique peut encore arriver après la demande : on redemande, et on compte au même instant
+    const tenues = await page.waitForFunction(() => {
+        const f = window.__jeu.foule;
+        if (!f.voulu) f.detailler(true);
+        if (!f.joueur.figure) return null;
+        return { detailles: [...f.detailles].filter((a) => a.figure).length, remi: f.joueur.chasuble, chefs: f.agents.filter((a) => a.type === 'chef' && a.chasuble).length };
+    }, null, { timeout: 120000 }).then((r) => r.jsonValue()).catch(async (e) => {
         const jeu = await page.evaluate(() => new Promise((ok) => {
             const { foule, etat, ui } = window.__jeu;
             let images = 0;
@@ -232,10 +240,6 @@ try {
                 figures: !!foule.figures, modele: foule.joueur.modele, fenetre: ui.fiche?.titre }), 10000);
         }));
         throw new Error(`${e.message}\nRémi sans personnage détaillé : ${JSON.stringify(jeu)}`);
-    });
-    const tenues = await page.evaluate(() => {
-        const f = window.__jeu.foule;
-        return { detailles: [...f.detailles].filter((a) => a.figure).length, remi: f.joueur.chasuble, chefs: f.agents.filter((a) => a.type === 'chef' && a.chasuble).length };
     });
     if (tenues.detailles < 5) throw new Error('les personnages détaillés manquent');
     if (!tenues.remi || tenues.chefs) throw new Error('le chasuble CGT n’est pas sur les bonnes personnes');
@@ -554,11 +558,28 @@ try {
     await suivre('conversation de Corinne');
     if (await neuf.evaluate(() => window.__jeu.foule.joueur.prenom) !== 'Corinne') throw new Error('la figurine n’est pas celle de Corinne');
     console.log('✔ Sarah et Corinne jouent avec leur prénom, leur histoire et leur départ');
+
+    // Partie sur mesure : des réglages gardés sur l’appareil changent l’entreprise, sans compte à l’écran
+    const autre = await (await navigateur.newContext({ ...devices['iPhone 13'] })).newPage();
+    autre.on('pageerror', (e) => erreurs.push(e.stack || e.message));
+    await autre.addInitScript(() => localStorage.setItem('rapport-de-force-perso', JSON.stringify({ entreprise: 'Santéval', prenom: 'Amel', femme: true, effectif: 100, services: { montage: { nom: 'Urgences' }, logistique: { ouvert: false } } })));
+    await autre.goto(`http://localhost:${serveur.address().port}/jeu-rapport-de-force/?partie=perso`);
+    await autre.waitForFunction(() => window.jeuPret, null, { timeout: 180000 });
+    const presente = await autre.innerText('#accueil');
+    if (!/Santéval/.test(presente) || !/Amel/.test(presente) || /Korvane|Rémi/.test(presente)) throw new Error('partie sur mesure : l’accueil ne la présente pas (' + presente.slice(0, 200) + ')');
+    await autre.tap('#b-commencer');
+    await autre.waitForTimeout(1500);
+    const lu = await autre.innerText('body');
+    if (/Korvane|Rémi|de Amel/.test(lu)) throw new Error('partie sur mesure : un ancien nom reste à l’écran');
+    if (!/100 salarié/.test(await autre.textContent('#effectif'))) throw new Error('partie sur mesure : la taille choisie n’est pas reprise');
+    console.log('✔ partie sur mesure : entreprise, prénom et taille repris, sans ancien nom');
+    await autre.close();
 } catch (e) {
     echec = e.message;
 }
 await navigateur.close();
 serveur.close();
+if (versGoogle.length) erreurs.push(`sans compte, le jeu a contacté Google : ${versGoogle[0]}`);
 if (erreurs.length) console.log('✘ erreurs dans la page :\n' + [...new Set(erreurs)].join('\n'));
 if (echec) console.log('✘ ' + echec);
 if (!erreurs.length && !echec) console.log('✔ aucune erreur dans la console');

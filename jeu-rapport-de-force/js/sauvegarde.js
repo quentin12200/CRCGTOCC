@@ -1,9 +1,18 @@
 // La partie en cours, gardée sur cet appareil (rien n’est envoyé ailleurs).
-const CLE = 'rapport-de-force-partie';
+import { PERSO, CLE_PARTIE_PERSO } from './perso.js';
+import { dater } from './nuage.js';
+
+// La partie sur mesure a sa propre sauvegarde : celle de Korvane n'est pas touchée
+const CLE = PERSO ? CLE_PARTIE_PERSO : 'rapport-de-force-partie';
 const VERSION = 1;
 
 export function enregistrer(donnees) {
-    try { localStorage.setItem(CLE, JSON.stringify({ version: VERSION, ...donnees })); } catch { /* stockage indisponible */ }
+    try {
+        const texte = JSON.stringify({ version: VERSION, ...donnees });
+        if (texte === localStorage.getItem(CLE)) return; // rien n'a bougé : la date reste
+        localStorage.setItem(CLE, texte);
+        dater(CLE);
+    } catch { /* stockage indisponible */ }
 }
 
 export function lire() {
@@ -14,7 +23,10 @@ export function lire() {
 }
 
 export function effacer() {
-    try { localStorage.removeItem(CLE); } catch { /* idem */ }
+    try {
+        localStorage.removeItem(CLE);
+        dater(CLE);
+    } catch { /* idem */ }
 }
 
 // L’union locale et l’union départementale ont chacune leur sauvegarde : elles ne touchent jamais à celle de Korvane

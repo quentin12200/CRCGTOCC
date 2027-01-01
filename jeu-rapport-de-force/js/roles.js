@@ -2,7 +2,8 @@
 // seul l'affichage change le prénom, et choisit entre les deux accords écrits [masculin|féminin].
 // Les accolades {mot|…} des dialogues sont autre chose : les mots qu'on peut relever.
 
-import { PROLOGUE } from './donnees.js';
+import { PROLOGUE, PROBLEMES, ENTREPRISE, VILLE, EFFECTIF } from './donnees.js';
+import { PERSO, traduire } from './perso.js';
 import { SCENES } from './scenes-textes.js';
 
 export const ROLES = {
@@ -10,6 +11,12 @@ export const ROLES = {
     sarah: { nom: 'Sarah', femme: true, confiance: 32 },
     corinne: { nom: 'Corinne', femme: true, confiance: 50 }
 };
+// Partie sur mesure : le point de départ garde ses règles, le prénom et les accords changent
+if (PERSO) {
+    const base = ROLES[PERSO.depart];
+    ROLES[PERSO.depart] = { ...base, nom: PERSO.prenom || base.nom, femme: PERSO.femme ?? base.femme };
+}
+
 // Un prénom ou un message tapé par quelqu'un n'est jamais traduit : une marque invisible (U+2060)
 // coupe « Rémi » pour accorder(), sans rien changer à la lecture
 export const proteger = (texte) => texte.replace(/Rémi/g, 'Rém\u2060i');
@@ -19,7 +26,10 @@ export const roleDe = (id) => ROLES[id] || ROLES.remi;
 const ACCORDS = /\[([^[\]|]*)\|([^[\]|]*)\]/g;
 export function accorder(texte, id = 'remi') {
     const { nom, femme } = roleDe(id);
-    return texte.replace(ACCORDS, (_, masculin, feminin) => (femme ? feminin : masculin)).replaceAll('Rémi', nom);
+    let t = traduire(texte).replace(ACCORDS, (_, masculin, feminin) => (femme ? feminin : masculin));
+    // Un prénom choisi peut commencer par une voyelle : « d’Amel », « qu’Amel »
+    if (/^[aeiouyàâéèêëîïôöûù]/i.test(nom)) t = t.replace(/\b([Dd]|[Qq]u)e Rémi\b/g, (_, debut) => `${debut}’Rémi`);
+    return t.replaceAll('Rémi', () => nom);
 }
 
 // Une fenêtre telle qu'on la lit : les textes sont traduits, les identifiants des choix restent
@@ -83,6 +93,31 @@ export const PROLOGUES = {
         }
     ]
 };
+
+// L'histoire d'une partie sur mesure : celle qu'on a écrite, puis le point de départ choisi,
+// en « Rémi » et avec les deux accords, que accorder() traduit comme partout ailleurs
+const ARRIVEE = {
+    remi: { titre: 'La porte de l’union locale',
+        texte: 'Rémi va voir son responsable, sa fiche de paie à la main. « Si ça ne te plaît pas, il y en a qui attendent ta place. »\n\nRémi pousse la porte de l’union locale CGT. Josiane, une camarade, l’écoute une heure avant de parler. Rémi prend sa carte.' },
+    sarah: { titre: 'Un samedi matin',
+        texte: 'Au marché, quelqu’un lui tend un tract de l’union locale CGT. Rémi s’arrête, et raconte. « Tu n’as pas à tout savoir tout de suite. La formation est là pour ça, et nous aussi. »\n\nRémi prend sa carte, sans avoir encore suivi de formation.' },
+    corinne: { titre: 'Élu·e sans étiquette',
+        texte: 'Aux dernières élections du CSE, des collègues l’ont [poussé|poussée] : « Toi, tu sais parler. » Rémi a été [élu|élue] sans étiquette syndicale. En réunion, la direction prend note, et rien ne bouge.\n\nRémi pousse la porte de l’union locale CGT et prend sa carte. « Un mandat sans personne derrière, ça ne pèse pas lourd. »' }
+};
+
+if (PERSO) {
+    const METHODE = PROLOGUE.at(-1);
+    const histoire = PERSO.histoire || `Rémi travaille chez ${ENTREPRISE}. Ici, on fait ${PERSO.produit || 'des pompes'}.\n\n${ENTREPRISE} emploie ${EFFECTIF} personnes. Il y a un an, un groupe financier a racheté l’entreprise. Depuis, un mot revient à toutes les réunions : « compétitivité ».`;
+    PROLOGUES[PERSO.depart] = [
+        { titre: `${ENTREPRISE}, ${VILLE}`, texte: histoire, suivant: 'Et puis ?' },
+        { titre: 'Ce que Rémi a vu', texte: VU.texte,
+            lignes: [...(PERSO.sujet ? [{ nom: 'Ce qui fâche', texte: `${PROBLEMES[PERSO.sujet].nom.toLowerCase()}, d’abord.` }] : []), ...(PERSO.constats.length ? PERSO.constats : VU.lignes)],
+            sousTexte: VU.sousTexte, suivant: 'Ça ne peut pas durer' },
+        { ...ARRIVEE[PERSO.depart], sousTexte: `Syndiqué·es à la CGT chez ${ENTREPRISE} : 1. Tout reste à construire.`, suivant: 'Et maintenant ?' },
+        { ...PROLOGUE.at(-2) },
+        { ...METHODE, texte: 'Avant qu’[il|elle] reparte, Josiane lui donne trois repères.' }
+    ];
+}
 
 // Les atouts et les pièges de chaque départ, ajoutés à la partie
 const NOVICE = 0.15;      // sans formation, on hésite à prendre sa carte avec Sarah

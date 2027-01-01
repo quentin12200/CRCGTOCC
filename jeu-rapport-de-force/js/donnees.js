@@ -1,9 +1,14 @@
 // Textes et contenus du jeu « Rapport de force ».
 // L'entreprise (Korvane Industries), la ville (Valmerande) et les personnages sont fictifs.
 
-export const ENTREPRISE = 'Korvane Industries';
-export const VILLE = 'Valmerande';
-export const EFFECTIF = 500;
+import { PERSO, appliquerServices } from './perso.js';
+
+export const ENTREPRISE = PERSO?.entreprise || 'Korvane Industries';
+export const VILLE = PERSO?.ville || 'Valmerande';
+export const EFFECTIF = PERSO?.effectif || 500;
+// Selon la taille : les sièges au CSE (article R2314-1) et les heures de délégation d'un·e titulaire
+export const siegesCse = (n = EFFECTIF) => ({ 100: 6, 250: 11, 500: 13, 1000: 17 })[n] || 13;
+export const HEURES_DELEGATION = { 100: 21, 250: 22, 500: 24, 1000: 24 }[EFFECTIF] || 24;
 
 export const PROBLEMES = {
     salaire: { nom: 'Salaire' },
@@ -313,7 +318,7 @@ export const PROLOGUE = [
 ];
 
 // Collègues et personnes à convaincre. zone = où ils attendent dans le monde.
-export const PERSONNES = [
+const EQUIPE = [
     { id: 'samira', nom: 'Samira', role: 'Opératrice de montage', zone: 'atelier', niveau: 1 },
     { id: 'bruno', nom: 'Bruno', role: 'Soudeur', zone: 'atelier', niveau: 1 },
     { id: 'karim', nom: 'Karim', role: 'Régleur', zone: 'atelier', niveau: 1 },
@@ -341,6 +346,8 @@ export const PERSONNES = [
     { id: 'paul', nom: 'Paul', role: 'Enseignant au lycée du Belvédère', zone: 'lycee', niveau: 4 },
     { id: 'yvette', nom: 'Yvette', role: 'Retraitée de la métallurgie', zone: 'marche', niveau: 4 }
 ];
+// Dans une partie sur mesure, les métiers peuvent changer ; les personnes restent
+export const PERSONNES = EQUIPE.map((p) => (PERSO?.metiers[p.id] ? { ...p, role: PERSO.metiers[p.id] } : p));
 
 export const REVENDICATIONS = [
     { id: 'salaires', nom: 'Salaires', detail: 'Augmentation générale, pas seulement des primes.', entreprise: true },
@@ -557,7 +564,7 @@ export const RELANCES = {
 };
 
 // Le plan de l'entreprise. « x, z » : où aller dans le monde ; « plan » : sa case sur la carte dessinée
-export const ZONES = [
+const SERVICES_KORVANE = [
     { id: 'gardiennage', court: 'Gardiennage', nom: 'Gardiennage et accueil', effectif: 12, x: 8, z: 29, plan: [112, 6, 86, 40],
       sujet: '« Douze heures seul à la guérite, la nuit et le week-end. Et tout le monde passe devant moi sans s’arrêter. »',
       bon: 'Passer à la relève et regarder ensemble le travail isolé', faux: ['Laisser un tract sur le comptoir et repartir', 'Promettre une prime à la prochaine négociation'],
@@ -588,12 +595,16 @@ export const ZONES = [
       relance: ['« Et les intérimaires, ils comptent ? »', 'Oui : mêmes risques, mêmes protections, et la carte leur est ouverte', 'On verra quand ils seront embauchés'] }
 ];
 
-// Dans quel service travaille chaque personne
-export const zoneDe = (p) => p.id === 'fatou' ? 'nettoyage' : p.id === 'said' ? 'gardiennage'
+export const ZONES = appliquerServices(SERVICES_KORVANE);
+
+// Dans quel service travaille chaque personne. Un service fermé : la personne compte à l'atelier
+const serviceDe = (p) => p.id === 'fatou' ? 'nettoyage' : p.id === 'said' ? 'gardiennage'
     : ({ atelier: 'montage', cour: 'maintenance', logistique: 'logistique', bureaux: 'bureaux' })[p.zone] || null;
+const ouvert = (id) => ZONES.some((z) => z.id === id);
+export const zoneDe = (p) => { const z = serviceDe(p); return z && !ouvert(z) ? 'montage' : z; };
 
 // Ce que les syndiqué·es proposent en assemblée. « zone » : d'où vient l'idée
-export const PROPOSITIONS = [
+const IDEES = [
     { id: 'permanence', zone: 'nuit', titre: 'Une permanence à la prise de poste de nuit',
       pitch: '« Qu’on nous voie, à nos heures, et à date fixe. »', fait: 'La permanence tient sa première soirée. La nuit n’est plus oubliée.', effet: { confiance: 4 }, infos: true },
     { id: 'journal', zone: 'montage', titre: 'Un journal du syndicat, écrit par les syndiqué·es',
@@ -611,6 +622,7 @@ export const PROPOSITIONS = [
     { id: 'comptes', zone: 'montage', titre: 'Présenter les comptes et à quoi sert la cotisation',
       pitch: '« C’est notre argent : on veut le voir et en décider. »', fait: 'Les comptes sont lus et discutés. La confiance se voit.', effet: { confiance: 4, caisse: 150 }, cartes: 2 }
 ];
+export const PROPOSITIONS = IDEES.filter((p) => ouvert(p.zone));
 
 // La messagerie : l’union locale accompagne les premiers pas, l’union départementale prend aussi
 // sa part quand le syndicat existe. « adherents » compte Rémi

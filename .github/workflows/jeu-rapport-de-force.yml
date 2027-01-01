@@ -2,7 +2,7 @@ name: Jeu Rapport de force
 
 on:
   push:
-    paths: ['jeu-rapport-de-force/**', 'tests/jeu-rapport-de-force/**', '.github/workflows/jeu-rapport-de-force.yml']
+    paths: ['jeu-rapport-de-force/**', 'tests/jeu-rapport-de-force/**', 'outils/**', '.github/workflows/jeu-rapport-de-force.yml']
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - run: node regles.mjs && node union.mjs
+      - run: node regles.mjs && node union.mjs && node perso.mjs && node alerte.mjs
         working-directory: tests/jeu-rapport-de-force
 
   navigateur:

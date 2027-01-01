@@ -10,6 +10,20 @@ Le jeu est dans `jeu-rapport-de-force/`, ses contrôles dans `tests/jeu-rapport-
 - Rien de payant. LC, LPC et FOLA sont des noms inventés. Aucun document interne CGT ni coordonnées dans le dépôt.
 - Pas de CoGéTise pour le moment.
 
+## Compte facultatif
+
+On joue sans compte ; le jeu ne contacte alors pas Google. Avec un compte (bouton « Mon compte »), après accord :
+
+- la meilleure étape et le meilleur résultat chez Korvane sont vus par le formateur sur `formateur.html` ;
+- la partie en cours et la partie sur mesure sont gardées dans `sauvegardes/{uid}`, lues par la personne seule, et reprises sur un autre appareil (`js/nuage.js` : la version la plus récente l’emporte ; à la première connexion d’un appareil, la partie la plus avancée) ;
+- la partie sur mesure s’ouvre ; tant qu’aucune partie n’est terminée, le jeu conseille d’abord le scénario de base, sans rien bloquer.
+
+La personne reçoit un mail de bienvenue avec le lien du jeu (`outils/alerte-inscrits.gs`, essayé par `node alerte.mjs`). Les avantages sont écrits à l’accueil et dans la fenêtre du compte. Réglages Firebase et alerte par e-mail : `docs/reglages-firebase.md`.
+
+## Partie sur mesure
+
+Personnage, histoire, sujet, nombre de salarié·es et services au choix (`?partie=perso`, `js/perso.js`, `js/surmesure.js`). La partie chez Korvane ne change pas. Les objectifs suivent la taille, la difficulté reste la même : `node perso.mjs` vérifie qu’une partie patiente gagne et qu’une partie frontale perd. Conception : `docs/superpowers/specs/2027-01-01-partie-sur-mesure-design.md`.
+
 ## Choisir son rôle (chez Korvane)
 
 Rémi, Sarah (nouvelle syndiquée) ou Corinne (élue au CSE, sans étiquette). Le rôle change le point de départ, pas le but. Conception : `docs/superpowers/specs/2027-01-01-choisir-son-role-design.md`.

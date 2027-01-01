@@ -520,6 +520,21 @@ body.voix-devant .voile { padding-bottom: calc(var(--voix, 44px) + 16px + env(sa
     user-select: text; -webkit-user-select: text;
 }
 #invitation { background: rgba(6, 6, 12, 0.88); }
+#compte { background: rgba(6, 6, 12, 0.88); }
+#compte [hidden] { display: none; }
+#c-formulaire { margin-top: 12px; }
+#c-avantages ul { margin: 0 0 8px; padding-left: 18px; font-size: 0.9rem; line-height: 1.45; }
+#c-avantages li { margin-bottom: 4px; }
+#surmesure { background: rgba(6, 6, 12, 0.88); }
+#surmesure .champ { display: block; }
+#surmesure input[type=text], #surmesure select, #surmesure textarea { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; font: inherit; font-size: 1rem; color: inherit; background: #1d1b29; border: 1px solid #3a3750; border-radius: 8px; user-select: text; -webkit-user-select: text; }
+#surmesure fieldset { border: 1px solid #3a3750; border-radius: 10px; padding: 8px 10px 10px; margin-bottom: 10px; min-width: 0; }
+#surmesure legend { padding: 0 4px; }
+#surmesure legend label { padding: 0; }
+/* La partie sur mesure n'a ni choix du rôle, ni plusieurs, ni union locale : seulement la sienne */
+body.sur-mesure #accueil .vues, body.sur-mesure #accueil [data-vue], body.sur-mesure #b-inviter-pause { display: none !important; }
+#compte label:has(#c-accord) { align-items: flex-start; font-size: 0.86rem; line-height: 1.4; }
+#compte label:has(#c-accord) input { flex: none; }
 #j-etat, #i-etat { color: var(--jaune); min-height: 1.5em; }
 .bulle.nom.camarade { background: #b84d00; border-color: #ffb37a; color: #fff; }
 
