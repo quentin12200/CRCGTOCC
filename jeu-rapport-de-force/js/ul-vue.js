@@ -136,7 +136,7 @@ export function demarrerUL(scenario) {
         ui.ouvrir({
             genre: 'niveau',
             titre: `${periode.nom} ${union.semaine} sur ${scenario.semaines}`,
-            texte: `${n} demandes attendent. ${union.disponibles} camarades sont libres.\n\nVa voir chacun·e : les demandes sont marquées d’un « ! ».`,
+            texte: `${n} demandes attendent. ${union.disponibles} camarades sont libres.\n\n${reglages.plan ? 'Sur la carte, touche un « ! » pour écouter.' : 'Va voir chacun·e : les demandes sont marquées d’un « ! ».'}`,
             sousTexte: `${scenario.conseil}\nQuand tu as fini, clos ${periode.le} avec le bouton « ${clos} ».`,
             choix: [{ id: 'ok', label: 'Au travail' }]
         });
