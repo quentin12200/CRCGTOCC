@@ -11,7 +11,7 @@ service cloud.firestore {
 
     // Compte Google qui consulte le suivi des joueurs du jeu : il lit leurs fiches, rien d'autre
     function suivi() {
-      return request.auth != null && request.auth.uid == 'NKEo8DhjfGMTDKc9jncxa69xyyS2';
+      return request.auth != null && request.auth.uid == 'Fw7Bo1MjvqWaOEOpp4sQIRPAfRF3';
     }
 
     // Calendrier des formations (calendrier-formations.html) : tout le monde le lit,

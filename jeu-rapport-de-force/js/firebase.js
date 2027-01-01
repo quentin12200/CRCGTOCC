@@ -10,7 +10,7 @@ export const CONFIG = {
 };
 export const FORMATEUR = 'qmtsJuK0gUPVYUPLWAClDWNSF3H2';
 // Compte Google qui consulte aussi le suivi des joueur·euses (voir firestore.rules)
-export const SUIVI = 'NKEo8DhjfGMTDKc9jncxa69xyyS2';
+export const SUIVI = 'Fw7Bo1MjvqWaOEOpp4sQIRPAfRF3';
 
 const script = (nom) => new Promise((ok, ko) => {
     const s = document.createElement('script');
