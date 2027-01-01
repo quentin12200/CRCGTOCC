@@ -292,6 +292,7 @@ export const VIE = {
                 { id: 'lire', label: 'Les lire d’une traite et demander d’approuver' }
             ],
             suite: ([c]) => {
+                this.assembleeTenue();
                 const vote = this.voterSyndiques(c === 'ag' ? 0.93 : 0.45);
                 if (!vote.adopte) {
                     return {
@@ -438,6 +439,7 @@ export const VIE = {
                 { id: 'annoncer', label: 'Annoncer ce que le bureau a déjà choisi' }
             ],
             suite: ([c]) => {
+                this.assembleeTenue();
                 if (c !== 'debat') {
                     this.changer({ confiance: -6 });
                     this.faute(12);
