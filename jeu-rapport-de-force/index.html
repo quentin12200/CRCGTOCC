@@ -247,7 +247,7 @@
                 <p class="sous">Pour que les deux appareils se trouvent, la page passe par un service gratuit (PeerJS) et, au besoin, par des relais : ces services voient les adresses IP. Si quelqu’un active son micro, les appareils des joueur·euses se relient aussi entre eux et peuvent voir l’adresse IP les uns des autres.</p>
                 <p id="j-etat" role="status"></p>
             </div>
-            <p id="a-avantages" class="sous" data-vue="korvane">Avec un compte gratuit (« Mon compte ») : ta partie est gardée d’un appareil à l’autre, tu composes ta partie sur mesure et ta progression est conservée.</p>
+            <p id="a-avantages" class="sous" data-vue="korvane">Avec un compte gratuit (« Mon compte ») : ta partie est gardée d’un appareil à l’autre, tu choisis ton scénario ou tu composes le tien, et ta progression est conservée.</p>
             <p id="a-conseil" class="sous" data-vue="korvane" hidden><strong>Nouveau ?</strong> Fais d’abord une partie avec le scénario de base, chez Korvane, pour découvrir le jeu. La partie sur mesure viendra ensuite.</p>
             <div id="bloc-perso" hidden>
                 <h3>Ta partie sur mesure</h3>
@@ -264,7 +264,7 @@
                 <button type="button" id="b-inviter" data-vue="korvane" disabled>👥 Jouer à plusieurs</button>
                 <button type="button" id="b-auto" data-vue="korvane">🎲 Mode automatique</button>
                 <button type="button" id="b-compte" data-vue="korvane">👤 Mon compte (facultatif)</button>
-                <button type="button" id="b-surmesure" hidden>🛠 Ma partie sur mesure</button>
+                <button type="button" id="b-surmesure" hidden>🛠 Choisir un scénario</button>
                 <a class="bouton" href="../index.html">Retour au site</a>
             </div>
         </div>
@@ -295,7 +295,7 @@
                     <p><strong>Ce que le compte apporte, gratuitement :</strong></p>
                     <ul>
                         <li><strong>Ta partie gardée</strong> : tu la reprends sur un autre appareil.</li>
-                        <li><strong>La partie sur mesure</strong> : ton personnage, l’histoire, le nombre de salarié·es et les services.</li>
+                        <li><strong>Des scénarios au choix</strong> : Korvane avec Rémi, une clinique, un magasin, ou le tien (personnage, histoire, salarié·es, services).</li>
                         <li><strong>Ta progression conservée</strong> : meilleure étape et meilleur résultat, que le formateur peut voir pour t’accompagner.</li>
                     </ul>
                     <p class="sous">Sans compte, tu joues comme d’habitude ; la partie reste seulement sur cet appareil.</p>
@@ -320,7 +320,7 @@
                 <p id="c-qui"></p>
                 <p id="c-conseil" hidden><strong>Pour commencer :</strong> fais d’abord une partie avec le scénario de base, chez Korvane, pour découvrir le jeu. Ta partie sur mesure viendra ensuite.</p>
                 <div class="f-boutons">
-                    <button type="button" class="principal" id="c-surmesure" hidden>🛠 Ma partie sur mesure</button>
+                    <button type="button" class="principal" id="c-surmesure" hidden>🛠 Choisir un scénario</button>
                     <button type="button" id="c-sortir">Se déconnecter</button>
                     <button type="button" id="c-effacer">Effacer ma fiche et mon compte</button>
                 </div>
@@ -333,8 +333,16 @@
 
     <div id="surmesure" class="voile" hidden>
         <div class="carte">
-            <h2>Ma partie sur mesure</h2>
-            <p class="sous">Les règles du jeu ne changent pas. Ce qui reste vide garde la version Korvane. Les conversations gardent des mots d’usine (ligne, poste). Cette partie ne compte pas dans le suivi.</p>
+            <h2>Choisir un scénario</h2>
+            <p class="sous">Les règles du jeu ne changent pas. Seul Korvane compte dans le suivi.</p>
+            <div id="s-choix" class="scenarios">
+                <button type="button" id="s-reprendre" hidden></button>
+                <button type="button" id="s-korvane">Korvane, avec Rémi<small>Le scénario de base : l’usine de pompes</small></button>
+                <div id="s-prets" class="scenarios"></div>
+                <button type="button" id="s-composer">✏️ Composer le mien<small>Personnage, histoire, sujet, effectif, services</small></button>
+            </div>
+            <div id="s-form" hidden>
+            <p class="sous">Ce qui reste vide garde la version Korvane. Les conversations gardent des mots d’usine (ligne, poste).</p>
             <label class="champ">Partir d’un exemple <select id="s-exemple"><option value="">Korvane, ou mes propres textes</option></select></label>
 
             <h3>Le personnage</h3>
@@ -355,10 +363,12 @@
             <h3>La taille et les services</h3>
             <label class="champ">Effectif <select id="s-effectif"></select></label>
             <div id="s-services"></div>
+            </div>
 
             <p id="s-etat" role="status"></p>
             <div class="f-boutons">
-                <button type="button" class="principal" id="s-jouer">Jouer cette partie</button>
+                <button type="button" class="principal" id="s-jouer" hidden>Jouer cette partie</button>
+                <button type="button" id="s-retour" hidden>Retour aux scénarios</button>
                 <button type="button" data-fermer>Fermer</button>
             </div>
         </div>

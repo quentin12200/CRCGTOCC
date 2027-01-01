@@ -36,6 +36,9 @@ jobs:
         working-directory: tests/jeu-rapport-de-force
       - run: node navigateur.mjs
         working-directory: tests/jeu-rapport-de-force
+      - name: Choisir un scénario
+        run: node scenarios.mjs
+        working-directory: tests/jeu-rapport-de-force
       - name: Jouer à deux
         run: node duo.mjs
         working-directory: tests/jeu-rapport-de-force

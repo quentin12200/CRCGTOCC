@@ -1,4 +1,5 @@
-// Le formulaire « Ma partie sur mesure » : il garde les réglages sur l'appareil, puis ouvre le jeu avec.
+// « Choisir un scénario » : les scénarios tout prêts d’abord, puis le formulaire pour composer le sien.
+// Les réglages restent sur l’appareil, puis le jeu s’ouvre avec.
 import { CLE_PERSO, CLE_PARTIE_PERSO, SERVICES, VESTES, PEAUX, CHEVEUX, SUJETS, TAILLES, nettoyerPerso } from './perso.js';
 import { EXEMPLES, SERVICES_NOMS } from './perso-exemples.js';
 import { dater } from './nuage.js';
@@ -88,16 +89,99 @@ function reglages() {
 
 const lire = (cle) => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
 
+const PRENOMS = { remi: 'Rémi', sarah: 'Sarah', corinne: 'Corinne' };
+
+// L’adresse du jeu, chez Korvane ou avec la partie sur mesure
+function aller(partie) {
+    const adresse = new URL(location.href);
+    adresse.search = '';
+    if (partie) adresse.searchParams.set('partie', partie);
+    location.assign(adresse);
+}
+
+// Garder les réglages, puis ouvrir le jeu avec
+function lancer(r) {
+    const texte = JSON.stringify(r);
+    try {
+        // Une partie commencée avec d'autres réglages ne se reprend pas
+        if (localStorage.getItem(CLE_PERSO) !== texte) {
+            localStorage.removeItem(CLE_PARTIE_PERSO);
+            dater(CLE_PARTIE_PERSO);
+            localStorage.setItem(CLE_PERSO, texte);
+            dater(CLE_PERSO);
+        }
+    } catch { $('s-etat').textContent = 'Cet appareil ne permet pas de garder les réglages (navigation privée ?).'; return; }
+    aller('perso');
+}
+
+function bouton(titre, detail) {
+    const b = Object.assign(document.createElement('button'), { type: 'button' });
+    b.append(titre, Object.assign(document.createElement('small'), { textContent: detail }));
+    return b;
+}
+
+// Un scénario tout prêt remplace le sien : on le dit avant
+function choisirPret(id, b) {
+    const r = nettoyerPerso(EXEMPLES[id]);
+    let ancien = null;
+    try { ancien = localStorage.getItem(CLE_PERSO); } catch { /* lancer() le dira */ }
+    if (ancien && ancien !== JSON.stringify(r) && !b.dataset.sur) {
+        for (const autre of $('s-prets').children) delete autre.dataset.sur;
+        b.dataset.sur = '1';
+        $('s-etat').textContent = 'Toucher encore pour remplacer ton scénario enregistré.';
+        return;
+    }
+    lancer(r);
+}
+
+function montrer(formulaire) {
+    $('s-choix').hidden = formulaire;
+    $('s-form').hidden = !formulaire;
+    $('s-jouer').hidden = !formulaire;
+    $('s-retour').hidden = !formulaire;
+    $('s-etat').textContent = '';
+    $('surmesure').querySelector('.carte').scrollTop = 0;
+}
+
+function proposer() {
+    for (const b of $('s-prets').children) delete b.dataset.sur;
+    const r = nettoyerPerso(lire(CLE_PERSO));
+    $('s-reprendre').hidden = !r;
+    if (r) {
+        $('s-reprendre').replaceChildren(`▶ Ton scénario enregistré : ${r.entreprise || 'Korvane'}`,
+            Object.assign(document.createElement('small'), { textContent: `avec ${r.prenom || PRENOMS[r.depart]} · ${r.effectif.toLocaleString('fr-FR')} salarié·es` }));
+    }
+    montrer(false);
+}
+
 export function brancherSurMesure({ ui }) {
     construire();
+    for (const [id, e] of Object.entries(EXEMPLES)) {
+        const b = bouton(e.titre, `${e.entreprise}, à ${e.ville} · avec Rémi`);
+        b.dataset.scenario = id;
+        b.addEventListener('click', () => choisirPret(id, b));
+        $('s-prets').append(b);
+    }
     const ouvrir = (e) => {
         e.currentTarget.blur();
-        $('s-etat').textContent = '';
-        remplir(nettoyerPerso(lire(CLE_PERSO)));
+        proposer();
         ui.ouvrirPanneau('surmesure');
     };
     $('b-surmesure').addEventListener('click', ouvrir);
     $('c-surmesure').addEventListener('click', ouvrir);
+    $('s-reprendre').addEventListener('click', () => aller('perso'));
+    $('s-korvane').addEventListener('click', () => {
+        document.querySelector('.roles [data-perso="remi"]').click();
+        if (new URLSearchParams(location.search).get('partie') === 'perso') return aller(null);
+        ui.fermerPanneau();
+        // Une partie en cours ne s’efface pas : on reste sur l’accueil, avec « Reprendre »
+        if ($('b-continuer').hidden) $('b-commencer').click();
+    });
+    $('s-composer').addEventListener('click', () => {
+        remplir(nettoyerPerso(lire(CLE_PERSO)));
+        montrer(true);
+    });
+    $('s-retour').addEventListener('click', proposer);
     $('s-exemple').addEventListener('change', () => {
         const id = $('s-exemple').value;
         const e = EXEMPLES[id];
@@ -106,20 +190,5 @@ export function brancherSurMesure({ ui }) {
         remplir(e ? { ...garde, ...e, services: Object.fromEntries(SERVICES.map((s) => [s, { ...e.services[s], ouvert: garde.services[s].ouvert }])) }
             : { ...garde, entreprise: '', ville: '', produit: '', histoire: '', sujet: null, metiers: {}, constats: [], services: {} });
     });
-    $('s-jouer').addEventListener('click', () => {
-        const texte = JSON.stringify(reglages());
-        try {
-            // Une partie commencée avec d'autres réglages ne se reprend pas
-            if (localStorage.getItem(CLE_PERSO) !== texte) {
-                localStorage.removeItem(CLE_PARTIE_PERSO);
-                dater(CLE_PARTIE_PERSO);
-                localStorage.setItem(CLE_PERSO, texte);
-                dater(CLE_PERSO);
-            }
-        } catch { $('s-etat').textContent = 'Cet appareil ne permet pas de garder les réglages (navigation privée ?).'; return; }
-        const adresse = new URL(location.href);
-        adresse.search = '';
-        adresse.searchParams.set('partie', 'perso');
-        location.assign(adresse);
-    });
+    $('s-jouer').addEventListener('click', () => lancer(reglages()));
 }
