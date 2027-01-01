@@ -17,4 +17,5 @@ Rémi, Sarah (nouvelle syndiquée) ou Corinne (élue au CSE, sans étiquette). L
 - Dans le code, le personnage joué reste l’identifiant `'Rémi'`. L’écran traduit le prénom et les accords (`js/roles.js`).
 - Un texte qui change au féminin s’écrit `[seul|seule]`. Les accolades `{mot|…}` restent les mots à relever des dialogues.
 - Un texte nouveau qui parle du personnage au masculin doit porter cette marque.
-- L’union locale, l’union départementale, le jeu à plusieurs et le mode automatique se jouent avec Rémi.
+- À plusieurs, l’hôte joue Rémi, Sarah ou Corinne, et les invité·es voient son prénom. Les prénoms et les messages tapés ne sont jamais traduits (`proteger`) ; les phrases des invité·es restent au masculin, leur genre n’est pas demandé. La demande à l’élue va à l’hôte.
+- L’union locale, l’union départementale et le mode automatique se jouent avec Rémi.

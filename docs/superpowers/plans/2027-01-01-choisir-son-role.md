@@ -15,7 +15,7 @@ Dans le code, le personnage joué reste l'identifiant `'Rémi'` (bureau, fiches,
 | `js/auto.js` | `laisse` parmi les choix pressés |
 | textes (`donnees`, `jeu`, `vie`, `animer`, `parcours`, `scenes-*`) | marques `[…|…]` |
 | `js/interface.js` | affiche `habiller(fiche)` ; messages, notifications, objectifs |
-| `js/main.js`, `index.html`, `style.css` | choix sur l'accueil, histoire par rôle, figurine, pas de jeu à plusieurs hors Rémi |
+| `js/main.js`, `index.html`, `style.css` | choix sur l'accueil, histoire par rôle, figurine |
 | `js/figures.js`, `js/hote.js` | Sarah et Corinne en femmes ; invitation refusée hors Rémi |
 | `tests/…/regles.mjs`, `navigateur.mjs` | voir tâches |
 
@@ -36,5 +36,6 @@ Dans le code, le personnage joué reste l'identifiant `'Rémi'` (bureau, fiches,
 - [x] 2. Atouts et pièges (tests : hésitation de Sarah, précaire, demande à Corinne, effets des deux réponses).
 - [x] 3. Équilibre : 300 parties par rôle, en fonçant, en décidant seul, avec patience. Sarah et Corinne ne gagnent pas plus que Rémi (marge 6 points) ni beaucoup moins (marge 15).
 - [x] 4. Textes : marques d'accord et histoires de Sarah et Corinne (test : toutes les marques bien formées).
-- [x] 5. Écran : accueil, affichage, figurine, jeu à plusieurs (test navigateur avec Sarah).
+- [x] 5. Écran : accueil, affichage, figurine (test navigateur avec Sarah).
+- [x] 5 bis. Jeu à plusieurs avec Sarah et Corinne (tests : `duo.mjs` chez Corinne, prénoms tapés jamais traduits).
 - [ ] 6. Relecture à part, envoi sur la branche, contrôle GitHub, adresse d'essai.

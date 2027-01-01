@@ -2,17 +2,20 @@
 // qui vérifie et applique ce que les invité·es demandent. Aucun accès à l'écran ni au réseau.
 
 import { ZONES } from './donnees.js';
+import { accorder, proteger, roleDe } from './roles.js';
 
-export const nettoyerNom = (nom) => String(nom ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Camarade';
+const brut = (nom) => nom.replaceAll('\u2060', '');
+export const nettoyerNom = (nom) => proteger(brut(String(nom ?? '')).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Camarade');
 export const zoneConnue = (id) => (ZONES.some((z) => z.id === id) ? id : 'montage');
 
-export const PLACES = 3; // camarades invité·es au plus : quatre joueurs avec Rémi
+export const PLACES = 3; // camarades invité·es au plus : quatre joueurs avec l’hôte
 
 // Deux personnes du même prénom : sinon on ne saurait pas qui est élu·e
+const pareil = (a, b) => brut(a).toLowerCase() === brut(b).toLowerCase();
 function nomUnique(nom, pris) {
-    const libre = (n) => !pris.some((p) => p.toLowerCase() === n.toLowerCase());
+    const libre = (n) => !pris.some((p) => pareil(p, n));
     let n = nom;
-    for (let i = 2; !libre(n); i++) n = `${nom.slice(0, 18)} ${i}`;
+    for (let i = 2; !libre(n); i++) n = nettoyerNom(`${brut(nom).slice(0, 18)} ${i}`);
     return n;
 }
 
@@ -116,9 +119,10 @@ export function suivreAssemblee(fiche, issue, accord = null) {
 }
 
 // Une fiche telle qu'elle part sur l'autre appareil : du texte, sans les règles.
-// Dans une conversation, ce que « dit » Rémi, c'est l'invité qui le dit
+// Dans une conversation, ce que « dit » Rémi, c'est l'invité qui le dit. Son genre n'est pas
+// demandé : ses phrases restent au masculin, quel que soit le personnage de l'hôte
 export function ficheAEnvoyer(fiche, nom) {
-    const dire = (t) => (typeof t === 'string' && !fiche.collectif ? t.replace(/Rémi/g, () => nom) : t);
+    const dire = (t) => (typeof t === 'string' && !fiche.collectif ? accorder(t).replace(/Rémi/g, () => nom) : t);
     const { genre, etape, multiple, vote, scene } = fiche;
     return {
         // La scène voyage sans ce qui dirait quelle est la bonne réponse
@@ -154,9 +158,9 @@ export class Camarade {
     arriver(partie, occupees = new Set(), connue = null) {
         const places = partie.invites;
         const libre = (i) => !!places[i] && !occupees.has(i);
-        let place = libre(connue) ? connue : places.findIndex((c, i) => libre(i) && c.nom === this.nom);
+        let place = libre(connue) ? connue : places.findIndex((c, i) => libre(i) && pareil(c.nom, this.nom));
         if (place < 0 && places.length >= PLACES) place = places.findIndex((c, i) => libre(i));
-        const autres = ['Rémi', ...places.filter((c, i) => i !== place).map((c) => c.nom)];
+        const autres = [roleDe(partie.role).nom, ...places.filter((c, i) => i !== place).map((c) => c.nom)];
         this.nom = nomUnique(this.nom, autres);
         if (place >= 0) {
             this.place = place;

@@ -12,6 +12,7 @@ import { hasard } from '../../jeu-rapport-de-force/js/jeu.js';
 import * as donnees from '../../jeu-rapport-de-force/js/donnees.js';
 import { SCENES } from '../../jeu-rapport-de-force/js/scenes.js';
 import { accorder, habiller } from '../../jeu-rapport-de-force/js/roles.js';
+import { nettoyerParole } from '../../jeu-rapport-de-force/js/parole.js';
 
 let echecs = 0;
 const verifier = (vrai, texte) => { console.log(`${vrai ? '✔' : '✘'} ${texte}`); if (!vrai) echecs++; };
@@ -1329,6 +1330,19 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
             return !(scene && Number.isInteger(scene.humeur) && scene.dispose);
         }).map((x) => x.id);
         verifier(!sans.length, `${qui} : ouvert ou fermé se voit avec les ${PERSONNES.length} personnes${sans.length ? ` (manque : ${sans.join(', ')})` : ''}`);
+    }
+
+    // À plusieurs chez Sarah ou Corinne : ce que quelqu’un a tapé (prénom, message) n’est jamais traduit
+    const vu = (t, role) => accorder(t, role).replace(/\u2060/g, ''); // ce qui se lit à l’écran
+    const chez = new Partie(5, 'corinne');
+    const venir = (partie, nom, zone) => { const c = new Camarade({ nom, zone }); c.arriver(partie); return c; };
+    const memePrenom = venir(chez, 'Corinne', 'montage'), remiInvite = venir(chez, 'Rémi', 'bureaux'), alice = venir(chez, 'Alice', 'montage');
+    verifier(vu(memePrenom.nom, 'corinne') === 'Corinne 2' && vu(remiInvite.nom, 'corinne') === 'Rémi', `chez Corinne : une « Corinne » invitée devient « Corinne 2 », un « Rémi » garde son prénom (${vu(memePrenom.nom, 'corinne')}, ${vu(remiInvite.nom, 'corinne')})`);
+    verifier(vu(venir(new Partie(5), 'Rémi', 'montage').nom, 'remi') === 'Rémi 2', 'chez Rémi : un invité qui s’appelle Rémi reste « Rémi 2 »');
+    verifier(vu(nettoyerParole('Salut Rémi et Rémie'), 'corinne') === 'Salut Rémi et Rémie', 'un message tapé n’est pas réécrit');
+    for (const c of [alice, remiInvite]) {
+        const recu = vu(c.montrer(chez.info('Essai', 'Rémi : « Toi tout [seul|seule] ? »')).fiche.texte, 'corinne');
+        verifier(recu === `${vu(c.nom, 'corinne')} : « Toi tout seul ? »`, `chez Corinne : la conversation de l’invité parle de lui, sans l’accorder au féminin (${recu})`);
     }
 
     // Aucun départ plus facile qu'un autre, ni beaucoup plus dur. Les façons de jouer extrêmes

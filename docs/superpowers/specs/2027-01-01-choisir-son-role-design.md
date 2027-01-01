@@ -35,7 +35,7 @@ Sur l'accueil, dans « Chez Korvane », un choix « Qui êtes-vous ? » avec tro
 Pour l'élue : **sans étiquette** (choisi), pour que les élections restent à gagner ; « déjà élue CGT » demandait de refaire le début et le rendait plus facile.
 
 ## Pas dans ce chantier
-L'union locale et départementale, le jeu à plusieurs et le mode automatique gardent Rémi. Pas de nouvelle règle du CSE. Rien de payant, aucun document interne CGT dans le dépôt.
+L'union locale et départementale et le mode automatique gardent Rémi. Le jeu à plusieurs se joue avec les trois rôles (ajouté le 2027-01-01 à la demande de la personne ; la note de départ le laissait à Rémi). Pas de nouvelle règle du CSE. Rien de payant, aucun document interne CGT dans le dépôt.
 
 ## Laissé à la construction
 - La force exacte des atouts et des pièges, réglée avec le mode automatique.

@@ -422,9 +422,6 @@ body.tactile .aide kbd { display: inline-block; }
     #accueil .f-boutons { gap: 6px; }
     #accueil .f-boutons > * { flex: 1 1 45%; padding-left: 6px; padding-right: 6px; font-size: 0.85rem; text-align: center; }
 }
-.sans-plusieurs { display: none; }
-#accueil:not([data-perso="remi"]) .sans-plusieurs { display: block; }
-#accueil:not([data-perso="remi"]) #b-inviter, body:not([data-perso="remi"]) #b-inviter-pause { display: none; }
 
 /* À l’union locale, sur petit écran, la liste ne garde que les prénoms pour laisser voir le local */
 @media (max-width: 640px), (max-height: 500px) {

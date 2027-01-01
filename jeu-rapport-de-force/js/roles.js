@@ -10,6 +10,10 @@ export const ROLES = {
     sarah: { nom: 'Sarah', femme: true, confiance: 32 },
     corinne: { nom: 'Corinne', femme: true, confiance: 50 }
 };
+// Un prénom ou un message tapé par quelqu'un n'est jamais traduit : une marque invisible (U+2060)
+// coupe « Rémi » pour accorder(), sans rien changer à la lecture
+export const proteger = (texte) => texte.replace(/Rémi/g, 'Rém\u2060i');
+
 export const roleDe = (id) => ROLES[id] || ROLES.remi;
 
 const ACCORDS = /\[([^[\]|]*)\|([^[\]|]*)\]/g;

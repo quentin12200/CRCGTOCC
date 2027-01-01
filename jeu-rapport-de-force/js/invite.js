@@ -6,6 +6,7 @@ import { creerVoix } from './voix.js';
 import { Partie } from './jeu.js';
 import { nettoyerNom, zoneConnue, assembleesPossibles, titreAssemblee } from './duo.js';
 import { ZONES } from './donnees.js';
+import { accorder, habiller, roleDe } from './roles.js';
 
 const CLE = 'rapport-de-force-moi';
 const $ = (id) => document.getElementById(id);
@@ -26,6 +27,8 @@ export function creerInvite({ code, ui, foule, etat, partie, remplacer, entrer, 
     let convocation = null, attenteVote = null, assemblee = null, proposition = null, coupe = false;
     const autres = new Map(); // les autres camarades : numéro → { ag, nom, present }
     const presents = () => [...autres.values()].filter((a) => a.present);
+    // Le prénom du personnage de l’hôte (les autres « Rémi » des textes sont traduits à l’affichage)
+    const chezQui = () => roleDe(partie().role).nom;
 
     const dire = (texte) => { $('j-etat').textContent = texte; };
     const envoyer = (m) => liaison?.envoyer(m);
@@ -205,7 +208,7 @@ export function creerInvite({ code, ui, foule, etat, partie, remplacer, entrer, 
 
     // ---------- Ce qui arrive de l'hôte ----------
     function recevoir(m) {
-        if (m.t === 'attente') { if (!entre) dire('Connecté. Rémi n’a pas encore lancé la partie : patiente un instant.'); return; }
+        if (m.t === 'attente') { if (!entre) dire('Connecté. La partie n’est pas encore lancée : patiente un instant.'); return; }
         if (m.t === 'refus') { dire('La partie est complète : quatre joueurs. On réessaie…'); return; }
         if (m.t === 'bienvenue') { moi.nom = nettoyerNom(m.nom); foule.incarner(foule.joueur, moi.nom); moi.zone = zoneConnue(m.zone); pret = true; return; }
         if (m.t === 'etat') { coupe = false; recevoirEtat(m); return; }
@@ -215,7 +218,7 @@ export function creerInvite({ code, ui, foule, etat, partie, remplacer, entrer, 
         if (m.t === 'pos') {
             if (!remi) {
                 remi = foule.meneur = foule.ajouterPilote('camarade', m.x, m.z);
-                foule.incarner(remi, 'Rémi');
+                foule.incarner(remi, chezQui());
             }
             remi.but = { x: m.x, z: m.z, yaw: m.yaw };
             placer(Array.isArray(m.autres) ? m.autres : []);
@@ -334,11 +337,12 @@ export function creerInvite({ code, ui, foule, etat, partie, remplacer, entrer, 
         menu,
         plan,
         parler(texte) { envoyer({ t: 'parole', texte }); },
-        syndicat() { if (!ui.bloque && entre) ui.ouvrir(partie().ficheSyndicat()); },
+        // « Tu » y désigne l’invité·e : ses accords restent au masculin ; « Rémi » se traduit à l’affichage
+        syndicat() { if (!ui.bloque && entre) ui.ouvrir(habiller(partie().ficheSyndicat(), (t) => accorder(t))); },
         effets() { return effets.splice(0); },
         get rendezVous() { return rdv; },
         attend(id) { return rdv === id; },
-        get etiquettes() { return remi && !coupe ? [{ ag: remi, nom: 'Rémi' }, ...presents()] : []; },
+        get etiquettes() { return remi && !coupe ? [{ ag: remi, nom: chezQui() }, ...presents()] : []; },
         contexte(voisin, distance) {
             if (!entre) return null;
             const z = ZONES.find((x) => x.id === visee);

@@ -1,12 +1,14 @@
 // Se parler quand on joue à plusieurs : côte à côte, des messages écrits, affichés en bulle
 // au-dessus de la tête. Rien n’est gardé ni enregistré : les mots vont d’un appareil à l’autre.
 
+import { proteger } from './roles.js';
+
 const PORTEE = 5;       // mètres : « à côté »
 const LONGUEUR = 120;
 const RAPIDES = ['Salut camarade !', 'On y va ensemble ?', 'Tu en penses quoi ?', 'D’accord avec toi', 'Pas d’accord, on en discute', 'Attends-moi'];
 
 // Ce qui vient de l’autre appareil n’est qu’un texte court, jamais autre chose
-export const nettoyerParole = (t) => String(t ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LONGUEUR);
+export const nettoyerParole = (t) => proteger(String(t ?? '').replaceAll('\u2060', '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LONGUEUR));
 
 export function creerParole({ ui, foule, etat, autres, envoyer, bulle, placer, placerBouton }) {
     const $ = (id) => document.getElementById(id);

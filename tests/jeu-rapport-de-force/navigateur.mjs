@@ -492,7 +492,7 @@ try {
         if (place.deborde > 1 || place.sous > 0) throw new Error(`accueil sur petit écran${police && ' (lettres larges)'} : déborde de ${place.deborde}, rôles cachés sur ${place.sous}`);
     }
     await neuf.tap('.roles button[data-perso="sarah"]');
-    if (await neuf.isVisible('#b-inviter')) throw new Error('avec Sarah, le jeu à plusieurs reste proposé');
+    if (!await neuf.isVisible('#b-inviter')) throw new Error('avec Sarah, on ne peut pas jouer à plusieurs');
     if (!(await neuf.innerText('#accueil')).includes('Tu es Sarah')) throw new Error('accueil : la présentation de Sarah manque');
     await neuf.tap('#b-commencer');
     await neuf.waitForTimeout(500);
