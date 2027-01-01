@@ -5,6 +5,8 @@
 import { PERSO, traduire } from './perso.js';
 import { allure, pose, creerTroupe } from './bonhomme.js';
 import { PARKING } from './parking.js';
+import { dessinerFlaques } from './flaques.js';
+import { reglages } from './reglages.js';
 import { dessinerObjet, dessinerSol, dessinerArbre, dessinerHerbe, quoiEst, choisirLieu, ANIMES } from './decor.js';
 
 choisirLieu(PERSO?.decor);
@@ -245,10 +247,12 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         }
         return a.allure;
     }
+    // La taille d'une personne à l'écran : la nôtre et celle du chef se voient mieux
+    const hauteur = (a) => Math.max(12, zoom * 2.05) * (a.type === 'joueur' || a.type === 'camarade' ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
     function bonhomme(a, t) {
         const p = projeter(a.x, 0, a.z);
         const moi = a.type === 'joueur' || a.type === 'camarade';
-        const u = Math.max(12, zoom * 2.05) * (moi ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
+        const u = hauteur(a);
         if (p.x < -u * 1.5 || p.x > l + u * 1.5 || p.y < -u || p.y > h + u * 2) return;
         g.fillStyle = 'rgba(0,0,0,0.22)';
         g.beginPath(); g.ellipse(p.x, p.y, u * 0.36, u * 0.13, 0, 0, 7); g.fill();
@@ -330,6 +334,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
             if (appel.has(z.id)) rect(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3, `rgba(255,208,0,${0.18 + 0.4 * cligne(t)})`, 1.2);
         }
         objets(true, t);
+        if (reglages.reflets) dessinerFlaques(g, { projeter, zoom, t, obstacles: monde.colliders, agents: foule.agents, perso: (a, x, y) => troupe.dessiner(g, allureDe(a), pose(a, t), x, y, hauteur(a), dpr) });
 
         // Les chefs entendent autour d’eux tant que la CGT est peu nombreuse
         if (p.sousSurveillance) {
