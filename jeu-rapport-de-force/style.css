@@ -357,6 +357,13 @@ body.tactile .aide kbd { display: inline-block; }
     .voile { padding: 8px; }
     .carte { padding: 15px 16px; }
 }
+/* Écran bas (petit téléphone, ou couché) : la cloche prend la place du son, qui reste dans le menu Pause */
+@media (max-height: 640px) {
+    .outils #b-son { display: none; }
+}
+@media (max-width: 640px) and (max-height: 640px) {
+    #messages { top: calc(max(var(--objectifs-bas, 240px), 254px) + 6px); }
+}
 @media (max-width: 360px) {
     /* Deux parcours l’un sur l’autre : plus serrés sur les tout petits écrans */
     #b-renforcer, #b-animer { font-size: 0.74rem; padding: 7px 8px; }
