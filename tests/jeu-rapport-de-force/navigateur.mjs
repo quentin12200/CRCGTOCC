@@ -565,7 +565,8 @@ try {
     await autre.addInitScript(() => localStorage.setItem('rapport-de-force-perso', JSON.stringify({ entreprise: 'Santéval', prenom: 'Amel', femme: true, effectif: 100, services: { montage: { nom: 'Urgences' }, logistique: { ouvert: false } } })));
     await autre.goto(`http://localhost:${serveur.address().port}/jeu-rapport-de-force/?partie=perso`);
     await autre.waitForFunction(() => window.jeuPret, null, { timeout: 180000 });
-    const presente = await autre.innerText('#accueil');
+    // Les deux chemins de retour nomment Korvane exprès
+    const presente = (await autre.innerText('#accueil')).replace(/Chez Korvane|Revenir à Korvane/g, '');
     if (!/Santéval/.test(presente) || !/Amel/.test(presente) || /Korvane|Rémi/.test(presente)) throw new Error('partie sur mesure : l’accueil ne la présente pas (' + presente.slice(0, 200) + ')');
     await autre.tap('#b-commencer');
     await autre.waitForTimeout(1500);

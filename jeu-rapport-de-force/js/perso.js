@@ -164,7 +164,7 @@ export function surveiller(racine, dire) {
     if (!PERSO) return;
     const retoucher = (n) => {
         if (n.nodeType === 3) {
-            if (n.parentElement?.closest('#surmesure, script, style')) return;
+            if (n.parentElement?.closest('#surmesure, [data-fixe], script, style')) return;
             const t = dire(n.data);
             if (t !== n.data) n.data = t;
         } else if (n.nodeType === 1) for (const enfant of n.childNodes) retoucher(enfant);
