@@ -2,7 +2,8 @@
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 export const CONFIG = {
     apiKey: 'AIzaSyCFPpNMQ5iJldJmRZgPgA5RQ90vr8j4GbA',
-    authDomain: 'crocc-b499f.firebaseapp.com',
+    // L'adresse du site, et non celle de Firebase : c'est elle que Google affiche (relais dans vercel.json)
+    authDomain: 'formation-cr-cgt-occ.net',
     projectId: 'crocc-b499f',
     storageBucket: 'crocc-b499f.firebasestorage.app',
     messagingSenderId: '821380640870',
