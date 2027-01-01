@@ -10,6 +10,7 @@ import { situation, ENTRE_SITUATIONS } from './situations.js';
 import { COLLEGUES } from './collegues.js';
 import { VIE, SEUIL_SYNDICAT } from './vie.js';
 import { CAMPAGNE, DELAI_RETARD, ATTENDU, laOS, Majuscule } from './campagne.js';
+import { ROLES, ROLE_REGLES, DEMANDE_ELUE } from './roles.js';
 import { PARCOURS, PARCOURS_REGLES } from './parcours.js';
 import { DEMARCHE, ETAPES, demarcheVide } from './demarche.js';
 import { SUIVI, SYMPATHIES } from './suivi.js';
@@ -67,8 +68,10 @@ export const COTISATION = 15;
 const MOIS = 30;
 
 export class Partie {
-    constructor(graine = 1) {
+    constructor(graine = 1, role = 'remi') {
         this.graine = graine;
+        this.role = ROLES[role] ? role : 'remi'; // qui l’on joue
+        this.prochaineElue = DEMANDE_ELUE;
         this.rng = hasard(graine);
         this.niveau = 1;
         this.jour = 1;
@@ -76,7 +79,7 @@ export class Partie {
         this.habitants = 0; // part des renforts extérieurs venue de la population
         this.medias = [];
         this.externe = 0;
-        this.confiance = 40;
+        this.confiance = ROLES[this.role].confiance;
         this.opinion = 40;
         this.caisse = 0;
         this.adherents = 1; // toi. C'est le cœur du rapport de force
@@ -243,13 +246,13 @@ export class Partie {
             vus: [...evenementsVus],
             acquis: [...competences],
             // Les textes des collègues ne sont pas gardés : seulement où on en est avec chacun
-            gens: personnes.map(({ id, lien, ecoute, explique, aide, rejoint, adherent, attente, brusque, vu, autres, leve, revoir, murit, mur, annonce, gaffes, chaud, aRevoir }) => ({ id, lien, ecoute, explique, aide, rejoint, adherent, attente, brusque, vu, autres, leve, revoir, murit, mur, annonce, gaffes, chaud, aRevoir }))
+            gens: personnes.map(({ id, lien, ecoute, explique, aide, rejoint, adherent, attente, brusque, vu, autres, leve, revoir, murit, mur, annonce, gaffes, chaud, aRevoir, suffit }) => ({ id, lien, ecoute, explique, aide, rejoint, adherent, attente, brusque, vu, autres, leve, revoir, murit, mur, annonce, gaffes, chaud, aRevoir, suffit }))
         };
     }
 
     static restaurer(donnees) {
         const { hasard: etatHasard, vus, acquis, gens, effectif = 180, ...reste } = structuredClone(donnees);
-        const p = new Partie(reste.graine);
+        const p = new Partie(reste.graine, reste.role);
         Object.assign(p, reste);
         p.rng.poser(etatHasard);
         p.evenementsVus = new Set(vus);
@@ -446,6 +449,7 @@ export class Partie {
             + (this.confiance - 45) * 0.005
             + p.lien * 0.12
             + 0.1 * this.maitriseEnDirect('impliquer');
+        if (p.suffit) c -= this.reticence(p);
         if (p.probleme === 'represailles') c += Math.min(0.2, this.interne / (90 * ECHELLE)) + (this.faits.section ? 0.08 : 0);
         return borne(this.avecMefiance(c, p), 0.04, 0.95);
     }
@@ -507,8 +511,8 @@ export class Partie {
         if (approche === 'ecouter') {
             this.stats.ecoutes++;
             p.ecoute = true;
-            p.lien = Math.min(1, p.lien + 0.45);
-            this.changer({ confiance: 2 });
+            p.lien = Math.min(1, p.lien + 0.45 + (this.proche(p) ? 0.25 : 0));
+            this.changer({ confiance: this.proche(p) ? 4 : 2 });
             const revendication = CONCERNE[p.probleme];
             if (revendication) {
                 this.entendus[revendication] = (this.entendus[revendication] || 0) + 1;
@@ -613,7 +617,7 @@ export class Partie {
         // Les camarades formé·es aident, à mesure de leur part parmi les syndiqué·es
         const atouts = base - (p.ecoute ? 0 : 0.3) + (this.confiance - 50) * 0.003
             + 0.1 * Math.min(1, this.formes.impliquer / this.adherents)
-            + 0.2 * this.maitriseEnDirect('renforcer') + (p.chaud ? 0.3 : 0);
+            + 0.2 * this.maitriseEnDirect('renforcer') + (p.chaud ? 0.3 : 0) - this.reticence(p);
         const chances = this.avecMefiance(atouts, p);
         p.chaud = false;
         if (!this.invitee) this.pratiquer('renforcer');
@@ -626,7 +630,7 @@ export class Partie {
             if (!this.cartesNommees.includes(p.id)) this.cartesNommees.push(p.id);
             this.effets.push({ type: 'adhesion' });
             return this.info(`${p.nom} adhère à la CGT`,
-                `Ensemble, ils remplissent le bulletin et le RIB, puis Rémi remet la carte.\n\nRémi : « Bienvenue, et merci : c’est toi qui viens nous renforcer. »`,
+                `Le bulletin et le RIB se remplissent à deux, puis Rémi remet la carte.\n\nRémi : « Bienvenue, et merci : c’est toi qui viens nous renforcer. »`,
                 `Frein levé : ${nom}. Vous êtes maintenant ${this.adherents} syndiqué·es. Prochaine étape : « S’impliquer dans la CGT ».`);
         }
         return this.info('Pas encore', `${p.nom} : « Je viens avec vous, mais la carte, pas tout de suite. »`,
@@ -657,7 +661,7 @@ export class Partie {
             ...this.reperes.map((x) => a(`y:${x.id}`, `🤝 ${x.nom}, sympathisant·e : proposer la carte`, 2,
                 `${Majuscule(SYMPATHIES[x.quoi].comment)}. Accueillir chaleureusement, écouter, puis proposer.`,
                 x.repos > 0 ? `À revoir dans ${Math.ceil(x.repos)} s` : null)),
-            a('parcours', 'Me former', 1, 'Les formations de Rémi, et ce qu’il en maîtrise.', this.stage ? `En formation : « ${PARCOURS[this.stage.id].nom} »` : null),
+            a('parcours', 'Me former', 1, 'Les formations de Rémi, et ce qu’[il|elle] en maîtrise.', this.stage ? `En formation : « ${PARCOURS[this.stage.id].nom} »` : null),
             a('rival', `Face à ${laOS(this.rival?.org)}`, 2, `Son audience : ${this.rival?.audience} %.`, null, null, !this.rival),
             a('promesses', `Promesses à tenir (${en})`, 1, 'Ce qu’on a promis. La confiance se gagne là.', en ? null : 'Rien en attente'),
             a('tract', 'Tractage', 2, this.riposte ? '⚠️ Le chef a marqué des points : il faut repartir tracter.' : 'D’abord aux syndiqué·es, puis aux salarié·es. Partir de ce qui remonte.',
@@ -1457,8 +1461,8 @@ export class Partie {
             essoufflement: 'Le mouvement s’est essoufflé'
         };
         const textes = {
-            victoire: 'Il y a quelques semaines, Rémi était seul devant son chef. Ce que personne ne pouvait obtenir seul, le collectif l’a gagné. La section continue : un accord, ça se fait appliquer.',
-            compromis: 'Rémi n’est plus seul, et le droit a repris du terrain. Tout n’est pas gagné, mais rien de tout cela n’aurait été proposé sans la mobilisation. La suite se prépare dès demain.',
+            victoire: 'Il y a quelques semaines, Rémi était [seul|seule] devant son chef. Ce que personne ne pouvait obtenir seul, le collectif l’a gagné. La section continue : un accord, ça se fait appliquer.',
+            compromis: 'Rémi n’est plus [seul|seule], et le droit a repris du terrain. Tout n’est pas gagné, mais rien de tout cela n’aurait été proposé sans la mobilisation. La suite se prépare dès demain.',
             essoufflement: 'Cette fois, la direction a tenu plus longtemps que Rémi et ses collègues. Restent des liens, des syndiqué·es et des leçons : la prochaine fois, on partira de plus haut.'
         };
         const s = this.stats;
@@ -1568,6 +1572,7 @@ export class Partie {
         this.suivreRenfort();
         this.suivreAnimation();
         this.horloge += dt;
+        this.prochaineElue -= dt;
         for (const k of Object.keys(this.delais)) this.delais[k] = Math.max(0, this.delais[k] - dt);
         this.repartir();
         if (this.faits.syndicat) {
@@ -1622,7 +1627,7 @@ export class Partie {
     }
 
     evenementPret() {
-        return !this.fin && this.niveau >= 2 && (!!this.departsEnAttente || this.bilans.length > 0 || this.rivalPret || this.syndicatDemande() || this.avsDemandee() || this.assembleePrete() || (this.prochaineSection <= 0 && !!this.sectionAProposer()) || this.prochainEvenement <= 0 || this.prochaineReunion <= 0 || (!this.incident && this.prochainIncident <= 0));
+        return !this.fin && (this.demandeEluePrete() || this.niveau >= 2 && (!!this.departsEnAttente || this.bilans.length > 0 || this.rivalPret || this.syndicatDemande() || this.avsDemandee() || this.assembleePrete() || (this.prochaineSection <= 0 && !!this.sectionAProposer()) || this.prochainEvenement <= 0 || this.prochaineReunion <= 0 || (!this.incident && this.prochainIncident <= 0)));
     }
 
     // Les syndiqué·es demandent d’eux-mêmes le syndicat, puis tiennent leurs assemblées
@@ -1639,6 +1644,7 @@ export class Partie {
         if (!forcer && this.avsDemandee()) return this.a_avs();
         if (!forcer && this.assembleePrete()) return this.a_assemblee();
         if (!forcer && this.prochaineSection <= 0 && this.sectionAProposer()) return this.a_section_service(this.sectionAProposer().id);
+        if (!forcer && this.demandeEluePrete()) return this.ficheALaPlace();
         this.prochainEvenement = 65 + this.rng() * 35;
         const f = this.faits;
         const possibles = Object.entries(this.evenements()).filter(([id, e]) =>
@@ -1769,6 +1775,6 @@ export class Partie {
     }
 }
 
-Object.assign(Partie.prototype, VIE, CAMPAGNE, PARCOURS_REGLES, DEMARCHE, RENFORT, ANIMER, SCENE, SUIVI);
+Object.assign(Partie.prototype, VIE, CAMPAGNE, ROLE_REGLES, PARCOURS_REGLES, DEMARCHE, RENFORT, ANIMER, SCENE, SUIVI);
 
 export { ENTREPRISE, EFFECTIF };

@@ -4,6 +4,7 @@
 import { heberger, codeNeuf, codeValide, glace } from './reseau.js';
 import { creerVoix } from './voix.js';
 import { Camarade, Scrutin, PLACES, regleDuVote, titreAssemblee, tenirAssemblee, suivreAssemblee } from './duo.js';
+import { roleDe } from './roles.js';
 import { ZONES } from './donnees.js';
 
 const CLE = 'rapport-de-force-invitation';
@@ -38,7 +39,7 @@ export function creerHote({ ui, foule, etat, partie, pret, chefPres, rondes, ent
     });
     function direVoix() {
         const la = entres();
-        const qui = [[0, 'Rémi', voix.micro, monJeton], ...la.map((g) => [numero(g), g.camarade.nom, !!g.micro, g.jeton])];
+        const qui = [[0, roleDe(partie().role).nom, voix.micro, monJeton], ...la.map((g) => [numero(g), g.camarade.nom, !!g.micro, g.jeton])];
         const signature = JSON.stringify(qui);
         if (signature === listeVoix) return;
         listeVoix = signature;
@@ -472,7 +473,7 @@ export function creerHote({ ui, foule, etat, partie, pret, chefPres, rondes, ent
         // Un vote ou une assemblée est en cours
         get occupe() { return !!(scrutin || seance); },
         relayer(m) { diffuser(m); },
-        parler(texte) { for (const g of presents()) if (proche(g.avatar, foule.joueur)) g.liaison.envoyer({ t: 'parole', texte, de: 'Rémi' }); },
+        parler(texte) { for (const g of presents()) if (proche(g.avatar, foule.joueur)) g.liaison.envoyer({ t: 'parole', texte, de: roleDe(partie().role).nom }); },
         attend(id) { return connectes().some((g) => g.camarade.rendezVous === id); },
         get etiquettes() { return presents().filter((g) => g.avatar).map((g) => ({ ag: g.avatar, nom: g.camarade.nom })); }
     };

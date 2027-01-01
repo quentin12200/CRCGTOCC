@@ -513,7 +513,7 @@ export const ANIMER = {
             'L’état des lieux sous quinze jours, les rencontres le mois suivant. Quels noms mettez-vous en face ?',
             [
                 ...noms.map((n, i) => ({ id: `c${i}`, label: n, detail: 'Volontaire' })),
-                { id: 'moi', label: 'Rémi', detail: 'Il connaît tout le monde.' },
+                { id: 'moi', label: 'Rémi', detail: '[Il|Elle] connaît tout le monde.' },
                 { id: 'tous', label: '« Tout le monde s’y met »', detail: 'Pas besoin de noms.' }
             ], (ids) => {
                 if (ids.includes('tous')) return this.rateAnimation('Tout le monde, c’est personne', 'La date passe. Chacun·e pensait que quelqu’un d’autre s’en chargeait.', { confiance: -3, faute: 6 });

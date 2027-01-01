@@ -395,7 +395,7 @@ export const NIVEAUX = [
     {
         titre: 'La section syndicale',
         heure: 'Matin',
-        texte: 'Rémi n’est plus seul : à la pause, l’atelier parle. À plusieurs, on crée la section, on propose la carte et on construit les revendications. Plus vous êtes de syndiqué·es, plus vous ferez de voix aux élections du CSE et plus vous saurez mobiliser. Créer la section débloque aussi une nouvelle compétence : la caisse de grève. Et plus vous grossissez, plus d’autres compétences s’ouvrent.',
+        texte: 'Rémi n’est plus [seul|seule] : à la pause, l’atelier parle. À plusieurs, on crée la section, on propose la carte et on construit les revendications. Plus vous êtes de syndiqué·es, plus vous ferez de voix aux élections du CSE et plus vous saurez mobiliser. Créer la section débloque aussi une nouvelle compétence : la caisse de grève. Et plus vous grossissez, plus d’autres compétences s’ouvrent.',
         repere: 'Depuis la loi du 27 décembre 1968, la section syndicale a sa place reconnue dans l’entreprise. Les délégués du personnel, nés en 1936, sont aujourd’hui fondus dans le CSE.'
     },
     {

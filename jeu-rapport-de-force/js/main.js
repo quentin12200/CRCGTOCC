@@ -2,7 +2,8 @@
 
 import * as THREE from 'three';
 import { Partie, hasard } from './jeu.js';
-import { NIVEAUX, PROLOGUE, SLOGANS, MOTS, REFRAIN, ZONES } from './donnees.js';
+import { NIVEAUX, SLOGANS, MOTS, REFRAIN, ZONES } from './donnees.js';
+import { PROLOGUES, ROLES, roleDe, accorder } from './roles.js';
 import { nomOS } from './campagne.js';
 import { construireMonde, fabriquerCollisions, LIEUX, CARREFOURS, DEPART, POSTES } from './monde.js';
 import { Foule, Banderole } from './foule.js';
@@ -221,9 +222,11 @@ function demarrer() {
     let graine = (Date.now() % 2147483647) || 1;
     const demande = new URLSearchParams(location.search).get('graine');
     if (demande) graine = parseInt(demande, 10) || graine;
-    let partie = new Partie(graine);
     // À plusieurs : on héberge la partie, ou bien on la rejoint par un lien
     const code = new URLSearchParams(location.search).get('rejoindre');
+    // Qui l’on joue : gardé d’une fois sur l’autre. L’invité·e rejoint la partie de Rémi
+    let partie = new Partie(graine, code === null ? reglages.role : 'remi');
+    ui.dire = (texte) => accorder(texte, partie.role);
     let hote = null, invite = null;
     const foule = new Foule(scene, { capacite: 1400, detail: modeste ? 'bas' : 'haut', temps, repousser });
 
@@ -466,7 +469,25 @@ function demarrer() {
         $('accueil').hidden = true;
         $('hud').hidden = false;
         etat.lance = true;
+        document.body.dataset.perso = partie.role;
+        // L’invité·e a sa propre figurine
+        if (code === null) foule.incarner(foule.joueur, roleDe(partie.role).nom);
     }
+
+    // ---------- Qui l’on joue ----------
+    function montrerRole(id) {
+        $('accueil').dataset.perso = id;
+        document.body.dataset.perso = id;
+        for (const b of document.querySelectorAll('.roles button')) b.setAttribute('aria-checked', String(b.dataset.perso === id));
+        for (const p of document.querySelectorAll('[data-histoire]')) p.hidden = p.dataset.histoire !== id;
+    }
+    for (const b of document.querySelectorAll('.roles button')) b.addEventListener('click', () => {
+        reglages.role = b.dataset.perso;
+        memoriser();
+        montrerRole(b.dataset.perso);
+    });
+    montrerRole(code === null && ROLES[reglages.role] ? reglages.role : 'remi');
+
     $('b-commencer').addEventListener('click', () => {
         // Une partie enregistrée ne s’efface pas sur un seul toucher
         const b = $('b-commencer');
@@ -475,6 +496,7 @@ function demarrer() {
             b.textContent = 'Effacer la partie enregistrée et recommencer ?';
             return;
         }
+        if (partie.role !== $('accueil').dataset.perso) partie = new Partie(graine, $('accueil').dataset.perso);
         entrer();
         $('b-commencer').blur();
         raconter(0);
@@ -512,7 +534,8 @@ function demarrer() {
     const sauve = rejouer ? null : lire();
     if (sauve) {
         const b = $('b-continuer');
-        b.textContent = `Reprendre (${sauve.partie.annee > 1 ? `année ${sauve.partie.annee}, ` : ''}niveau ${sauve.partie.niveau}, jour ${sauve.partie.jour})`;
+        const qui = sauve.partie.role && sauve.partie.role !== 'remi' ? `${roleDe(sauve.partie.role).nom}, ` : '';
+        b.textContent = `Reprendre (${qui}${sauve.partie.annee > 1 ? `année ${sauve.partie.annee}, ` : ''}niveau ${sauve.partie.niveau}, jour ${sauve.partie.jour})`;
         b.hidden = false;
         $('b-commencer').textContent = 'Nouvelle partie';
         $('b-commencer').classList.remove('principal');
@@ -555,6 +578,9 @@ function demarrer() {
             $('chargement').textContent = 'La sauvegarde est illisible : commencez une nouvelle partie.';
             return;
         }
+        // « Recommencer » reprendra ce rôle-là, quelle que soit la carte touchée avant
+        reglages.role = partie.role;
+        memoriser();
         entrer();
         $('b-continuer').blur();
         Object.assign(foule.joueur, sauve.joueur, { vx: 0, vz: 0 });
@@ -590,7 +616,7 @@ function demarrer() {
     // L’histoire de Rémi, page par page, avant le premier niveau
     function raconter(i) {
         const fiche = (k) => {
-            const page = PROLOGUE[k];
+            const page = PROLOGUES[partie.role][k];
             return {
                 genre: 'histoire', titre: page.titre, texte: page.texte, lignes: page.lignes, sousTexte: page.sousTexte,
                 choix: [{ id: 'suite', label: page.suivant }, { id: 'retour', label: k ? '← Page précédente' : '← Retour à l’accueil' }]
@@ -601,7 +627,7 @@ function demarrer() {
                         revenirAccueil();
                         return null;
                     }
-                    if (c === 'suite' && k + 1 < PROLOGUE.length) return fiche(k + 1);
+                    if (c === 'suite' && k + 1 < PROLOGUES[partie.role].length) return fiche(k + 1);
                     // L’ancienne partie n’est effacée qu’ici, une fois l’histoire quittée pour de bon
                     effacer();
                     setTimeout(ouvrirNiveau1, 0);

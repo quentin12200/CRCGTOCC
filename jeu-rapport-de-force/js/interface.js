@@ -1,6 +1,7 @@
 // Interface : jauges, objectifs, fenêtres de dialogue et de vote, réglages.
 
 import { dessinerScene } from './portraits.js';
+import { accorder, habiller } from './roles.js';
 import { ORGANISATION, REPERES, PRINCIPES, EFFECTIF } from './donnees.js';
 import { reglages, memoriser } from './reglages.js';
 
@@ -59,6 +60,8 @@ function dessinerPlan(zones, choisir) {
 
 export class Interface {
     constructor() {
+        // Le prénom et les accords de qui l’on joue : tout texte passe par là avant l’écran
+        this.dire = (texte) => accorder(texte);
         this.fiche = null;
         this.apresFermeture = null;
         this.precedent = {};
@@ -174,13 +177,13 @@ export class Interface {
         const nbSections = Object.keys(partie.sections).length;
         const organisation = partie.faits.syndicat ? `★ Syndicat CGT Korvane${nbSections ? ` · ${nbSections} section${nbSections > 1 ? 's' : ''}` : ''}\n` : (partie.faits.section ? 'Section CGT\n' : '');
         $('effectif').textContent = `${organisation}${EFFECTIF} salarié·es · ${part} % syndiqué·es${partie.faits.section ? ` · ${partie.infos} % informé·es` : ''}${partie.retraites ? ` · ${partie.retraites} à la retraite` : ''}\n${partie.composition}${suivi ? `\n${suivi}` : ''}`;
-        $('liste-objectifs').replaceChildren(...liste.map((o) => el('li', o.fait ? 'fait' : '', o.texte)));
-        $('alertes').replaceChildren(...alertes.map((t) => el('li', '', t)));
+        $('liste-objectifs').replaceChildren(...liste.map((o) => el('li', o.fait ? 'fait' : '', this.dire(o.texte))));
+        $('alertes').replaceChildren(...alertes.map((t) => el('li', '', this.dire(t))));
         this.majRepli(partie.niveau);
     }
 
     message(texte, ton = 'info') {
-        const m = el('div', `message ${ton}`, texte);
+        const m = el('div', `message ${ton}`, this.dire(texte));
         $('messages').append(m);
         while ($('messages').children.length > 3) $('messages').firstChild.remove();
         this.rangerMessages();
@@ -201,7 +204,7 @@ export class Interface {
         for (const ancien of $('messages').querySelectorAll('.sms')) ancien.remove();
         const b = el('button', 'message sms');
         b.type = 'button';
-        b.append(el('small', null, `✉ ${de}`), el('strong', null, objet));
+        b.append(el('small', null, this.dire(`✉ ${de}`)), el('strong', null, this.dire(objet)));
         b.addEventListener('click', () => { b.remove(); ouvrir(); });
         $('messages').append(b);
         this.rangerMessages();
@@ -248,13 +251,13 @@ export class Interface {
     }
 
     afficher() {
-        const f = this.fiche;
+        const f = habiller(this.fiche, this.dire);
         const voile = $('fenetre');
         voile.hidden = false;
         voile.classList.toggle('centre', ['histoire', 'niveau', 'nego', 'fin', 'plan', 'bilan', 'congres'].includes(f.genre) || !!f.multiple || !!f.menu);
         voile.classList.toggle('menu', !!f.menu);
         this.afficherTableau(f.tableau);
-        $('f-genre').textContent = f.etiquette || GENRES[f.genre] || '';
+        $('f-genre').textContent = f.etiquette || this.dire(GENRES[f.genre] || '');
         $('f-titre').textContent = f.titre;
         // Les trois temps de la conversation : écouter, renseigner, proposer
         const etapes = $('f-etapes');

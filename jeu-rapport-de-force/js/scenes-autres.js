@@ -164,7 +164,7 @@ export const AUTRES_SCENES = {
         ouvre: '« Parle moins fort. Ici les {palettes|palettes} ont des oreilles. Et puis à quoi bon, à mon {age|âge}. »',
         retour: {
             bien: '« J’ai repensé à cette histoire. Huit ans que je n’en avais pas parlé. Sauf aux {palettes|palettes}. »',
-            mal: '« Tu es comme les autres : pressé. À mon {age|âge}, on ne court plus. »'
+            mal: '« Tu es comme les autres : [pressé|pressée]. À mon {age|âge}, on ne court plus. »'
         },
         sonnerie: { dit: 'Un camion klaxonne. « On m’attend au quai. »', proposer: 'Un café après le poste, au calme ?', partir: 'Vas-y, Jean-Marc.' },
         debut: [
@@ -397,7 +397,7 @@ export const AUTRES_SCENES = {
         debut: [
             { id: 'ecouter', mot: 'regarde', dis: 'On te demande de regarder quoi ?', o: 1, marque: 'ecoute', note: 'Entendre ce qui le travaille.', rep: '« La semaine dernière : “{noter|noter} qui traîne avec toi” à la pause. J’ai dit oui. »', vers: 'recit' },
             { id: 'ailleurs', mot: 'cameras', dis: 'Pas ici, alors. On marche jusqu’au portail ?', o: 1, marque: 'ecoute', note: 'Le mettre à l’abri d’abord.', rep: '« … Merci. On m’a demandé de {noter|noter} mes collègues. »', vers: 'recit' },
-            { id: 'vite', dis: 'Juste une signature et je file.', o: -2, note: 'Lui demander le plus risqué d’emblée.', rep: '« Devant la caméra ? Tu es fou. »', vers: 'repart' },
+            { id: 'vite', dis: 'Juste une signature et je file.', o: -2, note: 'Lui demander le plus risqué d’emblée.', rep: '« Devant la caméra ? Tu es [fou|folle]. »', vers: 'repart' },
             { id: 'quand', dis: 'Quand est-ce qu’on peut parler tranquillement ?', o: 0, note: 'Lui laisser choisir.', rep: '« Je ne sais pas. Je ne sais plus à qui parler. »', vers: 'repart' }
         ],
         repart: { id: 'ecouter', dis: 'Prends ton temps. Qu’est-ce qui te pèse ?', o: 1, marque: 'ecoute', note: 'Laisser venir.', rep: '« On m’a demandé de {noter|noter} qui parle avec qui. »', vers: 'recit' },

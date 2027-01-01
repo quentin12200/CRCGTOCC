@@ -9,3 +9,13 @@ Le jeu est dans `jeu-rapport-de-force/`, ses contrôles dans `tests/jeu-rapport-
 - Se mettre d’accord sur la conception avant de créer un nouveau mode ou un nouveau rôle.
 - Rien de payant. LC, LPC et FOLA sont des noms inventés. Aucun document interne CGT ni coordonnées dans le dépôt.
 - Pas de CoGéTise pour le moment.
+
+## Choisir son rôle (chez Korvane)
+
+Rémi, Sarah (nouvelle syndiquée) ou Corinne (élue au CSE, sans étiquette). Le rôle change le point de départ, pas le but. Conception : `docs/superpowers/specs/2027-01-01-choisir-son-role-design.md`.
+
+- Dans le code, le personnage joué reste l’identifiant `'Rémi'`. L’écran traduit le prénom et les accords (`js/roles.js`).
+- Un texte qui change au féminin s’écrit `[seul|seule]`. Les accolades `{mot|…}` restent les mots à relever des dialogues.
+- Un texte nouveau qui parle du personnage au masculin doit porter cette marque.
+- À plusieurs, l’hôte joue Rémi, Sarah ou Corinne, et les invité·es voient son prénom. Les prénoms et les messages tapés ne sont jamais traduits (`proteger`) ; les phrases des invité·es restent au masculin, leur genre n’est pas demandé. La demande à l’élue va à l’hôte.
+- L’union locale, l’union départementale et le mode automatique se jouent avec Rémi.

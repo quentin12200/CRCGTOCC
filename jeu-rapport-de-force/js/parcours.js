@@ -52,7 +52,7 @@ export const PARCOURS_REGLES = {
         if (this.stage || this.manqueStage(id)) return null;
         this.stage = { id, reste: 20 };
         this.jour += PARCOURS[id].jours;
-        return this.info('Demande de congé déposée', `Rémi part en formation : « ${PARCOURS[id].nom} », ${PARCOURS[id].duree}.`, 'Il revient bientôt. Pendant ce temps, la lutte continue.');
+        return this.info('Demande de congé déposée', `Rémi part en formation : « ${PARCOURS[id].nom} », ${PARCOURS[id].duree}.`, '[Il|Elle] revient bientôt. Pendant ce temps, la lutte continue.');
     },
 
     retourDeStage() {

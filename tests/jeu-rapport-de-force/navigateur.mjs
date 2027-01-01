@@ -449,6 +449,93 @@ try {
     console.log('✔ l’union départementale se joue et garde sa propre partie');
     if (await page.evaluate(() => localStorage.getItem('rapport-de-force-partie')) !== korvane) throw new Error('l’union locale a touché la partie de Korvane');
     console.log('✔ l’union locale se reprend, sans toucher à la partie de Korvane');
+    // Choisir son rôle : sur un appareil neuf, et un petit écran
+    const neuf = await (await navigateur.newContext({ ...devices['iPhone 13'], viewport: { width: 320, height: 568 } })).newPage();
+    neuf.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
+    neuf.on('pageerror', (e) => erreurs.push(e.stack || e.message));
+    if (process.env.THREE_DIR) await neuf.route('https://cdn.jsdelivr.net/npm/three@**', (route) => {
+        const rel = new URL(route.request().url()).pathname.replace(/^\/npm\/three@[^/]+\//, '');
+        route.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(process.env.THREE_DIR, rel)) });
+    });
+    const adresse = `http://localhost:${serveur.address().port}/jeu-rapport-de-force/?graine=9`;
+    const pret = () => neuf.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
+    // Rien de ce qu’on lit ne doit garder le prénom de Rémi, ni une marque d’accord
+    const sansRemi = async (ou) => {
+        const lu = await neuf.evaluate(() => document.body.innerText);
+        const reste = lu.match(/.{0,40}(Rémi|\[[^\]\n]*\|).{0,40}/);
+        if (reste) throw new Error(`${ou} : « ${reste[0]} »`);
+    };
+    // Dans une conversation, la personne est ouverte ou fermée : cela se voit, avec la jauge
+    const jauge = async (ou) => {
+        if (!await neuf.isVisible('#f-scene .dispo') || !await neuf.isVisible('#f-scene .ouverture')) throw new Error(`${ou} : on ne voit pas si la personne est ouverte ou fermée`);
+    };
+    const suivre = async (ou) => {
+        for (let i = 0; i < 12 && await neuf.evaluate(() => !!window.__jeu.ui.fiche); i++) {
+            await sansRemi(ou);
+            await neuf.evaluate(() => { const u = window.__jeu.ui; u.choisir([u.fiche.choix.filter((c) => !c.bloque)[0].id]); });
+            await neuf.waitForTimeout(150);
+        }
+    };
+    await neuf.goto(adresse);
+    await pret();
+    const cartes = await neuf.evaluate(() => [...document.querySelectorAll('.roles button')].map((b) => {
+        const r = b.getBoundingClientRect();
+        return { nom: b.dataset.perso, choisi: b.getAttribute('aria-checked'), ok: r.left >= 0 && r.right <= innerWidth && r.height >= 40 && b.scrollWidth <= b.clientWidth + 1 };
+    }));
+    if (cartes.length !== 3 || cartes.some((c) => !c.ok) || cartes[0].choisi !== 'true') throw new Error(`accueil : les trois rôles ne tiennent pas sur un petit écran ${JSON.stringify(cartes)}`);
+    for (const police of ['', 'DejaVu Sans, Verdana']) {
+        await neuf.evaluate((f) => { document.body.style.fontFamily = f; }, police);
+        const place = await neuf.evaluate(() => {
+            const carte = document.querySelector('#accueil .carte');
+            return { deborde: carte.scrollWidth - carte.clientWidth, sous: Math.round(document.querySelector('.roles').getBoundingClientRect().bottom - document.querySelector('#accueil .f-boutons').getBoundingClientRect().top) };
+        });
+        if (place.deborde > 1 || place.sous > 0) throw new Error(`accueil sur petit écran${police && ' (lettres larges)'} : déborde de ${place.deborde}, rôles cachés sur ${place.sous}`);
+    }
+    await neuf.tap('.roles button[data-perso="sarah"]');
+    if (!await neuf.isVisible('#b-inviter')) throw new Error('avec Sarah, on ne peut pas jouer à plusieurs');
+    if (!(await neuf.innerText('#accueil')).includes('Tu es Sarah')) throw new Error('accueil : la présentation de Sarah manque');
+    await neuf.tap('#b-commencer');
+    await neuf.waitForTimeout(500);
+    if (!(await neuf.innerText('#fenetre')).includes('Sarah')) throw new Error('l’histoire de Sarah ne s’affiche pas');
+    await suivre('histoire de Sarah');
+    if (await neuf.evaluate(() => window.__jeu.partie.role !== 'sarah' || window.__jeu.foule.joueur.prenom !== 'Sarah')) throw new Error('la partie de Sarah n’est pas la sienne');
+    await neuf.evaluate(() => { const { partie, ui } = window.__jeu; ui.ouvrir(partie.dialogue('samira')); });
+    await neuf.waitForTimeout(300);
+    await jauge('Sarah en conversation');
+    await suivre('conversation');
+    await neuf.evaluate(() => { const { partie, ui } = window.__jeu; ui.ouvrir(partie.action('parcours')); });
+    await neuf.waitForTimeout(300);
+    await sansRemi('me former');
+    await neuf.evaluate(() => { const u = window.__jeu.ui; u.choisir(['non']); });
+    await neuf.waitForTimeout(4000); // la partie s’enregistre
+    await neuf.reload();
+    await pret();
+    if (!(await neuf.textContent('#b-continuer')).includes('Sarah')) throw new Error('la reprise ne dit pas que c’est la partie de Sarah');
+    if (await neuf.getAttribute('.roles button[data-perso="sarah"]', 'aria-checked') !== 'true') throw new Error('le rôle choisi n’est pas gardé');
+    // Reprendre la partie de Sarah après avoir touché une autre carte : « Recommencer » reste à Sarah
+    await neuf.tap('.roles button[data-perso="corinne"]');
+    await neuf.tap('#b-continuer');
+    await neuf.waitForTimeout(500);
+    if (await neuf.evaluate(() => JSON.parse(localStorage.getItem('rapport-de-force')).role) !== 'sarah') throw new Error('après reprise, le rôle gardé n’est pas celui de la partie');
+    await neuf.reload();
+    await pret();
+    await neuf.tap('.roles button[data-perso="corinne"]');
+    await neuf.tap('#b-commencer');
+    await neuf.tap('#b-commencer');
+    await neuf.waitForTimeout(500);
+    await suivre('histoire de Corinne');
+    await neuf.evaluate(() => { const { partie, ui } = window.__jeu; partie.prochaineElue = 0; ui.ouvrir(partie.evenement()); });
+    await neuf.waitForTimeout(300);
+    const demande = await neuf.innerText('#f-choix');
+    if (!demande.includes('je m’en occupe') || !demande.includes('ensemble')) throw new Error(`on ne demande pas à Corinne de faire à la place : ${demande}`);
+    await jauge('demande à Corinne');
+    await suivre('demande à l’élue');
+    await neuf.evaluate(() => { const { partie, ui } = window.__jeu; ui.ouvrir(partie.dialogue('bruno') || partie.dialogue('samira')); });
+    await neuf.waitForTimeout(300);
+    await jauge('Corinne en conversation');
+    await suivre('conversation de Corinne');
+    if (await neuf.evaluate(() => window.__jeu.foule.joueur.prenom) !== 'Corinne') throw new Error('la figurine n’est pas celle de Corinne');
+    console.log('✔ Sarah et Corinne jouent avec leur prénom, leur histoire et leur départ');
 } catch (e) {
     echec = e.message;
 }

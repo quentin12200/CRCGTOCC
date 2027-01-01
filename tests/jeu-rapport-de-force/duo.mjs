@@ -13,6 +13,30 @@ const { PeerServer } = exiger('peer');
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 
+// Une panne rare a été vue sur GitHub : la liaison d’un camarade coupée pendant son accueil. Le serveur
+// d’essai ajoute des traces au réseau du jeu ; elles ne s’affichent que si le test échoue
+const traces = [];
+const TRACES = {
+    'hote.js': [
+        ['function parti(l) {', "console.debug('TRACE parti', joueurDe(l)?.camarade.nom, l.__id, new Error().stack.split('\\n').slice(2, 8).join(' | '));"],
+        ['function accueillir(g) {', "console.debug('TRACE accueillir', g.camarade.nom, g.liaison ? g.liaison.__id : 'SANS LIAISON');"],
+        ['const ancienne = g.liaison;', "console.debug('TRACE bonjour', cle, l.__id, 'avant :', ancienne?.__id);"]
+    ],
+    'reseau.js': [
+        ['const fin = () => {', "if (!finie) console.debug('TRACE fin', conn.connectionId, performance.now() - vu, new Error().stack.split('\\n').slice(2, 6).join(' | '));"],
+        ['    return {\n        envoyer(m) { if (!finie', null, '    return {\n        __id: conn.connectionId,\n        envoyer(m) { if (!finie'],
+        ["pair.on('connection', (conn) => conn.on('open', () => ", null, "pair.on('connection', (conn) => conn.on('open', () => console.debug('TRACE ouverte', conn.connectionId) || "]
+    ]
+};
+function avecTraces(f) {
+    let texte = fs.readFileSync(f, 'utf8');
+    for (const [repere, ajout, remplacement] of TRACES[path.basename(f)]) {
+        if (!texte.includes(repere)) console.log(`  (trace non posée dans ${path.basename(f)} : « ${repere.trim()} » introuvable)`);
+        texte = texte.replace(repere, () => remplacement ?? `${repere}\n${ajout}`);
+    }
+    return texte;
+}
+
 const serveur = http.createServer((q, r) => {
     const [chemin, ...demande] = q.url.split('?');
     const p = decodeURIComponent(chemin);
@@ -22,7 +46,7 @@ const serveur = http.createServer((q, r) => {
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
     if (!f.startsWith(path.join(racine, 'jeu-rapport-de-force')) || !fs.existsSync(f)) { r.writeHead(404); return r.end('404'); }
     r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
-    r.end(fs.readFileSync(f));
+    r.end(TRACES[path.basename(f)] ? avecTraces(f) : fs.readFileSync(f));
 }).listen(0);
 await new Promise((ok) => serveur.once('listening', ok));
 let service;
@@ -63,6 +87,7 @@ async function ouvrir(nom) {
     const page = await contexte.newPage();
     page.on('console', (m) => { if (m.type() === 'error') erreurs.push(`${nom} : ${m.text()}`); });
     page.on('pageerror', (e) => erreurs.push(`${nom} : ${e.stack || e.message}`));
+    page.on('console', (m) => { if (m.text().startsWith('TRACE')) traces.push(`${new Date().toISOString().slice(11, 23)} ${nom} ${m.text()}`); });
     page.on('request', (q) => { if (/peerjs/.test(q.url())) appels.push(nom); });
     const servir = (motif, fichier) => page.route(motif, (route) => route.fulfill({
         status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(fichier(route))
@@ -208,7 +233,11 @@ async function legerParlant(nom) {
 }
 
 // Pour regarder à l'œil : CAPTURES=dossier
-const photo = async (page, nom) => { if (process.env.CAPTURES) await page.screenshot({ path: path.join(process.env.CAPTURES, `${nom}.png`) }); };
+const photo = async (page, nom) => {
+    if (!process.env.CAPTURES) return;
+    await page.waitForTimeout(900); // les fenêtres apparaissent en fondu
+    await page.screenshot({ path: path.join(process.env.CAPTURES, `${nom}.png`) });
+};
 
 let echec = null;
 let hote, invite;
@@ -659,6 +688,74 @@ try {
     await invite.context().close();
     await attendre(hote, () => window.__micros.every((p) => p.readyState === 'ended') && !document.querySelector('#voix .v-micro').checkVisibility());
     console.log('✔ plus personne : le micro se coupe et le bouton disparaît');
+
+    // ---------- Chez Corinne : la même chose à plusieurs, avec son prénom partout ----------
+    await hote.context().close();
+    hote = await ouvrir('hôte Corinne');
+    await hote.goto(`${adresse}?graine=9`);
+    await attendre(hote, () => window.jeuPret);
+    await hote.tap('.roles button[data-perso="corinne"]');
+    if (!await hote.isVisible('#b-inviter')) throw new Error('avec Corinne, on ne peut pas inviter');
+    await hote.tap('#b-inviter');
+    await attendre(hote, () => document.querySelector('#i-etat').textContent.startsWith('Le lien est prêt'));
+    // Ce qui se lit à l’écran (sans la marque invisible qui protège les prénoms tapés)
+    const lu = async (page, ou) => (await page.textContent(ou)).replace(/\u2060/g, '');
+    const lit = (page, ou, texte) => attendre(page, ([s, t]) => document.querySelector(s)?.textContent.replace(/\u2060/g, '').includes(t), [ou, texte]);
+
+    // L’invité s’appelle Rémi : un prénom courant, qu’il garde
+    invite = await ouvrir('invité Rémi');
+    await invite.goto(await hote.inputValue('#i-lien'));
+    await attendre(invite, () => window.jeuPret);
+    await invite.fill('#j-nom', 'Rémi');
+    await invite.selectOption('#j-zone', 'montage');
+    await invite.tap('#b-rejoindre');
+    await lit(invite, '#j-etat', 'pas encore lancé');
+    if ((await lu(invite, '#j-etat')).includes('Rémi')) throw new Error('l’attente parle de Rémi chez Corinne');
+    await hote.tap('#invitation button[data-fermer]');
+    await hote.tap('#b-commencer');
+    for (let i = 0; i < 12 && await hote.evaluate(() => window.__jeu.ui.fiche?.genre === 'histoire' || !window.__jeu.ui.fiche); i++) {
+        await hote.evaluate(() => { const u = window.__jeu.ui; if (u.fiche) u.choisir([u.fiche.choix[0].id]); });
+        await hote.waitForTimeout(700);
+    }
+    await lit(invite, '#f-titre', 'Rémi, syndiqué·e CGT');
+    if (!(await lu(invite, '#fenetre')).includes('Avec Corinne')) throw new Error(`l’accueil de l’invité ne nomme pas Corinne : ${await lu(invite, '#fenetre')}`);
+    const chezElle = await hote.evaluate(() => ({ role: window.__jeu.partie.role, nom: window.__jeu.partie.invites[0]?.nom.replace(/\u2060/g, '') }));
+    if (chezElle.role !== 'corinne' || chezElle.nom !== 'Rémi') throw new Error(`partie ou prénom inattendus : ${JSON.stringify(chezElle)}`);
+    await photo(invite, '15-corinne-bienvenue');
+    await fermerTout(hote);
+    await fermerTout(invite);
+
+    // La carte du syndicat est écrite sur son appareil : elle ne l’accorde pas au féminin
+    await toucher(invite, '#b-syndicat');
+    await lit(invite, '#f-titre', 'Korvane');
+    if ((await lu(invite, '#fenetre')).includes('seule')) throw new Error(`la carte du syndicat accorde l’invité au féminin : ${await lu(invite, '#fenetre')}`);
+    await fermerTout(invite);
+
+    await hote.evaluate(() => { const j = window.__jeu, c = j.foule.agents.find((a) => a.type === 'camarade'); Object.assign(j.foule.joueur, { x: c.x + 2, z: c.z + 1, vx: 0, vz: 0 }); });
+    await lit(invite, '#b-parler:not([hidden])', 'Parler à Corinne');
+    await hote.tap('#b-parler');
+    await hote.locator('#p-texte').pressSequentially('Salut Rémi');
+    await hote.press('#p-texte', 'Enter');
+    await lit(invite, '#messages', 'Corinne : Salut Rémi');
+
+    const collegue = await invite.evaluate(() => window.__jeu.partie.accessibles()[0].id);
+    await parler(invite, collegue);
+    // La discussion est écrite chez l’hôte : « … » en attendant sa réponse
+    await attendre(invite, () => !!window.__jeu.ui.fiche?.scene);
+    await photo(invite, '16-corinne-invite-parle');
+    const dite = await lu(invite, '#fenetre');
+    if (/Corinne|[[|\]]/.test(dite) || !await invite.isVisible('#f-scene .ouverture')) throw new Error(`la conversation de l’invité : ${dite}`);
+    await fermerTout(invite);
+
+    await hote.evaluate(() => Object.assign(window.__jeu.partie, { niveau: 2, prochaineElue: 1e9, prochainEvenement: 1e9, prochaineReunion: 1e9, prochainIncident: 1e9, prochaineSection: 1e9, prochaineAssemblee: 1e9, syndicatPropose: true }));
+    await attendre(invite, () => window.__jeu.partie.niveau === 2);
+    await toucher(hote, '#b-actions');
+    await choisirDans(hote, 'section');
+    await lit(invite, '#f-titre', 'Corinne convoque une assemblée');
+    await photo(invite, '17-corinne-convocation');
+    await choisirDans(invite, 'oui');
+    await attendre(hote, () => window.__jeu.partie.faits.section);
+    console.log('✔ chez Corinne, on joue à plusieurs : son prénom partout, chacun garde le sien');
 } catch (e) {
     echec = e.stack || e.message; // la pile dit quelle étape attendait
     for (const [nom, page] of [['hote', hote], ['invite', invite]]) {
@@ -670,5 +767,6 @@ serveur.close();
 relais.close?.();
 
 for (const e of erreurs) console.log('✘ erreur console —', e);
+if (echec || erreurs.length || process.env.TRACES) console.log(traces.slice(-80).join('\n'));
 if (echec) console.log('✘', echec);
 process.exit(echec || erreurs.length ? 1 : 0);
