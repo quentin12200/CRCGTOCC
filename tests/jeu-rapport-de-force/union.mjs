@@ -122,4 +122,27 @@ verifier(new Set(ids).size === ids.length && SCENARIO_UD.demandes.every((d) => (
 verifier(Union.restaurer(JSON.parse(JSON.stringify(bilansUD.hasard.exporter())), SCENARIO_UD).rapport === bilansUD.hasard.rapport, 'UD : une partie se reprend à l’identique');
 verifier(tout.fiche('congres-ud').sousTexte.includes('ce mois-ci') && /Mois 1|Unions locales/.test(JSON.stringify(ud().clore()) + tout.congres().lignes.map((l) => l.nom)), 'UD : les mots sont ceux du département');
 
+// ---------- La carte du territoire (2D) ----------
+const { lieuDe, reperes, disposer } = await import('../../jeu-rapport-de-force/js/carte.js');
+const { SCENARIO_UL } = await import('../../jeu-rapport-de-force/js/ul-donnees.js');
+const ou = (u, quoi) => Object.entries(reperes(u)).filter(([, r]) => r[quoi]).map(([id]) => id).sort().join();
+const carte = new Union();
+verifier(ou(carte, 'lutte') === 'ribelle', `carte : la première semaine, seul Ribelle est en lutte (${ou(carte, 'lutte')})`);
+verifier(ou(carte, 'parrainer') === 'maurel,phonea,quaivert', 'carte : au départ, les trois entreprises sans CGT sont à parrainer');
+carte.decider('perm-yanis', 'accompagner'); carte.clore();
+carte.decider('perm-quaivert', 'accompagner');
+verifier(ou(carte, 'parrainer') === 'maurel,phonea', 'carte : la CGT entrée chez Quaivert, on ne le parraine plus');
+verifier(ou(new Union(SCENARIO_UD), 'parrainer') === '', 'carte : pas de parrainage à l’union départementale');
+for (const sc of [SCENARIO_UL, SCENARIO_UD]) {
+    const perdues = sc.demandes.filter((d) => { const l = lieuDe(d, sc.lieu.plan); return l === 'maison' ? !!(sc.lieu.plan.bases[d.syndicat] || sc.lieu.plan.bases[d.entreprise]) : !sc.lieu.plan.bases[l]; });
+    verifier(!perdues.length, `carte ${sc.vue} : chaque demande a son lieu`);
+}
+verifier(reperes(new Union()).quaivert.demandes[0]?.qui === 'Yanis', 'carte : Yanis, venu à la permanence, s’affiche sur Quaivert');
+const zone = { x0: 0, y0: 0, x1: 320, y1: 380 }, boutons = [{ x0: 224, y0: 0, x1: 320, y1: 190 }];
+const boites = [...Object.values(SCENARIO_UL.lieu.plan.bases), [512, 560]].map(([x, y], i) => ({ x: x / 1024 * 320, y: y / 600 * 380, l: i % 4 ? 70 : 92, h: 44 }));
+const posees = disposer(boites, zone, boutons).map((p, i) => ({ x0: p.x - boites[i].l / 2, x1: p.x + boites[i].l / 2, y0: p.y - 22, y1: p.y + 22 }));
+const croise = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+verifier(posees.every((a, i) => a.x0 >= 0 && a.x1 <= 320 && a.y0 >= 0 && a.y1 <= 380 && !croise(a, boutons[0]) && !posees.some((b, k) => k !== i && croise(a, b))), 'carte : sur un petit écran, aucun lieu n’en cache un autre ni ne passe sous les boutons');
+verifier(disposer([{ x: 10, y: 10, l: 50, h: 50 }, { x: 20, y: 20, l: 50, h: 50 }], { x0: 0, y0: 0, x1: 60, y1: 60 }).map((p) => p.libre).join() === 'true,false', 'carte : quand la place manque, on le sait');
+
 process.exit(fautes ? 1 : 0);

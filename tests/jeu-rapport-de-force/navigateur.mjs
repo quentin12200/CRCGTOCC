@@ -345,6 +345,86 @@ try {
     await page.waitForTimeout(800);
     if (!await page.evaluate(() => window.__jeu.union.fini)) throw new Error('union locale : la reprise ne retrouve pas l’année');
 
+    // ---------- La carte du territoire : l'union locale en 2D ----------
+    await page.evaluate(() => localStorage.removeItem('rapport-de-force-ul'));
+    await page.reload();
+    await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
+    await page.tap('#b-vue-accueil');
+    await page.tap('#b-commencer');
+    await page.waitForTimeout(800);
+    await passer();
+    const surCarte = () => page.evaluate(() => !document.getElementById('carte-territoire').hidden);
+    if (!await surCarte()) throw new Error('union locale : la 2D ne montre pas la carte');
+    // Aucun lieu n’en cache un autre, ni avec les polices d’ici, ni avec un texte plus large (autre police, autre réglage)
+    const verifierCarte = async (nom, attendus) => {
+        for (const large of [false, true]) {
+            const style = large ? await page.addStyleTag({ content: '#carte-territoire .lieu, #carte-legende { letter-spacing: 0.09em !important }' }) : null;
+            for (const taille of [{ width: 320, height: 568 }, { width: 750, height: 342 }, { width: 568, height: 320 }, ecran]) {
+                await page.setViewportSize(taille);
+                await page.waitForTimeout(1200);
+                await capture(`${nom}-${taille.width}x${taille.height}${large ? '-large' : ''}`);
+                const mesure = await page.evaluate(() => {
+                    const boites = (choix) => [...document.querySelectorAll(choix)].map((x) => ({ nom: x.dataset.lieu || x.id || x.className, r: x.getBoundingClientRect() })).filter((x) => x.r.width);
+                    const croise = (a, c) => a.r.left < c.r.right && a.r.right > c.r.left && a.r.top < c.r.bottom && a.r.bottom > c.r.top;
+                    const lieux = boites('#carte-territoire [data-lieu]'), devant = boites('#hud .barre, #objectifs, .outils button, .commandes > button, #carte-legende');
+                    return {
+                        lieux: lieux.length,
+                        petits: lieux.filter(({ r }) => r.width < 44 || r.height < 44).map((x) => x.nom),
+                        dehors: lieux.filter(({ r }) => r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight).map((x) => x.nom),
+                        caches: lieux.flatMap((a, i) => [...lieux.slice(i + 1), ...devant].filter((c) => croise(a, c)).map((c) => `${a.nom}/${c.nom}`))
+                    };
+                });
+                if (mesure.lieux !== attendus || mesure.petits.length || mesure.dehors.length || mesure.caches.length) throw new Error(`${nom} ${taille.width}×${taille.height}${large ? ', texte large' : ''} : ${JSON.stringify(mesure)}`);
+            }
+            await style?.evaluate((x) => x.remove());
+        }
+    };
+    await verifierCarte('carte', 19);
+    const lire = (lieu) => page.textContent(`#carte-territoire [data-lieu="${lieu}"]`);
+    const reperes = [await lire('ribelle'), await lire('quaivert'), await lire('energie')];
+    if (!reperes[0].includes('✊') || !reperes[0].includes('! Karine') || !reperes[1].includes('🤝') || /[✊🤝!]/u.test(reperes[2])) throw new Error(`carte : repères inattendus ${JSON.stringify(reperes)}`);
+    // Un lieu sans demande montre sa fiche, au doigt comme au clavier
+    const titreFiche = () => page.evaluate(() => window.__jeu.ui.fiche?.titre || '');
+    await page.tap('[data-lieu="energie"]');
+    if (await titreFiche() !== 'Énergie') throw new Error('carte : la fiche du syndicat ne s’ouvre pas');
+    await toucher('ok');
+    await page.focus('[data-lieu="energie"]');
+    await page.keyboard.press('Space');
+    if (await titreFiche() !== 'Énergie') throw new Error('carte : au clavier, la fiche ne s’ouvre pas');
+    await toucher('ok');
+    // La 3D reste là, avec les mêmes demandes, et on revient à la carte
+    await page.tap('#b-vue');
+    if (await surCarte() || !await page.isVisible('#manche')) throw new Error('union locale : le bouton 3D ne rend pas le local');
+    await page.tap('#b-vue');
+    if (!await surCarte()) throw new Error('union locale : on ne revient pas à la carte');
+    // Toucher un lieu qui appelle ouvre sa demande ; à plusieurs, on choisit laquelle
+    const repondre = async (bouton) => {
+        await page.tap(bouton);
+        await page.waitForFunction(() => window.__jeu.ui.fiche, null, { timeout: 30000 });
+        await page.evaluate(() => {
+            const u = window.__jeu.ui, ids = window.__jeu.union.enAttente().map((d) => d.id);
+            const choisie = u.fiche.choix.find((c) => ids.includes(c.id));
+            if (choisie) u.choisir([choisie.id]);
+        });
+        await page.waitForTimeout(500);
+    };
+    for (let semaine = 1; semaine <= 4; semaine++) {
+        const appellent = await page.evaluate(() => [...document.querySelectorAll('#carte-territoire .appelle')].map((x) => x.dataset.lieu));
+        if (!appellent.length) throw new Error(`carte, semaine ${semaine} : personne n’appelle`);
+        for (const lieu of appellent) {
+            if (!await page.locator(`[data-lieu="${lieu}"].appelle`).count()) continue;
+            await repondre(`[data-lieu="${lieu}"]`);
+            await passer();
+        }
+        await page.tap('#b-actions');
+        await toucher('clore');
+        await toucher('ok');
+        if (semaine < 4) await passer();
+    }
+    if (!(await page.textContent('#f-titre')).startsWith('Le congrès')) throw new Error('carte : pas de congrès au bout de quatre semaines');
+    await toucher('ok');
+    console.log('✔ l’union locale se joue sur la carte, lisible sur petit écran');
+
     // ---------- L'union départementale ----------
     const enregistreUL = await page.evaluate(() => localStorage.getItem('rapport-de-force-ul'));
     await page.goto(`http://localhost:${serveur.address().port}/jeu-rapport-de-force/?vue=ud`);
@@ -353,14 +433,9 @@ try {
     await page.waitForTimeout(800);
     await passer();
     const premier = await page.evaluate(() => window.__jeu.union.demandes()[0].qui);
-    await page.evaluate((nom) => {
-        const j = window.__jeu, ag = j.gens.get(nom);
-        ag.x = ag.aller[0]; ag.z = ag.aller[1];
-        Object.assign(j.foule.joueur, { x: ag.x + 0.9, z: ag.z + 0.9, vx: 0, vz: 0 });
-    }, premier);
-    await page.waitForFunction(() => document.getElementById('b-agir').textContent.includes('Écouter'), null, { timeout: 60000 });
-    await page.tap('#b-agir');
-    await page.waitForTimeout(800);
+    if (!await surCarte()) throw new Error('union départementale : la 2D choisie ne montre pas la carte');
+    await verifierCarte('carte-ud', 10);
+    await repondre(`#carte-territoire [aria-label*="${premier}"]`);
     await toucher('accompagner');
     if (await page.evaluate(() => window.__jeu.union.libres) !== 1) throw new Error('union départementale : la demande n’est pas prise en compte');
     await page.tap('#b-actions');
