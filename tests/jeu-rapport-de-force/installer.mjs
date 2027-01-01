@@ -61,14 +61,17 @@ try {
     await page.tap('#b-installer');
     verifier(await page.evaluate(() => window.__propose === true), 'Android : le bouton ouvre la fenêtre d’installation');
 
+    // Chaque téléphone est fermé quand on en a fini : deux jeux ouverts se gênent sur une machine lente
+    await page.context().close();
     const iphone = await ouvrir('iPhone 13');
     await iphone.tap('#b-installer');
     verifier((await iphone.textContent('#installer-aide')).includes('écran d’accueil') && await iphone.isVisible('#installer-aide'), 'iPhone : le bouton explique le geste');
     if (process.env.CAPTURE) { await iphone.locator('#installer-aide').scrollIntoViewIfNeeded(); await iphone.screenshot({ path: `${process.env.CAPTURE}-installer.png` }); }
 
+    await iphone.context().close();
     const deja = await ouvrir('iPhone 13', () => { Object.defineProperty(navigator, 'standalone', { get: () => true }); });
     verifier(!await deja.isVisible('#b-installer'), 'déjà installé : plus de bouton');
-} catch (e) { verifier(false, e.message.split('\n')[0]); }
+} catch (e) { verifier(false, e.message.split('\n').slice(0, 8).join(' | ')); }
 if (erreurs.length) verifier(false, 'erreurs dans la page : ' + erreurs[0]);
 await navigateur.close();
 serveur.close();
