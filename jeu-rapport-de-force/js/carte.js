@@ -22,28 +22,38 @@ export function reperes(union) {
 const croise = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
 // Chaque boîte (centre souhaité, largeur, hauteur) va à la place libre la plus proche : aucune n’en
-// cache une autre ni ne passe sous un obstacle. Elles sont posées de haut en bas, ce qui les range
-// sans laisser de trous. Sans place libre, une boîte reste où on la voulait
-export function disposer(boites, zone, obstacles = []) {
-    const prises = [...obstacles], places = [];
-    const ordre = [...boites.keys()].sort((a, b) => boites[a].y - boites[b].y || boites[a].x - boites[b].x);
-    for (const i of ordre) {
-        const { x, y, l, h } = boites[i];
-        const borne = (v, min, max) => Math.max(min, Math.min(max, v));
-        let mieux = null;
-        for (let cy = zone.y0 + h / 2; cy <= zone.y1 - h / 2; cy += 4) {
-            for (let cx = zone.x0 + l / 2; cx <= zone.x1 - l / 2; cx += 4) {
-                const ecart = (cx - x) ** 2 + (cy - y) ** 2;
-                if (mieux && ecart >= mieux.ecart) continue;
-                const boite = { x0: cx - l / 2, x1: cx + l / 2, y0: cy - h / 2, y1: cy + h / 2 };
-                if (!prises.some((p) => croise(boite, p))) mieux = { cx, cy, ecart, boite };
+// cache une autre ni ne passe sous un obstacle. On les pose de haut en bas ; s’il en reste dehors, les
+// plus grandes d’abord ; puis, avec « dense », côte à côte à partir du coin. « libre » dit si la boîte
+// a trouvé sa place : sinon elle reste où on la voulait
+export function disposer(boites, zone, obstacles = [], dense = false) {
+    const borne = (v, min, max) => Math.max(min, Math.min(max, v));
+    const essai = (tri, serrer) => {
+        const prises = [...obstacles], places = [];
+        for (const i of [...boites.keys()].sort((a, b) => tri(boites[a], boites[b]))) {
+            const { x, y, l, h } = boites[i];
+            let mieux = null;
+            for (let cy = zone.y0 + h / 2; cy <= zone.y1 - h / 2; cy += 4) {
+                for (let cx = zone.x0 + l / 2; cx <= zone.x1 - l / 2; cx += 4) {
+                    const ecart = serrer ? (cy - zone.y0) * 1e4 + cx : (cx - x) ** 2 + (cy - y) ** 2;
+                    if (mieux && ecart >= mieux.ecart) continue;
+                    const boite = { x0: cx - l / 2, x1: cx + l / 2, y0: cy - h / 2, y1: cy + h / 2 };
+                    if (!prises.some((p) => croise(boite, p))) mieux = { cx, cy, ecart, boite };
+                }
             }
+            if (mieux) prises.push(mieux.boite);
+            places[i] = mieux ? { x: mieux.cx, y: mieux.cy, libre: true }
+                : { x: borne(x, zone.x0 + l / 2, zone.x1 - l / 2), y: borne(y, zone.y0 + h / 2, zone.y1 - h / 2), libre: false };
         }
-        if (mieux) prises.push(mieux.boite);
-        places[i] = mieux ? { x: mieux.cx, y: mieux.cy }
-            : { x: borne(x, zone.x0 + l / 2, zone.x1 - l / 2), y: borne(y, zone.y0 + h / 2, zone.y1 - h / 2) };
+        return places;
+    };
+    const hautEnBas = (a, b) => a.y - b.y || a.x - b.x, grandes = (a, b) => b.h - a.h || b.l - a.l;
+    let premier;
+    for (const [tri, serrer] of [[hautEnBas], [grandes], ...(dense ? [[hautEnBas, true], [grandes, true]] : [])]) {
+        const places = essai(tri, serrer);
+        if (places.every((p) => p.libre)) return places;
+        premier ||= places;
     }
-    return places;
+    return premier;
 }
 
 // ---------- L’écran ----------
@@ -54,7 +64,8 @@ const FOND = '<svg viewBox="0 0 1024 600" preserveAspectRatio="none" aria-hidden
     + '<path class="rues" d="M0 190L1024 180M330 0L440 600M760 0L720 600M0 450L1024 440"/></svg>';
 export const AUTONOMIE = ['fragile', 'a besoin d’aide', 'tient debout'];
 // Ce qui passe devant la carte : aucun lieu ne doit se trouver dessous
-const DEVANT = '#hud .barre, #objectifs, .outils button, .commandes > button, #carte-legende';
+const DEVANT = '#hud .barre, #objectifs, .outils button, .commandes > button';
+const rect = (x) => { const r = x.getBoundingClientRect(); return { x0: r.left - 2, x1: r.right + 2, y0: r.top - 2, y1: r.bottom + 2 }; };
 
 export function creerCarte({ racine, scenario, toucher }) {
     const { plan } = scenario.lieu;
@@ -84,8 +95,7 @@ export function creerCarte({ racine, scenario, toucher }) {
             const texte = s ? AUTONOMIE[Math.min(2, s.autonomie)] : e ? scenario.niveaux[e.niveau] : '';
             return [id, forme, texte, r[id].demandes.map((d) => d.qui), r[id].lutte, r[id].parrainer];
         });
-        const devant = [...document.querySelectorAll(DEVANT)].map((x) => x.getBoundingClientRect()).filter((x) => x.width)
-            .map((x) => ({ x0: x.left - 2, x1: x.right + 2, y0: x.top - 2, y1: x.bottom + 2 }));
+        const devant = [...document.querySelectorAll(DEVANT)].filter((x) => x.getBoundingClientRect().width).map(rect);
         const nouvelle = JSON.stringify([etat, devant, window.innerWidth, window.innerHeight]);
         if (nouvelle === cle) return;
         cle = nouvelle;
@@ -99,11 +109,17 @@ export function creerCarte({ racine, scenario, toucher }) {
         }
         const haut = document.querySelector('#hud .barre:not([hidden])')?.getBoundingClientRect().bottom || 0;
         const zone = { x0: 4, x1: window.innerWidth - 4, y0: haut + 2, y1: window.innerHeight - 4 };
-        const boites = [...lieux.values()].map((l) => ({
-            x: zone.x0 + l.x / 1024 * (zone.x1 - zone.x0), y: zone.y0 + l.y / 600 * (zone.y1 - zone.y0),
-            l: l.b.offsetWidth + 2, h: l.b.offsetHeight + 2
-        }));
-        const posees = disposer(boites, zone, devant);
+        // Quand la place manque (petit écran, texte large), la carte se resserre
+        let posees;
+        for (const [serre, dense] of [[false, false], [true, false], [true, true]]) {
+            racine.classList.toggle('serre', serre);
+            const boites = [...lieux.values()].map((l) => ({
+                x: zone.x0 + l.x / 1024 * (zone.x1 - zone.x0), y: zone.y0 + l.y / 600 * (zone.y1 - zone.y0),
+                l: l.b.offsetWidth + 2, h: l.b.offsetHeight + 2
+            }));
+            posees = disposer(boites, zone, [...devant, rect(legende)], dense);
+            if (posees.every((p) => p.libre)) break;
+        }
         [...lieux.values()].forEach((l, i) => Object.assign(l.b.style, { left: `${posees[i].x}px`, top: `${posees[i].y}px` }));
     }
 

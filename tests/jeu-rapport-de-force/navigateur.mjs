@@ -355,23 +355,31 @@ try {
     await passer();
     const surCarte = () => page.evaluate(() => !document.getElementById('carte-territoire').hidden);
     if (!await surCarte()) throw new Error('union locale : la 2D ne montre pas la carte');
-    for (const taille of [{ width: 320, height: 568 }, { width: 750, height: 342 }, { width: 568, height: 320 }, ecran]) {
-        await page.setViewportSize(taille);
-        await page.waitForTimeout(1200);
-        await capture(`carte-${taille.width}x${taille.height}`);
-        const mesure = await page.evaluate(() => {
-            const boites = (choix) => [...document.querySelectorAll(choix)].map((x) => ({ nom: x.dataset.lieu || x.id || x.className, r: x.getBoundingClientRect() })).filter((x) => x.r.width);
-            const croise = (a, c) => a.r.left < c.r.right && a.r.right > c.r.left && a.r.top < c.r.bottom && a.r.bottom > c.r.top;
-            const lieux = boites('#carte-territoire [data-lieu]'), devant = boites('#hud .barre, #objectifs, .outils button, .commandes > button, #carte-legende');
-            return {
-                lieux: lieux.length,
-                petits: lieux.filter(({ r }) => r.width < 44 || r.height < 44).map((x) => x.nom),
-                dehors: lieux.filter(({ r }) => r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight).map((x) => x.nom),
-                caches: lieux.flatMap((a, i) => [...lieux.slice(i + 1), ...devant].filter((c) => croise(a, c)).map((c) => `${a.nom}/${c.nom}`))
-            };
-        });
-        if (mesure.lieux !== 19 || mesure.petits.length || mesure.dehors.length || mesure.caches.length) throw new Error(`carte ${taille.width}×${taille.height} : ${JSON.stringify(mesure)}`);
-    }
+    // Aucun lieu n’en cache un autre, ni avec les polices d’ici, ni avec un texte plus large (autre police, autre réglage)
+    const verifierCarte = async (nom, attendus) => {
+        for (const large of [false, true]) {
+            const style = large ? await page.addStyleTag({ content: '#carte-territoire .lieu, #carte-legende { letter-spacing: 0.09em !important }' }) : null;
+            for (const taille of [{ width: 320, height: 568 }, { width: 750, height: 342 }, { width: 568, height: 320 }, ecran]) {
+                await page.setViewportSize(taille);
+                await page.waitForTimeout(1200);
+                await capture(`${nom}-${taille.width}x${taille.height}${large ? '-large' : ''}`);
+                const mesure = await page.evaluate(() => {
+                    const boites = (choix) => [...document.querySelectorAll(choix)].map((x) => ({ nom: x.dataset.lieu || x.id || x.className, r: x.getBoundingClientRect() })).filter((x) => x.r.width);
+                    const croise = (a, c) => a.r.left < c.r.right && a.r.right > c.r.left && a.r.top < c.r.bottom && a.r.bottom > c.r.top;
+                    const lieux = boites('#carte-territoire [data-lieu]'), devant = boites('#hud .barre, #objectifs, .outils button, .commandes > button, #carte-legende');
+                    return {
+                        lieux: lieux.length,
+                        petits: lieux.filter(({ r }) => r.width < 44 || r.height < 44).map((x) => x.nom),
+                        dehors: lieux.filter(({ r }) => r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight).map((x) => x.nom),
+                        caches: lieux.flatMap((a, i) => [...lieux.slice(i + 1), ...devant].filter((c) => croise(a, c)).map((c) => `${a.nom}/${c.nom}`))
+                    };
+                });
+                if (mesure.lieux !== attendus || mesure.petits.length || mesure.dehors.length || mesure.caches.length) throw new Error(`${nom} ${taille.width}×${taille.height}${large ? ', texte large' : ''} : ${JSON.stringify(mesure)}`);
+            }
+            await style?.evaluate((x) => x.remove());
+        }
+    };
+    await verifierCarte('carte', 19);
     const lire = (lieu) => page.textContent(`#carte-territoire [data-lieu="${lieu}"]`);
     const reperes = [await lire('ribelle'), await lire('quaivert'), await lire('energie')];
     if (!reperes[0].includes('✊') || !reperes[0].includes('! Karine') || !reperes[1].includes('🤝') || /[✊🤝!]/u.test(reperes[2])) throw new Error(`carte : repères inattendus ${JSON.stringify(reperes)}`);
@@ -426,7 +434,7 @@ try {
     await passer();
     const premier = await page.evaluate(() => window.__jeu.union.demandes()[0].qui);
     if (!await surCarte()) throw new Error('union départementale : la 2D choisie ne montre pas la carte');
-    await capture('carte-ud');
+    await verifierCarte('carte-ud', 10);
     await repondre(`#carte-territoire [aria-label*="${premier}"]`);
     await toucher('accompagner');
     if (await page.evaluate(() => window.__jeu.union.libres) !== 1) throw new Error('union départementale : la demande n’est pas prise en compte');

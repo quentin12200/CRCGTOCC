@@ -143,5 +143,6 @@ const boites = [...Object.values(SCENARIO_UL.lieu.plan.bases), [512, 560]].map((
 const posees = disposer(boites, zone, boutons).map((p, i) => ({ x0: p.x - boites[i].l / 2, x1: p.x + boites[i].l / 2, y0: p.y - 22, y1: p.y + 22 }));
 const croise = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 verifier(posees.every((a, i) => a.x0 >= 0 && a.x1 <= 320 && a.y0 >= 0 && a.y1 <= 380 && !croise(a, boutons[0]) && !posees.some((b, k) => k !== i && croise(a, b))), 'carte : sur un petit écran, aucun lieu n’en cache un autre ni ne passe sous les boutons');
+verifier(disposer([{ x: 10, y: 10, l: 50, h: 50 }, { x: 20, y: 20, l: 50, h: 50 }], { x0: 0, y0: 0, x1: 60, y1: 60 }).map((p) => p.libre).join() === 'true,false', 'carte : quand la place manque, on le sait');
 
 process.exit(fautes ? 1 : 0);
