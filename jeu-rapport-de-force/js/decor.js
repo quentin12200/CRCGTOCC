@@ -4,6 +4,8 @@
 // Un objet occupe au sol le rectangle r = {x, y, l, h} (en points d'écran) ; u est la taille
 // d'un mètre. Le dessus est remonté d'un « relief », la face de devant reste visible en bas.
 
+import { LIEUX_DECOR, ANIMES_LIEUX, dessinsDesLieux } from './decor-lieux.js';
+
 const ENCRE = '#2a2233';
 const JAUNE = '#f2c230', ACIER = '#8d949e', BOIS = '#b58d57';
 const CARTONS = ['#c99a5f', '#b9854c', '#d8ab6e', '#a9794a'];
@@ -383,12 +385,23 @@ const DESSINS = {
     }
 };
 
+Object.assign(DESSINS, dessinsDesLieux({ cadre, rond, ligne, boite, ombre, voyant, carton, hasard, ENCRE }));
 export const SORTES = Object.keys(DESSINS);
+export { LIEUX_DECOR };
+
+// Le décor du scénario en cours (null : l'usine)
+let lieu = null;
+export function choisirLieu(id) { lieu = LIEUX_DECOR[id] || null; }
 // Ceux-là bougent (vapeur, tapis, voyants) : redessinés à chaque image, les autres une fois pour toutes
-export const ANIMES = new Set(['machine', 'presse', 'soudure', 'cabine', 'chaine', 'convoyeur', 'ligne', 'chariot', 'armoire', 'filmeuse', 'fontaine', 'cafe']);
+export const ANIMES = new Set(['machine', 'presse', 'soudure', 'cabine', 'chaine', 'convoyeur', 'ligne', 'chariot', 'armoire', 'filmeuse', 'fontaine', 'cafe', ...ANIMES_LIEUX]);
 
 // Le nom de l'objet ; sans nom, on le devine à sa forme
 export function quoiEst(c) {
+    const sorte = formeDe(c);
+    return lieu?.[sorte] || sorte;
+}
+
+function formeDe(c) {
     if (c.quoi) return c.quoi;
     const l = c.x1 - c.x0, p = c.z1 - c.z0;
     if (l > 6 && p > 6 && c.h > 3) return 'immeuble';

@@ -4,7 +4,9 @@
 
 import { PERSO, traduire } from './perso.js';
 import { allure, pose, creerTroupe } from './bonhomme.js';
-import { dessinerObjet, dessinerSol, dessinerArbre, dessinerHerbe, quoiEst, ANIMES } from './decor.js';
+import { dessinerObjet, dessinerSol, dessinerArbre, dessinerHerbe, quoiEst, choisirLieu, ANIMES } from './decor.js';
+
+choisirLieu(PERSO?.decor);
 import { creerFond, creerVivants } from './fond.js';
 import { ZONES } from './donnees.js';
 import { AUTRES_OS } from './campagne.js';
