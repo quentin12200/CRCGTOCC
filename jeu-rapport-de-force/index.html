@@ -8,7 +8,10 @@
     <meta name="theme-color" content="#0b0c14">
     <!-- Le site retire le « / » final des adresses : sans cette ligne, style et scripts seraient cherchés à la racine. -->
     <base href="/jeu-rapport-de-force/">
-    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+    <link rel="manifest" href="app.webmanifest">
+    <link rel="apple-touch-icon" href="icones/icone-180.png">
+    <meta name="apple-mobile-web-app-title" content="Rapport de force">
     <link rel="stylesheet" href="style.css">
     <script type="importmap">
     {
@@ -286,7 +289,9 @@
                 <button type="button" id="b-auto" data-vue="korvane">🎲 Mode automatique</button>
                 <button type="button" id="b-compte" data-vue="korvane">👤 Mon compte (facultatif)</button>
                 <button type="button" id="b-surmesure" hidden>🛠 Choisir un scénario</button>
+                <button type="button" id="b-installer" hidden>📲 Installer le jeu</button>
                 <a class="bouton" href="../index.html">Retour au site</a>
+                <p id="installer-aide" hidden>Dans Safari, touchez le bouton de partage (le carré avec une flèche), puis «&nbsp;Sur l’écran d’accueil&nbsp;». Sur iPhone, une partie commencée dans Safari ne suit pas, sauf avec un compte.</p>
             </div>
         </div>
     </div>
@@ -421,6 +426,7 @@
         if (c && !c.dataset.erreur) c.textContent = 'Le chargement est long. Vérifie ta connexion (la bibliothèque 3D vient de cdn.jsdelivr.net), puis recharge la page.';
     }, 12000);
     </script>
+    <script type="module" src="js/installer.js"></script>
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/auto-vue.js"></script>
 </body>
