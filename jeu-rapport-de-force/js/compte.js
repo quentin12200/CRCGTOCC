@@ -1,6 +1,6 @@
 // Le compte facultatif : on joue sans, comme toujours. Avec, la progression chez Korvane est enregistrée
 // et le formateur peut la voir. Rien n'est enregistré avant l'accord, et tout s'efface en un geste.
-import { ficheJoueur } from './fiche.js';
+import { ficheJoueur, aDecouvrir } from './fiche.js';
 import { ouvrirFirebase } from './firebase.js';
 import { CASES, fusionner, lireIci, ecrireIci, sansNoms, dernierCompte, noterCompte } from './nuage.js';
 
@@ -43,7 +43,9 @@ export function brancherCompte({ ui, partie, repris }) {
         $('a-avantages').hidden = !!fiche;
         // Avec un compte, on peut se composer une partie
         $('c-surmesure').hidden = !fiche;
-        if (!document.body.classList.contains('sur-mesure')) $('b-surmesure').hidden = !fiche;
+        const base = !document.body.classList.contains('sur-mesure');
+        if (base) $('b-surmesure').hidden = !fiche;
+        $('a-conseil').hidden = $('c-conseil').hidden = !(base && aDecouvrir(fiche));
         if (moi) $('c-qui').textContent = `Connecté·e : ${moi.email}. Ta partie et ta progression sont gardées dans ton compte.`;
     }
 
@@ -60,7 +62,7 @@ export function brancherCompte({ ui, partie, repris }) {
         try {
             await document_('joueurs').set({ ...suite, maj: heure() });
             // Effacée ou changée pendant l'envoi : on ne la fait pas revenir
-            if (fiche === avant) fiche = suite;
+            if (fiche === avant) { fiche = suite; montrer(); }
         } catch (e) { ecrit = ''; rater(e); }
     }
 

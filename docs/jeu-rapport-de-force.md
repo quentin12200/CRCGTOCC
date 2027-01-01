@@ -16,7 +16,7 @@ On joue sans compte ; le jeu ne contacte alors pas Google. Avec un compte (bouto
 
 - la meilleure étape et le meilleur résultat chez Korvane sont vus par le formateur sur `formateur.html` ;
 - la partie en cours et la partie sur mesure sont gardées dans `sauvegardes/{uid}`, lues par la personne seule, et reprises sur un autre appareil (`js/nuage.js` : la version la plus récente l’emporte ; à la première connexion d’un appareil, la partie la plus avancée) ;
-- la partie sur mesure s’ouvre.
+- la partie sur mesure s’ouvre ; tant qu’aucune partie n’est terminée, le jeu conseille d’abord le scénario de base, sans rien bloquer.
 
 Les avantages sont écrits à l’accueil et dans la fenêtre du compte. Réglages Firebase et alerte par e-mail : `docs/reglages-firebase.md`.
 

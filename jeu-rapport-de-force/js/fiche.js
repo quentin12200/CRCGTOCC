@@ -14,3 +14,6 @@ export function ficheJoueur(partie, { prenom, email }, ancienne) {
         jour: partie?.jour || ancienne?.jour || 0
     };
 }
+
+// Compte tout neuf : tant qu'aucune partie n'est terminée, on conseille d'abord le scénario de base
+export const aDecouvrir = (fiche) => !!fiche && !fiche.resultat;

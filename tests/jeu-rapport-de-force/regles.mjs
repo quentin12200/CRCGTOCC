@@ -1375,6 +1375,14 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     verifier(ficheJoueur(null, moi, null).etape === 1 && ficheJoueur(null, moi, haut).etape === 4, 'sans partie commencée, la fiche existe quand même');
 }
 
+// ---------- Compte tout neuf : on conseille d’abord le scénario de base ----------
+{
+    const { aDecouvrir, ficheJoueur } = await import('../../jeu-rapport-de-force/js/fiche.js');
+    const neuve = ficheJoueur(null, { prenom: 'Amel', email: 'a@example.com' }, null);
+    verifier(aDecouvrir(neuve) && aDecouvrir({ ...neuve, jour: 30, etape: 3 }), 'tant qu’aucune partie de base n’est terminée, le conseil reste');
+    verifier(!aDecouvrir({ ...neuve, resultat: 'victoire' }) && !aDecouvrir({ ...neuve, resultat: 'essoufflement' }) && !aDecouvrir(null), 'une partie terminée, ou pas de compte : pas de conseil');
+}
+
 // ---------- La sauvegarde dans le compte : la plus récente l’emporte ----------
 {
     const { fusionner, sansNoms } = await import('../../jeu-rapport-de-force/js/nuage.js');
