@@ -66,7 +66,9 @@ export class Interface {
         this.apresFermeture = null;
         this.precedent = {};
         this.file = [];
-        this.panneau = null; // réglages ou repères
+        this.panneau = null; // réglages, repères ou notifications
+        this.journal = [];
+        this.nouveaux = 0;
         this.listeOrga($('liste-orga'), ORGANISATION);
         this.listeOrga($('liste-dates'), REPERES);
         $('liste-principes').append(...PRINCIPES.map((t) => el('li', null, t)));
@@ -79,6 +81,7 @@ export class Interface {
         for (const b of document.querySelectorAll('[data-fermer]')) b.addEventListener('click', () => this.fermerPanneau());
         $('b-reglages').addEventListener('click', () => this.ouvrirPanneau('reglages'));
         $('b-reperes').addEventListener('click', () => this.ouvrirPanneau('reperes'));
+        $('b-cloche').addEventListener('click', () => this.ouvrirJournal());
         // La place prise par les objectifs : la feuille de style met les messages à côté, jamais dessus
         const situer = () => {
             const { bottom, right } = $('objectifs').getBoundingClientRect();
@@ -169,6 +172,7 @@ export class Interface {
             partie.demarche.tournee ? `🗒️ ${partie.demarche.tournee.rang}/7` : '',
             partie.rival ? `⚠️ Concurrence ${partie.rival.audience} %` : ''
         ].filter(Boolean).join(' · ');
+        this.moment = `J${partie.jour}`;
         const cle = JSON.stringify([partie.niveau, partie.jour, liste, part, partie.infos, partie.annee, partie.faits.section, partie.composition, partie.retraites, partie.faits.syndicat, Object.keys(partie.sections).length, suivi, alertes]);
         if (cle === this.cleObjectifs) return;
         this.cleObjectifs = cle;
@@ -187,7 +191,32 @@ export class Interface {
         $('messages').append(m);
         while ($('messages').children.length > 3) $('messages').firstChild.remove();
         this.rangerMessages();
-        setTimeout(() => m.remove(), 4200);
+        this.noter(m.textContent, ton);
+        setTimeout(() => m.remove(), 6000);
+    }
+
+    // Les messages passent vite : la cloche les garde, le plus récent d’abord
+    noter(texte, ton) {
+        this.journal.unshift({ texte, ton, moment: this.moment });
+        this.journal.length = Math.min(this.journal.length, 50);
+        this.compterNouveaux(this.nouveaux + 1);
+    }
+
+    compterNouveaux(n) {
+        this.nouveaux = n;
+        $('n-cloche').hidden = !n;
+        $('n-cloche').textContent = n > 9 ? '9+' : n;
+    }
+
+    ouvrirJournal() {
+        $('journal-liste').replaceChildren(...this.journal.map((n) => {
+            const li = el('li', `message ${n.ton}`, n.texte);
+            if (n.moment) li.prepend(el('small', null, n.moment));
+            return li;
+        }));
+        $('journal-vide').hidden = !!this.journal.length;
+        this.compterNouveaux(0);
+        this.ouvrirPanneau('journal');
     }
 
     // Faute de place, les plus anciens s’effacent : le dernier arrivé reste lisible en entier
@@ -207,6 +236,7 @@ export class Interface {
         b.append(el('small', null, this.dire(`✉ ${de}`)), el('strong', null, this.dire(objet)));
         b.addEventListener('click', () => { b.remove(); ouvrir(); });
         $('messages').append(b);
+        this.noter(`✉ ${this.dire(de)} : ${this.dire(objet)}`, 'sms');
         this.rangerMessages();
         setTimeout(() => b.remove(), 9000);
     }

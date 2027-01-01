@@ -88,6 +88,7 @@
             <button type="button" id="b-son" aria-label="Couper le son">🔊</button>
             <button type="button" id="b-reglages" aria-label="Réglages">⚙</button>
             <button type="button" id="b-courrier" aria-label="Messagerie">✉<em id="n-courrier" hidden></em></button>
+            <button type="button" id="b-cloche" aria-label="Les dernières notifications">🔔<em id="n-cloche" hidden></em></button>
             <button type="button" id="b-syndicat" aria-label="Le syndicat : bureau et élu·es">👥</button>
             <button type="button" id="b-plan" aria-label="Le plan de l’entreprise">🗺</button>
             <button type="button" id="b-vue" class="b-vue" aria-label="Changer de vue : plan ou 3D (V)">2D</button>
@@ -199,6 +200,15 @@
             <h3>Quelques dates</h3>
             <dl id="liste-dates"></dl>
             <p class="sous">L’entreprise Korvane Industries, la ville de Valmerande et les personnages sont fictifs. Les règles du jeu simplifient la réalité : en cas de situation réelle, rapproche-toi de ton syndicat, de l’union locale ou d’un défenseur syndical.</p>
+            <div class="f-boutons"><button type="button" class="principal" data-fermer>Fermer</button></div>
+        </div>
+    </div>
+
+    <div id="journal" class="voile" hidden>
+        <div class="carte large">
+            <h2>Notifications</h2>
+            <ul id="journal-liste"></ul>
+            <p id="journal-vide">Rien pour le moment.</p>
             <div class="f-boutons"><button type="button" class="principal" data-fermer>Fermer</button></div>
         </div>
     </div>

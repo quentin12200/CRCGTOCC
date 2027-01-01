@@ -154,6 +154,9 @@ kbd {
 .message.bien, .message.victoire { border-color: #62e39b; color: #c6ffdd; }
 .message.promesse { border-color: var(--jaune); color: #fff0bd; }
 .message.syndicat { border-color: var(--rouge); border-left-width: 5px; text-align: left; }
+#journal-liste { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 0 0 14px; }
+#journal-liste .message { animation: none; border-radius: 12px; font-size: 0.9rem; text-align: left; white-space: pre-line; }
+#journal-liste small { display: block; color: var(--doux); }
 @keyframes arrive { from { opacity: 0; transform: translateY(-8px); } }
 
 #fleche {
@@ -342,8 +345,8 @@ body.tactile .aide kbd { display: inline-block; }
     .outils { top: 66px; right: 4px; display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
     .outils button { width: 44px; height: 44px; }
     /* Entre les objectifs et les boutons */
-    /* Sous les objectifs, et sous les quatre rangées de boutons */
-    #messages { top: calc(max(var(--objectifs-bas, 240px), 254px) + 6px); bottom: 230px; width: 92vw; justify-content: flex-end; overflow: hidden; }
+    /* Sous les objectifs, et sous les cinq rangées de boutons */
+    #messages { top: calc(max(var(--objectifs-bas, 240px), 302px) + 6px); bottom: 230px; width: 92vw; justify-content: flex-end; overflow: hidden; }
     .message { font-size: 0.75rem; flex-shrink: 0; }
     #fleche { bottom: 190px; }
     #manche { width: 124px; height: 124px; }
@@ -353,6 +356,13 @@ body.tactile .aide kbd { display: inline-block; }
     #b-renforcer, #b-animer { font-size: 0.82rem; padding: 9px 12px; max-width: min(58vw, calc(100vw - 166px)); }
     .voile { padding: 8px; }
     .carte { padding: 15px 16px; }
+}
+/* Écran bas (petit téléphone, ou couché) : la cloche prend la place du son, qui reste dans le menu Pause */
+@media (max-height: 640px) {
+    .outils #b-son { display: none; }
+}
+@media (max-width: 640px) and (max-height: 640px) {
+    #messages { top: calc(max(var(--objectifs-bas, 240px), 254px) + 6px); }
 }
 @media (max-width: 360px) {
     /* Deux parcours l’un sur l’autre : plus serrés sur les tout petits écrans */
@@ -492,8 +502,8 @@ body.tactile .aide kbd { display: inline-block; }
 body.voix-devant .voile { padding-bottom: calc(var(--voix, 44px) + 16px + env(safe-area-inset-bottom)); }
 
 /* La messagerie */
-#b-courrier { position: relative; }
-#b-courrier em { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--rouge); font: 700 0.68rem/18px system-ui, sans-serif; font-style: normal; }
+#b-courrier, #b-cloche { position: relative; }
+#b-courrier em, #b-cloche em { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--rouge); font: 700 0.68rem/18px system-ui, sans-serif; font-style: normal; }
 #messages button.sms { pointer-events: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; border-color: #62e39b; border-radius: 14px; text-align: left; }
 #messages button.sms small { color: var(--doux); }
 #f-tableau .services { flex-wrap: nowrap; overflow-x: auto; }
