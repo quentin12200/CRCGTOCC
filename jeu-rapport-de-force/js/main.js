@@ -23,6 +23,7 @@ import { Son } from './son.js';
 import { reglages, memoriser, choisirVue, nommerBoutonsVue, tactile, modeste } from './reglages.js';
 import { creerManche } from './manche.js';
 import { chercherChemin } from './chemin.js';
+import { noterPartie, noterUneFois } from './activite.js';
 import { creerPlan, zoneSous, dansZone } from './plan.js';
 import { creerHote } from './hote.js';
 import { creerInvite } from './invite.js';
@@ -648,6 +649,7 @@ function demarrer() {
                     if (c === 'suite' && k + 1 < PROLOGUES[partie.role].length) return fiche(k + 1);
                     // L’ancienne partie n’est effacée qu’ici, une fois l’histoire quittée pour de bon
                     effacer();
+                    noterPartie(PERSO ? 'scenario' : 'entreprise', reglages.plan);
                     setTimeout(ouvrirNiveau1, 0);
                     return null;
                 }
@@ -1569,7 +1571,7 @@ function demarrer() {
             entendre: (texte, de) => parole.entendre(texte, de),
             partie: () => partie,
             remplacer: (p) => { partie = p; },
-            entrer: () => { entrer(); premiereImage = true; sonnerPrise(); }
+            entrer: () => { noterUneFois(code, 'plusieurs', reglages.plan); entrer(); premiereImage = true; sonnerPrise(); }
         });
     } else {
         hote = creerHote({
@@ -1578,7 +1580,8 @@ function demarrer() {
             partie: () => partie,
             // L’histoire finie, la partie est là pour de bon
             pret: () => etat.lance && ui.fiche?.genre !== 'histoire',
-            chefPres
+            chefPres,
+            accueilli: (invitation) => noterUneFois(invitation, 'hote', reglages.plan)
         });
         $('b-inviter').addEventListener('click', (e) => { e.currentTarget.blur(); hote.inviter(); });
         $('b-inviter-pause').addEventListener('click', () => { basculerPause(false); hote.inviter(); });

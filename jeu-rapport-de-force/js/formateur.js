@@ -2,24 +2,28 @@
 import { ouvrirFirebase, FORMATEUR, SUIVI } from './firebase.js';
 import { NIVEAUX } from './donnees.js';
 import { ROLES } from './roles.js';
+import { resumer } from './activite.js';
 
 const $ = (id) => document.getElementById(id);
 const RESULTATS = { victoire: 'Victoire', compromis: 'Compromis', essoufflement: 'Essoufflement' };
 const dire = (texte) => { $('f-etat').textContent = texte; };
 let arreter = null;
+let fiches = [], activites = new Map(), sansParties = false;
 
 // Tout est posé comme du texte : ce qu'une personne a écrit ne s'exécute jamais ici
-function remplir(fiches) {
+function remplir() {
     const corps = document.querySelector('tbody');
     corps.replaceChildren(...fiches.map((f) => {
         const ligne = document.createElement('tr');
         const quand = f.maj?.toDate ? f.maj.toDate().toLocaleDateString('fr-FR') : '';
-        for (const valeur of [f.prenom, f.email, ROLES[f.role]?.nom || f.role, `${f.etape} — ${NIVEAUX[f.etape]?.titre || ''}`, RESULTATS[f.resultat] || '—', `${f.rapport} %`, quand]) {
+        const r = resumer(activites.get(f.uid));
+        for (const valeur of [f.prenom, f.email, ROLES[f.role]?.nom || f.role, `${f.etape} — ${NIVEAUX[f.etape]?.titre || ''}`, RESULTATS[f.resultat] || '—', `${f.rapport} %`, r.parties, r.modes, r.dernier, quand]) {
             ligne.insertCell().textContent = valeur;
         }
         return ligne;
     }));
-    dire(fiches.length ? `${fiches.length} personne${fiches.length > 1 ? 's' : ''} avec un compte.` : 'Personne n’a encore de compte.');
+    const compte = fiches.length ? `${fiches.length} personne${fiches.length > 1 ? 's' : ''} avec un compte.` : 'Personne n’a encore de compte.';
+    dire(sansParties ? `${compte} Les parties et les modes ne s’affichent pas : publiez les nouvelles règles Firebase (fichier firestore.rules).` : compte);
 }
 
 // La fenêtre Google fermée par la personne ne mérite pas de message
@@ -37,15 +41,23 @@ ouvrirFirebase().then(({ auth, base, firebase }) => {
         const formateur = !!user && [FORMATEUR, SUIVI].includes(user.uid);
         arreter?.();
         arreter = null;
-        remplir([]);
+        fiches = [];
+        activites = new Map();
+        sansParties = false;
+        remplir();
         $('f-connexion').hidden = formateur;
         $('f-suivi').hidden = !formateur;
         // On dit quelle adresse est connectée : avec Google, on se trompe facilement de compte
         if (!formateur) { dire(user ? `Vous êtes connecté avec ${user.email}. Cette page est réservée au compte formateur. Identifiant de ce compte : ${user.uid}` : ''); return; }
         dire('Chargement…');
-        arreter = base.collection('joueurs').orderBy('maj', 'desc').onSnapshot(
-            (photo) => remplir(photo.docs.map((d) => d.data())),
+        const lesFiches = base.collection('joueurs').orderBy('maj', 'desc').onSnapshot(
+            (photo) => { fiches = photo.docs.map((d) => ({ ...d.data(), uid: d.id })); remplir(); },
             () => dire('Lecture refusée : les règles Firebase sont-elles publiées ?'));
+        // Les parties lancées sont à part : refusées, le reste du tableau s’affiche quand même
+        const lesParties = base.collection('activites').onSnapshot(
+            (photo) => { activites = new Map(photo.docs.map((d) => [d.id, d.data()])); sansParties = false; remplir(); },
+            () => { sansParties = true; remplir(); });
+        arreter = () => { lesFiches(); lesParties(); };
     });
     $('f-connexion').addEventListener('submit', async (e) => {
         e.preventDefault();

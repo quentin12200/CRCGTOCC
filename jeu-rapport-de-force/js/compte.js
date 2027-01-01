@@ -2,12 +2,11 @@
 // et le formateur peut la voir. Rien n'est enregistré avant l'accord, et tout s'efface en un geste.
 import { ficheJoueur, aDecouvrir } from './fiche.js';
 import { ouvrirFirebase } from './firebase.js';
+import { DEJA, dejaVenu } from './activite.js';
 import { CASES, fusionner, lireIci, ecrireIci, sansNoms, dernierCompte, derniereMarque, noterCompte, oublierCompte, marqueDe } from './nuage.js';
 
 const $ = (id) => document.getElementById(id);
-const DEJA = 'rapport-de-force-compte'; // « on s'est déjà connecté ici » : on reprend la connexion au retour
 const note = (oui) => { try { oui ? localStorage.setItem(DEJA, '1') : localStorage.removeItem(DEJA); } catch { /* stockage indisponible */ } };
-const dejaVenu = () => { try { return !!localStorage.getItem(DEJA); } catch { return false; } };
 
 const ERREURS = {
     'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse : touche « Se connecter ».',
@@ -214,6 +213,8 @@ export function brancherCompte({ ui, partie, repris }) {
             await document_('sauvegardes').delete();
             await document_('joueurs').delete();
             await document_('signaux').delete();
+            // Refusé : les règles de ce compte des parties ne sont pas publiées, donc rien n'y a été écrit
+            await document_('activites').delete().catch((e) => { if (e.code !== 'permission-denied') throw e; });
             oublierCompte(); // la partie restée sur l'appareil ne sera pas prise pour celle d'un autre
             try {
                 await auth.currentUser.delete();
