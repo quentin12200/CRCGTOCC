@@ -7,7 +7,6 @@ import { allure, pose, creerTroupe } from './bonhomme.js';
 import { PARKING } from './parking.js';
 import { dessinerFlaques } from './flaques.js';
 import { dessinerSolBrillant, dessinerEclats, dessinerHalos } from './brillance.js';
-import { reglages } from './reglages.js';
 import { dessinerObjet, dessinerSol, dessinerArbre, dessinerHerbe, quoiEst, choisirLieu, ANIMES } from './decor.js';
 
 choisirLieu(PERSO?.decor);
@@ -80,7 +79,7 @@ const DECOR = [...Array(70)].map((_, i) => {
         : cote === 2 ? [USINE.x0 + a * 116, USINE.z1 + 4 + (i % 2) * 3] : [(a < 0.5 ? -56 + a * 90 : 20 + (a - 0.5) * 80), 12 - (i % 3) * 3];
 });
 
-export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, partie, etat, clic }) {
+export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, partie, etat, clic, reflets = () => true }) {
     let g = canvas.getContext('2d', { alpha: false }); // le fond par carreaux la remplace le temps de peindre un carreau
     let l = 1, h = 1, dpr = 1, zoom = 0, cx = 0, cz = 70, decalage = { x: 0, z: 0 };
     const zoomMin = () => Math.min(l / (USINE.x1 - USINE.x0), h / (USINE.z1 - USINE.z0 + 16));
@@ -335,7 +334,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
             if (appel.has(z.id)) rect(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3, `rgba(255,208,0,${0.18 + 0.4 * cligne(t)})`, 1.2);
         }
         objets(true, t);
-        if (reglages.reflets) {
+        if (reflets()) {
             const perso = (a, x, y) => troupe.dessiner(g, allureDe(a), pose(a, t), x, y, hauteur(a), dpr);
             const haut = inverse(0, 0), bas = inverse(l, h);
             const vus = monde.colliders.filter((c) => c.x1 >= haut.x - 3 && c.x0 <= bas.x + 3 && c.z1 >= haut.z - 3 && c.z0 <= bas.z + 5);
