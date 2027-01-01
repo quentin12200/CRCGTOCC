@@ -89,7 +89,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
     window.addEventListener('resize', taille);
 
     // La hauteur est étirée à la taille des personnages : bulles et noms restent au-dessus des têtes
-    const projeter = (x, y, z) => ({ x: (x - cx) * zoom + l / 2, y: (z - cz) * zoom + h / 2 - y * zoom * 1.25 });
+    const projeter = (x, y, z) => ({ x: (x - cx) * zoom + l / 2, y: (z - cz) * zoom + h / 2 - y * zoom * 1.35 });
     const inverse = (px, py) => ({ x: (px - l / 2) / zoom + cx, z: (py - h / 2) / zoom + cz });
 
     // La vue suit Rémi de près ; dézoomée, elle montre toute l’usine
@@ -234,7 +234,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
     function bonhomme(a, t) {
         const p = projeter(a.x, 0, a.z);
         const moi = a.type === 'joueur' || a.type === 'camarade';
-        const u = Math.max(11, zoom * 1.9) * (moi ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
+        const u = Math.max(12, zoom * 2.05) * (moi ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
         if (p.x < -u * 1.5 || p.x > l + u * 1.5 || p.y < -u || p.y > h + u * 2) return;
         g.fillStyle = 'rgba(0,0,0,0.22)';
         g.beginPath(); g.ellipse(p.x, p.y, u * 0.36, u * 0.13, 0, 0, 7); g.fill();
