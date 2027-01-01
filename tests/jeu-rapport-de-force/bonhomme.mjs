@@ -26,11 +26,19 @@ verifier(!moi.barbe && !moi.lunettes && moi.femme && moi.chasuble && moi.couleur
 
 const p = (plus, t = 1) => pose(agent(1, plus), t);
 verifier(p({ yaw: 0 }).face === 'avant' && p({ yaw: Math.PI }).face === 'dos' && p({ yaw: Math.PI / 2 }).face === 'droite' && p({ yaw: -Math.PI / 2 }).face === 'gauche', 'on le voit de face, de dos ou de profil selon où il va');
-const pas = [0, 1.6, 3.2, 4.8].map((phase) => p({ marche: 1, phase }));
-verifier(pas.every((x) => x.geste === 'marche') && new Set(pas.map((x) => x.image)).size === 4, 'la marche a quatre temps');
+const pas = [...Array(8)].map((_, k) => p({ marche: 1, phase: k * Math.PI / 4 + 0.1 }));
+verifier(pas.every((x) => x.geste === 'marche') && new Set(pas.map((x) => x.image)).size === 8, 'la marche a huit temps, plus souple');
 verifier(p({ poing: 1 }).geste === 'poing' && p({ travail: 1 }).geste === 'travail' && p({}).geste === 'debout', 'poing levé, travail au poste, ou debout');
 const debout = new Set([...Array(200)].map((_, k) => p({}, k * 0.05).image));
 verifier(debout.size === 3, 'au repos, il respire et cligne des yeux');
+
+// Les métiers se reconnaissent à ce qu'on tient, et les visages disent l'humeur
+const outils = (zone, perso) => new Set([...Array(40)].map((_, i) => allure(agent(i), { zone, perso }).outil));
+verifier(outils('logistique').has('carton') && outils('maintenance').has('cle') && outils('nettoyage').has('balai') && outils('bureaux').has('dossier') && outils('gardiennage').has('lampe'), 'chaque métier a son outil : carton, clé, balai, dossier, lampe');
+verifier([...outils('logistique', { entreprise: 'Santéval' })].join() === '', 'pas d’outil d’usine dans un autre scénario');
+verifier(allure(agent(2, { chasuble: true }), { zone: 'montage' }).outil === null, 'en chasuble, on a les mains libres');
+const humeurs = [allure(agent(1, { chasuble: true }), {}).humeur, allure(agent(1, { type: 'chef', modele: 'M_Suit' }), {}).humeur];
+verifier(humeurs.join() === 'joie,severe' && new Set(foule.map((x) => x.humeur)).size >= 2, `les visages disent l’humeur (${humeurs.join(', ')}, et les autres ne se ressemblent pas)`);
 
 console.log(echecs ? `${echecs} en échec` : 'Tout passe.');
 process.exit(echecs ? 1 : 0);

@@ -47,7 +47,7 @@ export function chantier(scene, monde, rng, coupe) {
         scene, monde, coupe,
         decor: new Lot(), lueurs: new Lot(), haut: new Lot(), hautLueurs: new Lot(), vitres: new Lot(),
         animes: new THREE.Group(),
-        solide: (x0, x1, z0, z1) => monde.colliders.push({ x0, x1, z0, z1, h: 2.2 }),
+        solide: (x0, x1, z0, z1, quoi, teinte) => monde.colliders.push({ x0, x1, z0, z1, h: 2.2, quoi, teinte }),
         entre: (a, b) => a + rng() * (b - a),
         ecriteau(texte, x, y, z, { fond = '#2b3040', couleur = '#f4efe2', taille = 0.32, rot = 0 } = {}) {
             const p = panneau(texte, { couleur, fond, lueur: false, taille });

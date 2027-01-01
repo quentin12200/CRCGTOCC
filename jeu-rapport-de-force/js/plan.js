@@ -4,6 +4,8 @@
 
 import { PERSO, traduire } from './perso.js';
 import { allure, pose, creerTroupe } from './bonhomme.js';
+import { dessinerObjet, dessinerSol, dessinerArbre, dessinerHerbe, quoiEst, ANIMES } from './decor.js';
+import { creerFond, creerVivants } from './fond.js';
 import { ZONES } from './donnees.js';
 import { AUTRES_OS } from './campagne.js';
 
@@ -73,7 +75,7 @@ const DECOR = [...Array(70)].map((_, i) => {
 });
 
 export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, partie, etat, clic }) {
-    const g = canvas.getContext('2d');
+    let g = canvas.getContext('2d', { alpha: false }); // le fond par carreaux la remplace le temps de peindre un carreau
     let l = 1, h = 1, dpr = 1, zoom = 0, cx = 0, cz = 70, decalage = { x: 0, z: 0 };
     const zoomMin = () => Math.min(l / (USINE.x1 - USINE.x0), h / (USINE.z1 - USINE.z0 + 16));
     const borner = (z) => Math.max(zoomMin(), Math.min(34, z));
@@ -89,7 +91,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
     window.addEventListener('resize', taille);
 
     // La hauteur est étirée à la taille des personnages : bulles et noms restent au-dessus des têtes
-    const projeter = (x, y, z) => ({ x: (x - cx) * zoom + l / 2, y: (z - cz) * zoom + h / 2 - y * zoom * 1.25 });
+    const projeter = (x, y, z) => ({ x: (x - cx) * zoom + l / 2, y: (z - cz) * zoom + h / 2 - y * zoom * 1.35 });
     const inverse = (px, py) => ({ x: (px - l / 2) / zoom + cx, z: (py - h / 2) / zoom + cz });
 
     // La vue suit Rémi de près ; dézoomée, elle montre toute l’usine
@@ -206,15 +208,24 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         g.fillStyle = couleur;
         g.fillText(traduire(texte), p.x, p.y);
     };
-    function arbre(x, z) {
+    function arbre(x, z, n) {
         const p = projeter(x, 0, z), r = 1.7 * zoom;
         if (p.x < -r * 2 || p.x > l + r * 2 || p.y < -r * 2 || p.y > h + r * 2) return;
-        g.fillStyle = 'rgba(0,0,0,0.18)';
-        g.beginPath(); g.ellipse(p.x, p.y + r * 0.35, r, r * 0.45, 0, 0, 7); g.fill();
-        g.fillStyle = '#3e8a46';
-        g.beginPath(); g.arc(p.x, p.y - r * 0.4, r, 0, 7); g.fill();
-        g.fillStyle = '#58ab55';
-        g.beginPath(); g.arc(p.x - r * 0.25, p.y - r * 0.65, r * 0.62, 0, 7); g.fill();
+        dessinerArbre(g, p.x, p.y, r, n);
+    }
+    // La place d'un rectangle de la ville sur l'écran
+    const aLEcran = (x0, z0, x1, z1) => ({ x: (x0 - cx) * zoom + l / 2, y: (z0 - cz) * zoom + h / 2, l: (x1 - x0) * zoom, h: (z1 - z0) * zoom });
+    // Des fleurs et des touffes dans l'herbe, une par carreau de 7 m, hors de l'usine et de la route
+    function herbe(haut, bas) {
+        for (let i = Math.floor(haut.x / 7) - 1; i <= bas.x / 7; i++) {
+            for (let j = Math.floor(haut.z / 7) - 1; j <= bas.z / 7 + 1; j++) {
+                const n = Math.abs(i * 31 + j * 57);
+                const x = i * 7 + (n % 13) / 2.6, z = j * 7 + (n % 11) / 2.2;
+                if (Math.abs(x) < 9 || (x > USINE.x0 - 2 && x < USINE.x1 + 2 && z > USINE.z0 - 2 && z < USINE.z1 + 2)) continue;
+                const q = projeter(x, 0, z);
+                dessinerHerbe(g, q.x, q.y, zoom, n);
+            }
+        }
     }
 
     const PEAUX = ['#f2c9a0', '#d9a066', '#a86f46', '#f7d7b5']; // les choix d’une partie sur mesure
@@ -234,7 +245,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
     function bonhomme(a, t) {
         const p = projeter(a.x, 0, a.z);
         const moi = a.type === 'joueur' || a.type === 'camarade';
-        const u = Math.max(11, zoom * 1.9) * (moi ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
+        const u = Math.max(12, zoom * 2.05) * (moi ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
         if (p.x < -u * 1.5 || p.x > l + u * 1.5 || p.y < -u || p.y > h + u * 2) return;
         g.fillStyle = 'rgba(0,0,0,0.22)';
         g.beginPath(); g.ellipse(p.x, p.y, u * 0.36, u * 0.13, 0, 0, 7); g.fill();
@@ -250,44 +261,58 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
 
     const cligne = (t) => 0.5 + 0.5 * Math.sin(t * 5);
 
+    // Les murs, les machines, les immeubles : ce sont les obstacles de la ville, dessinés du fond vers l’avant
+    const pied = (c) => (quoiEst(c) === 'mur' || quoiEst(c) === 'grille' ? c.z0 : c.z1);
+    function objets(animes, t) {
+        const haut = inverse(0, 0), bas = inverse(l, h);
+        const vus = monde.colliders.filter((c) => ANIMES.has(quoiEst(c)) === animes && c.x1 >= haut.x - 2 && c.x0 <= bas.x + 2 && c.z1 >= haut.z - 3 && c.z0 <= bas.z + 4);
+        for (const c of vus.sort((a, b) => pied(a) - pied(b))) {
+            if (animes) vivants.dessiner(g, c, aLEcran(c.x0, c.z0, c.x1, c.z1), zoom, t, dpr);
+            else dessinerObjet(g, c, aLEcran(c.x0, c.z0, c.x1, c.z1), zoom, t);
+        }
+    }
+
+    // Tout ce qui ne bouge pas : l’herbe, la route vers la ville, la cour de l’usine, le décor, les arbres
+    function peindreFond(ctx, x0, z0, cote) {
+        const avant = [g, cx, cz, l, h];
+        [g, cx, cz, l, h] = [ctx, x0 + cote / 2 / zoom, z0 + cote / 2 / zoom, cote, cote];
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const haut = inverse(0, 0), bas = inverse(l, h);
+        g.fillStyle = '#8fd17a';
+        g.fillRect(0, 0, l, h);
+        rect(-78, -255, 78, 14, '#a9d98f');
+        herbe(haut, bas);
+        rect(-9.6, -255, 9.6, 16, '#c9c3b2');
+        rect(-7, -255, 7, 16, '#8d909c');
+        for (let z = -250; z < 14; z += 8) rect(-0.3, z, 0.3, z + 3.5, '#f4f1e4', 0.15);
+        for (let x = -6; x < 6; x += 1.8) rect(x, 10.5, x + 0.9, 13.5, '#f4f1e4', 0.15);
+        rect(USINE.x0, USINE.z0, USINE.x1, USINE.z1, '#d9d4c6', 3);
+        rect(-3.5, USINE.z0, 3.5, USINE.z1, '#c9c3b2');
+        for (const z of ZONES) {
+            const e = EMPRISES[z.id];
+            if (e.x1 < haut.x || e.x0 > bas.x || e.z1 < haut.z || e.z0 > bas.z) continue;
+            rect(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3, e.sol, 1.2);
+            dessinerSol(g, z.id, aLEcran(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3), zoom);
+        }
+        objets(false, 0);
+        DECOR.forEach(([x, z], n) => arbre(x, z, n));
+        [g, cx, cz, l, h] = avant;
+    }
+    const fond = creerFond({ peindre: peindreFond });
+    const vivants = creerVivants({ dessiner: dessinerObjet });
+
     function dessiner({ t, dt, destination, cible, lieuIncident }) {
         const p = partie();
         cadrer(dt);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        // L’herbe, la route vers la ville, la cour de l’usine
-        g.fillStyle = '#8fd17a';
-        g.fillRect(0, 0, l, h);
-        rect(-78, -255, 78, 14, '#a9d98f');
-        rect(-7, -255, 7, 16, '#8d909c');
-        for (let z = -250; z < 14; z += 8) rect(-0.3, z, 0.3, z + 3.5, '#f4f1e4');
-        rect(USINE.x0, USINE.z0, USINE.x1, USINE.z1, '#d9d4c6', 3);
-        rect(-3.5, USINE.z0, 3.5, USINE.z1, '#c9c3b2');
-
+        // Le fond, peint une fois pour toutes ; par-dessus, ce qui clignote et ce qui bouge
+        fond.dessiner(g, { cx, cz, zoom, l, h, dpr, version: monde.colliders.length }, performance.now());
         const appel = zonesAppel(p, lieuIncident);
         for (const z of ZONES) {
             const e = EMPRISES[z.id];
-            rect(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3, e.sol, 1.2);
-            // Un carrelage discret
-            g.strokeStyle = 'rgba(255,255,255,0.35)';
-            g.lineWidth = 1;
-            for (let x = e.x0 + 4; x < e.x1; x += 4) {
-                const a = projeter(x, 0, e.z0 + 0.6), b = projeter(x, 0, e.z1 - 0.6);
-                g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-            }
             if (appel.has(z.id)) rect(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3, `rgba(255,208,0,${0.18 + 0.4 * cligne(t)})`, 1.2);
         }
-
-        // Les murs, les machines, les immeubles : ce sont les obstacles de la ville, vus de dessus
-        const haut = inverse(0, 0), bas = inverse(l, h);
-        for (const c of monde.colliders) {
-            if (c.x1 < haut.x || c.x0 > bas.x || c.z1 < haut.z || c.z0 > bas.z + 8) continue;
-            const grand = c.x1 - c.x0 > 6 && c.z1 - c.z0 > 6 && c.h > 3;
-            const relief = Math.min(1.1, (c.h || 1.2) * 0.22);
-            rect(c.x0, c.z0, c.x1, c.z1, grand ? '#7d6a8f' : '#6d6f82', 0.2);
-            rect(c.x0, c.z0 - relief, c.x1, c.z1 - relief, grand ? '#d9806a' : c.h > 3 ? '#efe7d6' : '#8fa3bf', 0.3);
-            if (grand) rect(c.x0 + 0.8, c.z0 - relief + 0.8, c.x1 - 0.8, c.z1 - relief - 0.8, '#e8957c', 0.3);
-        }
-        for (const [x, z] of DECOR) arbre(x, z);
+        objets(true, t);
 
         // Les chefs entendent autour d’eux tant que la CGT est peu nombreuse
         if (p.sousSurveillance) {

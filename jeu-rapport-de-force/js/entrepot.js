@@ -71,7 +71,7 @@ export function construireEntrepot(scene, monde, rng, coupe) {
                 lot.boite(x + entre(-0.15, 0.15), y + 0.05 + h / 2, z, entre(1, 1.4), h, entre(0.65, 0.9), cartons[Math.floor(rng() * 4)], entre(-0.08, 0.08));
             }
         }
-        solide(x - 0.95, x + 0.95, z0 - 0.1, z1 + 0.1);
+        solide(x - 0.95, x + 0.95, z0 - 0.1, z1 + 0.1, 'rayonnage');
     }
     rayonnage(15, 68, 78);
     rayonnage(23.5, 68, 78);
@@ -96,7 +96,7 @@ export function construireEntrepot(scene, monde, rng, coupe) {
     decor.cylindre(37.6, 1.6, T.z + 0.9, 0.06, 0.06, 3.2, ACIER, 6);
     ecriteau('140 COLIS / H', 37.6, 3.1, T.z + 0.9, { fond: '#111418', couleur: '#ff5a4a', taille: 0.42 });
     ecriteau('PRÉPARATION', 25, 2.6, T.z + 0.7, {});
-    solide(T.x0 - 0.2, T.x1 + 0.2, T.z - 0.6, T.z + 0.75);
+    solide(T.x0 - 0.2, T.x1 + 0.2, T.z - 0.6, T.z + 0.75, 'convoyeur');
     const NC = 9;
     const carton = new THREE.BoxGeometry(0.62, 0.46, 0.6);
     const colis = new THREE.InstancedMesh(carton, new THREE.MeshStandardMaterial({ roughness: 0.85 }), NC);
@@ -110,7 +110,7 @@ export function construireEntrepot(scene, monde, rng, coupe) {
     function palette(x, z, niveaux) {
         decor.boite(x, 0.09, z, 1.3, 0.16, 1.2, '#9a7445');
         for (let k = 0; k < niveaux; k++) decor.boite(x + entre(-0.05, 0.05), 0.42 + k * 0.5, z, 1.15, 0.46, 1.05, cartons[(k + 1) % 4], entre(-0.06, 0.06));
-        solide(x - 0.7, x + 0.7, z - 0.65, z + 0.65);
+        solide(x - 0.7, x + 0.7, z - 0.65, z + 0.65, 'palette');
     }
     palette(46.8, 96.4, 3); palette(48.6, 96.8, 2); palette(51.6, 75, 2); palette(51.8, 100.8, 3); palette(16, 101.5, 2);
     decor.boite(43.4, 0.16, 95.6, 1.5, 0.12, 0.75, '#c5121f');
@@ -134,7 +134,7 @@ export function construireEntrepot(scene, monde, rng, coupe) {
     plateau.add(pile, film);
     plateau.position.set(F.x, 0.22, F.z);
     animes.add(plateau);
-    solide(F.x - 1.7, F.x + 1.2, F.z - 1.2, F.z + 1.2);
+    solide(F.x - 1.7, F.x + 1.2, F.z - 1.2, F.z + 1.2, 'filmeuse');
     decor.cylindre(17.2, 0.9, 93.4, 0.05, 0.05, 1.8, ACIER, 6);
     const prime = feuille('PRIME : CDI SEULS', { w: 0.9, h: 1.15 });
     prime.position.set(17.2, 2.1, 93.46);
@@ -146,7 +146,7 @@ export function construireEntrepot(scene, monde, rng, coupe) {
     decor.boite(14.2, 0.8, 101.6, 2.4, 0.1, 1.1, '#8f6a40');
     decor.boite(13.4, 1.15, 101.6, 0.08, 0.55, 0.8, SOMBRE);
     lueurs.boite(13.46, 1.15, 101.6, 0.02, 0.46, 0.7, new THREE.Color(0.3, 1.1, 1.8));
-    solide(12.9, 15.5, 101, 102.2);
+    solide(12.9, 15.5, 101, 102.2, 'bureau');
 
     // ----- Le chariot qui fait ses allers-retours -----
     const lotC = new Lot();

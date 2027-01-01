@@ -231,7 +231,8 @@ export function construireMonde(scene, graine = 7) {
     const choix = (l) => l[Math.floor(rng() * l.length)];
 
     const colliders = [];
-    const solide = (x0, x1, z0, z1, h = 0) => colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h });
+    // quoi et teinte servent à la vue plan, pour dessiner l'objet
+    const solide = (x0, x1, z0, z1, h = 0, quoi, teinte) => colliders.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h, quoi, teinte });
 
     const decor = new Lot();    // objets mats
     const toits = new Lot();
@@ -313,7 +314,7 @@ export function construireMonde(scene, graine = 7) {
         }
         if (rng() < 0.55) decor.boite(cx, 3.6, cz, w + 0.45, 0.22, d + 0.45, couleur.clone().multiplyScalar(0.7));
         if (vitrine) devanture(x0, x1, z0, z1, vitrine, couleur);
-        if (solidite) solide(x0, x1, z0, z1, h);
+        if (solidite) solide(x0, x1, z0, z1, h, 'immeuble', `#${couleur.getHexString()}`);
     }
 
     // Rez-de-chaussée commerçant tourné vers l'avenue (cote : +1 = façade à l'est, -1 = à l'ouest)
@@ -433,7 +434,7 @@ export function construireMonde(scene, graine = 7) {
     lueurs.cylindre(-22, 0.82, -224, 4.4, 4.4, 0.06, new THREE.Color(0.1, 0.45, 0.7), 28);
     decor.cylindre(-22, 1.8, -224, 0.5, 0.8, 2.6, '#b9ae99');
     decor.cylindre(-22, 3.2, -224, 1.6, 0.6, 0.5, '#b9ae99', 16);
-    solide(-27, -17, -229, -219);
+    solide(-27, -17, -229, -219, 0, 'fontaine');
     halos.push({ x: -22, y: 3.8, z: -224, couleur: new THREE.Color('#7fd4ff'), taille: 3 });
 
     // ----- Marché -----
@@ -445,7 +446,7 @@ export function construireMonde(scene, graine = 7) {
         decor.boite(x, 2.85, z, 3.6, 0.14, 2.2, bache);
         for (let k = 0; k < 12; k++) decor.boite(x + entre(-1.4, 1.4), 1.2, z + entre(-0.5, 0.5), 0.3, 0.22, 0.3, choix(['#e67e22', '#c0392b', '#f1c40f', '#7dbb4b']));
         lueurs.boite(x, 2.6, z, 2.4, 0.06, 0.06, new THREE.Color(2.2, 1.7, 0.9));
-        solide(x - 1.7, x + 1.7, z - 0.8, z + 0.8);
+        solide(x - 1.7, x + 1.7, z - 0.8, z + 0.8, 0, 'etal');
     }
     const marche = panneau('MARCHÉ', { couleur: '#fff06a', taille: 1.4 });
     marche.position.set(-24, 5, -112);
@@ -457,7 +458,7 @@ export function construireMonde(scene, graine = 7) {
         const w = Math.abs(x1 - x0) || ep, d = Math.abs(z1 - z0) || ep;
         decor.boite((x0 + x1) / 2, h / 2, (z0 + z1) / 2, w, h, d, couleur);
         decor.boite((x0 + x1) / 2, h + 0.08, (z0 + z1) / 2, w + 0.1, 0.16, d + 0.1, '#e0a92e');
-        solide((x0 + x1) / 2 - w / 2, (x0 + x1) / 2 + w / 2, (z0 + z1) / 2 - d / 2, (z0 + z1) / 2 + d / 2);
+        solide((x0 + x1) / 2 - w / 2, (x0 + x1) / 2 + w / 2, (z0 + z1) / 2 - d / 2, (z0 + z1) / 2 + d / 2, 0, 'mur');
     }
     // Clôture du site
     function grille(x0, z0, x1, z1) {
@@ -465,12 +466,12 @@ export function construireMonde(scene, graine = 7) {
         for (let i = 0; i <= n; i++) decor.cylindre(x0 + (x1 - x0) * i / n, 1.1, z0 + (z1 - z0) * i / n, 0.05, 0.05, 2.2, '#2c3038', 5);
         const horizontal = Math.abs(x1 - x0) > Math.abs(z1 - z0);
         for (const y of [0.5, 1.9]) decor.boite((x0 + x1) / 2, y, (z0 + z1) / 2, horizontal ? long : 0.09, 0.09, horizontal ? 0.09 : long, '#2c3038');
-        solide(x0 - 0.2, x1 + 0.2, z0 - 0.2, z1 + 0.2);
+        solide(x0 - 0.2, x1 + 0.2, z0 - 0.2, z1 + 0.2, 0, 'grille');
     }
     grille(-62, 20, -9, 20); grille(9, 20, 62, 20);
     grille(-62, 20, -62, 116); grille(62, 20, 62, 76); grille(62, 96, 62, 116); grille(-62, 116, 62, 116);
     // Portail
-    for (const x of [-9, 9]) { decor.boite(x, 3.4, 20, 1.2, 6.8, 1.2, '#4b515c'); solide(x - 0.6, x + 0.6, 19.4, 20.6); halos.push({ x, y: 7.2, z: 20, couleur: new THREE.Color('#ffd9a0'), taille: 2.2 }); }
+    for (const x of [-9, 9]) { decor.boite(x, 3.4, 20, 1.2, 6.8, 1.2, '#4b515c'); solide(x - 0.6, x + 0.6, 19.4, 20.6, 0, 'poteau'); halos.push({ x, y: 7.2, z: 20, couleur: new THREE.Color('#ffd9a0'), taille: 2.2 }); }
     decor.boite(0, 6.6, 20, 19, 1.7, 0.5, '#20232b');
     const nomUsine = panneau('KORVANE INDUSTRIES', { couleur: '#31d6ff', taille: 1.25 });
     nomUsine.position.set(0, 6.6, 19.68);
@@ -481,7 +482,7 @@ export function construireMonde(scene, graine = 7) {
     // Guérite
     decor.boite(11.6, 1.4, 23, 3, 2.8, 2.6, '#c9cbd1');
     lueurs.boite(11.6, 1.7, 21.66, 2.2, 1, 0.06, new THREE.Color(1.2, 1.1, 0.8));
-    solide(10.1, 13.1, 21.7, 24.3);
+    solide(10.1, 13.1, 21.7, 24.3, 0, 'guerite');
 
     // Atelier de montage : les murs bas ici, l'intérieur est construit dans atelier.js
     mur(-50, 104, -8, 104); mur(-50, 66, -50, 104);
@@ -514,7 +515,7 @@ export function construireMonde(scene, graine = 7) {
             enseignes.add(p);
         }
         const c = Math.abs(Math.cos(rot)), s = Math.abs(Math.sin(rot));
-        solide(x - (c * 1.4 + s * 4.2), x + (c * 1.4 + s * 4.2), z - (s * 1.4 + c * 4.2), z + (s * 1.4 + c * 4.2));
+        solide(x - (c * 1.4 + s * 4.2), x + (c * 1.4 + s * 4.2), z - (s * 1.4 + c * 4.2), z + (s * 1.4 + c * 4.2), 0, 'camion', couleur);
     }
     camion(49.6, 92, Math.PI / 2, '#24508f', 'KORVANE');
     camion(56, 70, 0, '#b3262e', 'KORVANE');
@@ -559,7 +560,7 @@ export function construireMonde(scene, graine = 7) {
         lueurs.boite(x, 26.4, 134, 0.4, 0.4, 0.4, new THREE.Color(4, 0.3, 0.3));
         fumees.push({ x, y: 27, z: 134 });
     }
-    solide(-62, 62, 116, 135);
+    solide(-62, 62, 116, 135, 0, 'immeuble', '#8f97a8');
 
     // Mâts des projecteurs
     const mats = [[-56, 108], [0, 110], [56, 108]];
@@ -568,7 +569,7 @@ export function construireMonde(scene, graine = 7) {
         decor.boite(x, 14.2, z, 2.2, 0.7, 0.6, '#22252c');
         lueurs.boite(x, 14.2, z - 0.33, 1.8, 0.45, 0.06, new THREE.Color(4, 3.8, 3.2));
         halos.push({ x, y: 14.2, z: z - 0.6, couleur: new THREE.Color('#fff2d0'), taille: 4.5 });
-        solide(x - 0.3, x + 0.3, z - 0.3, z + 0.3);
+        solide(x - 0.3, x + 0.3, z - 0.3, z + 0.3, 0, 'poteau');
     }
 
     // ----- Mobilier urbain -----
@@ -585,7 +586,7 @@ export function construireMonde(scene, graine = 7) {
         const src = { x: x + sens * 0.85, y: 4.9, z, couleur: new THREE.Color('#ffc978'), force: 1 };
         sources.push(src);
         halos.push({ x: src.x, y: 5, z, couleur: src.couleur, taille: 2.6 });
-        solide(x - 0.15, x + 0.15, z - 0.15, z + 0.15);
+        solide(x - 0.15, x + 0.15, z - 0.15, z + 0.15, 0, 'poteau');
     }
     for (let z = 4; z > -194; z -= 11) {
         for (const x of [-11.2, 11.2]) {
@@ -618,7 +619,7 @@ export function construireMonde(scene, graine = 7) {
         const m = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
         for (const geo of g.geos) { geo.applyMatrix4(m); decor.geos.push(geo); }
         const c = Math.abs(Math.cos(rot)), s = Math.abs(Math.sin(rot));
-        solide(x - (c * 0.95 + s * 2), x + (c * 0.95 + s * 2), z - (s * 0.95 + c * 2), z + (s * 0.95 + c * 2));
+        solide(x - (c * 0.95 + s * 2), x + (c * 0.95 + s * 2), z - (s * 0.95 + c * 2), z + (s * 0.95 + c * 2), 0, 'voiture', teinte);
     }
     for (const c of CARREFOURS.slice(0, 3)) {
         for (let x = 18; x < 74; x += entre(6, 13)) { if (rng() < 0.7) voiture(x, c + 3.6, Math.PI / 2); if (rng() < 0.6) voiture(-x, c - 3.6, -Math.PI / 2); }
@@ -631,7 +632,7 @@ export function construireMonde(scene, graine = 7) {
         const p = panneau(texte, { couleur: '#ffffff', fond: '#1d4f91', lueur: false, taille: 0.55 });
         p.position.set(x, 3.2, z);
         enseignes.add(p);
-        solide(x - 0.1, x + 0.1, z - 0.1, z + 0.1);
+        solide(x - 0.1, x + 0.1, z - 0.1, z + 0.1, 0, 'poteau');
     }
 
     // ----- Matériaux et maillages -----
