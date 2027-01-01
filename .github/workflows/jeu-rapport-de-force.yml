@@ -48,6 +48,9 @@ jobs:
       - name: Installer sur le téléphone
         run: node installer.mjs
         working-directory: tests/jeu-rapport-de-force
+      - name: La cloche des notifications
+        run: node cloche.mjs
+        working-directory: tests/jeu-rapport-de-force
       - name: Jouer à deux
         run: node duo.mjs
         working-directory: tests/jeu-rapport-de-force
