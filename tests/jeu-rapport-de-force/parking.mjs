@@ -1,6 +1,7 @@
 // Le parking : il s'y passe des discussions à la relève, qu'on rejoint ou qu'on laisse filer.
 import { Partie } from '../../jeu-rapport-de-force/js/jeu.js';
 import { PARKING, PRES_DU_PARKING } from '../../jeu-rapport-de-force/js/parking.js';
+import { FLAQUES } from '../../jeu-rapport-de-force/js/flaques.js';
 
 let echecs = 0;
 const verifier = (ok, quoi) => { console.log(`${ok ? '✔' : '✘'} ${quoi}`); if (!ok) echecs++; };
@@ -59,6 +60,10 @@ verifier(!Partie.restaurer(vieille).parkingOuvert() && jusqua(Partie.restaurer(v
 
 verifier(PARKING.x0 < PARKING.x1 && PARKING.z0 >= 20 && PARKING.z1 <= 32 && PARKING.x1 <= -9, 'le parking tient entre le portail et le local, hors des services');
 verifier(PRES_DU_PARKING.x > PARKING.x0 && PRES_DU_PARKING.x < PARKING.x1 && PRES_DU_PARKING.z > PARKING.z0 && PRES_DU_PARKING.z < PARKING.z1, 'on discute sur le parking même');
+
+// Les flaques restent sur l’enrobé, sans passer sous les voitures garées près du portail
+verifier(FLAQUES.length > 0 && FLAQUES.every((f) => f.x - f.rx >= PARKING.x0 && f.x + f.rx <= PARKING.x1 && f.z - f.rz >= PARKING.z0 && f.z + f.rz <= PARKING.z1), 'les flaques restent sur le parking');
+verifier(FLAQUES.every((f) => [-21.75, -12.55].every((x) => Math.abs(f.x - x) > f.rx + 0.95 || f.z - f.rz >= 25.75)), 'aucune ne passe sous une voiture');
 
 console.log(echecs ? `${echecs} en échec` : 'Tout passe.');
 process.exit(echecs ? 1 : 0);
