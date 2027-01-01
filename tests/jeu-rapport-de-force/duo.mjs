@@ -13,6 +13,30 @@ const { PeerServer } = exiger('peer');
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 
+// Une panne rare a été vue sur GitHub : la liaison d’un camarade coupée pendant son accueil. Le serveur
+// d’essai ajoute des traces au réseau du jeu ; elles ne s’affichent que si le test échoue
+const traces = [];
+const TRACES = {
+    'hote.js': [
+        ['function parti(l) {', "console.debug('TRACE parti', joueurDe(l)?.camarade.nom, l.__id, new Error().stack.split('\\n').slice(2, 8).join(' | '));"],
+        ['function accueillir(g) {', "console.debug('TRACE accueillir', g.camarade.nom, g.liaison ? g.liaison.__id : 'SANS LIAISON');"],
+        ['const ancienne = g.liaison;', "console.debug('TRACE bonjour', cle, l.__id, 'avant :', ancienne?.__id);"]
+    ],
+    'reseau.js': [
+        ['const fin = () => {', "if (!finie) console.debug('TRACE fin', conn.connectionId, performance.now() - vu, new Error().stack.split('\\n').slice(2, 6).join(' | '));"],
+        ['    return {\n        envoyer(m) { if (!finie', null, '    return {\n        __id: conn.connectionId,\n        envoyer(m) { if (!finie'],
+        ["pair.on('connection', (conn) => conn.on('open', () => ", null, "pair.on('connection', (conn) => conn.on('open', () => console.debug('TRACE ouverte', conn.connectionId) || "]
+    ]
+};
+function avecTraces(f) {
+    let texte = fs.readFileSync(f, 'utf8');
+    for (const [repere, ajout, remplacement] of TRACES[path.basename(f)]) {
+        if (!texte.includes(repere)) console.log(`  (trace non posée dans ${path.basename(f)} : « ${repere.trim()} » introuvable)`);
+        texte = texte.replace(repere, () => remplacement ?? `${repere}\n${ajout}`);
+    }
+    return texte;
+}
+
 const serveur = http.createServer((q, r) => {
     const [chemin, ...demande] = q.url.split('?');
     const p = decodeURIComponent(chemin);
@@ -22,7 +46,7 @@ const serveur = http.createServer((q, r) => {
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
     if (!f.startsWith(path.join(racine, 'jeu-rapport-de-force')) || !fs.existsSync(f)) { r.writeHead(404); return r.end('404'); }
     r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
-    r.end(fs.readFileSync(f));
+    r.end(TRACES[path.basename(f)] ? avecTraces(f) : fs.readFileSync(f));
 }).listen(0);
 await new Promise((ok) => serveur.once('listening', ok));
 let service;
@@ -63,6 +87,7 @@ async function ouvrir(nom) {
     const page = await contexte.newPage();
     page.on('console', (m) => { if (m.type() === 'error') erreurs.push(`${nom} : ${m.text()}`); });
     page.on('pageerror', (e) => erreurs.push(`${nom} : ${e.stack || e.message}`));
+    page.on('console', (m) => { if (m.text().startsWith('TRACE')) traces.push(`${new Date().toISOString().slice(11, 23)} ${nom} ${m.text()}`); });
     page.on('request', (q) => { if (/peerjs/.test(q.url())) appels.push(nom); });
     const servir = (motif, fichier) => page.route(motif, (route) => route.fulfill({
         status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(fichier(route))
@@ -715,6 +740,8 @@ try {
 
     const collegue = await invite.evaluate(() => window.__jeu.partie.accessibles()[0].id);
     await parler(invite, collegue);
+    // La discussion est écrite chez l’hôte : « … » en attendant sa réponse
+    await attendre(invite, () => !!window.__jeu.ui.fiche?.scene);
     await photo(invite, '16-corinne-invite-parle');
     const dite = await lu(invite, '#fenetre');
     if (/Corinne|[[|\]]/.test(dite) || !await invite.isVisible('#f-scene .ouverture')) throw new Error(`la conversation de l’invité : ${dite}`);
@@ -740,5 +767,6 @@ serveur.close();
 relais.close?.();
 
 for (const e of erreurs) console.log('✘ erreur console —', e);
+if (echec || erreurs.length || process.env.TRACES) console.log(traces.slice(-80).join('\n'));
 if (echec) console.log('✘', echec);
 process.exit(echec || erreurs.length ? 1 : 0);
