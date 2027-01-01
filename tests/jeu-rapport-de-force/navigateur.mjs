@@ -222,7 +222,17 @@ try {
         throw new Error(`${e.message}\npersonnages détaillés jamais arrivés : ${JSON.stringify(jeu)} ; fichiers : ${JSON.stringify([...modeles])}`);
     });
     await page.evaluate(() => window.__jeu.foule.detailler(true));
-    await page.waitForFunction(() => window.__jeu.foule.joueur.figure, null, { timeout: 120000 });
+    await page.waitForFunction(() => window.__jeu.foule.joueur.figure, null, { timeout: 120000 }).catch(async (e) => {
+        const jeu = await page.evaluate(() => new Promise((ok) => {
+            const { foule, etat, ui } = window.__jeu;
+            let images = 0;
+            const t = foule.temps.value, compter = () => { images++; requestAnimationFrame(compter); };
+            requestAnimationFrame(compter);
+            setTimeout(() => ok({ imagesEn10s: images, horlogeDuJeu: foule.temps.value - t, pause: etat.pause, cachee: document.hidden, voulus: foule.voulu,
+                figures: !!foule.figures, modele: foule.joueur.modele, fenetre: ui.fiche?.titre }), 10000);
+        }));
+        throw new Error(`${e.message}\nRémi sans personnage détaillé : ${JSON.stringify(jeu)}`);
+    });
     const tenues = await page.evaluate(() => {
         const f = window.__jeu.foule;
         return { detailles: [...f.detailles].filter((a) => a.figure).length, remi: f.joueur.chasuble, chefs: f.agents.filter((a) => a.type === 'chef' && a.chasuble).length };
