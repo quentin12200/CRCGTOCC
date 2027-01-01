@@ -4,7 +4,7 @@ import { brancherCompte } from './compte.js';
 import { brancherSurMesure } from './surmesure.js';
 import { feter } from './recompense.js';
 import { visage } from './portraits.js';
-import { PERSO, surveiller } from './perso.js';
+import { PERSO, surveiller, traduire } from './perso.js';
 import { EFFECTIF, ENTREPRISE } from './donnees.js';
 import * as THREE from 'three';
 import { Partie, hasard } from './jeu.js';
@@ -454,10 +454,14 @@ function demarrer() {
         if (etat.lance && !etat.pause && !ui.bloque) ui.ouvrir(enLecture(partie.ficheAnimation()));
     });
     function majRenfort() {
-        for (const [id, { texte, etat: ou }] of [['b-renforcer', partie.boutonRenfort()], ['b-animer', partie.boutonAnimation()]]) {
+        for (const [id, nom, { texte, etat: ou }] of [['b-renforcer', 'Renforcer la CGT', partie.boutonRenfort()], ['b-animer', 'Animer le syndicat', partie.boutonAnimation()]]) {
             const b = $(id);
             if (b.textContent !== texte) b.textContent = texte;
-            if (b.dataset.etat !== ou) b.dataset.etat = ou;
+            if (b.dataset.etat === ou) continue;
+            b.dataset.etat = ou;
+            // Fermé, le bouton n'est qu'un cadenas : son nom s'affiche quand on passe dessus
+            if (ou === 'verrou') { b.dataset.nom = traduire(nom); b.setAttribute('aria-label', `${traduire(nom)} : fermé pour l’instant`); }
+            else b.removeAttribute('aria-label');
         }
     }
     $('b-syndicat').addEventListener('click', (e) => {

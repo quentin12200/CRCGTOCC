@@ -525,6 +525,24 @@ try {
     await neuf.waitForTimeout(300);
     await jauge('Sarah en conversation');
     await suivre('conversation');
+    // Les deux parcours fermés : un simple cadenas rond et coloré, qui dit son nom quand on passe dessus
+    const cadenas = (id) => neuf.evaluate((i) => {
+        const b = document.getElementById(i), r = b.getBoundingClientRect(), nom = getComputedStyle(b, '::after');
+        return { etat: b.dataset.etat, l: Math.round(r.width), h: Math.round(r.height), fond: getComputedStyle(b).backgroundColor, dit: b.getAttribute('aria-label'), nom: nom.content, vu: nom.visibility === 'visible' };
+    }, id);
+    await neuf.waitForTimeout(300);
+    const couleurs = [];
+    for (const [id, nom] of [['b-renforcer', 'Renforcer la CGT'], ['b-animer', 'Animer le syndicat']]) {
+        const c = await cadenas(id);
+        if (c.etat !== 'verrou' || c.l !== c.h || c.l < 44 || c.l > 56 || c.vu || c.dit !== `${nom} : fermé pour l’instant`) throw new Error(`cadenas ${nom} : ${JSON.stringify(c)}`);
+        couleurs.push(c.fond);
+        await neuf.hover(`#${id}`);
+        await neuf.waitForTimeout(250);
+        const dessus = await cadenas(id);
+        if (!dessus.vu || !dessus.nom.includes(nom)) throw new Error(`cadenas ${nom} : le nom ne s’affiche pas quand on passe dessus ${JSON.stringify(dessus)}`);
+    }
+    if (couleurs[0] === couleurs[1]) throw new Error('les deux cadenas ont la même couleur');
+    await neuf.mouse.move(5, 5);
     await neuf.evaluate(() => { const { partie, ui } = window.__jeu; ui.ouvrir(partie.action('parcours')); });
     await neuf.waitForTimeout(300);
     await sansRemi('me former');

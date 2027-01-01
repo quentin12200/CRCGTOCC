@@ -192,7 +192,14 @@ kbd {
 .commandes button.a-cote { position: fixed; right: auto; bottom: auto; max-width: min(260px, 60vw); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); }
 /* Les parcours « Renforcer la CGT » et « Animer le syndicat » : toujours là, cadenas compris */
 #b-renforcer, #b-animer { background: var(--jaune); border: 2px solid #fff; color: #17131a; font-weight: 800; padding: 11px 16px; max-width: 70vw; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
-#b-renforcer[data-etat="verrou"], #b-animer[data-etat="verrou"] { background: rgba(13, 14, 24, 0.92); border: 2px dashed var(--jaune); color: var(--jaune); }
+/* Fermés : un simple cadenas rond, à la couleur de son importance (rouge, puis orange) */
+#b-renforcer[data-etat="verrou"], #b-animer[data-etat="verrou"] { position: relative; width: 48px; height: 48px; min-width: 0; padding: 0; border-radius: 50%; font-size: 0; }
+#b-renforcer[data-etat="verrou"] { background: var(--rouge); }
+#b-animer[data-etat="verrou"] { background: #f28c1b; }
+#b-renforcer[data-etat="verrou"]::before, #b-animer[data-etat="verrou"]::before { content: ''; position: absolute; inset: 11px; background: #fff; -webkit-mask: var(--cadenas) center / contain no-repeat; mask: var(--cadenas) center / contain no-repeat; }
+#b-renforcer[data-etat="verrou"]::after, #b-animer[data-etat="verrou"]::after { content: attr(data-nom); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); visibility: hidden; white-space: nowrap; font-size: 0.85rem; font-weight: 800; padding: 7px 11px; border-radius: 10px; background: rgba(13, 14, 24, 0.94); color: #fff; pointer-events: none; }
+#b-renforcer[data-etat="verrou"]:is(:hover, :focus-visible)::after, #b-animer[data-etat="verrou"]:is(:hover, :focus-visible)::after { visibility: visible; }
+#b-renforcer, #b-animer { --cadenas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5a5.5 5.5 0 0 0-5.500 5.500v3H5.5A2 2 0 0 0 3.500 12v8.500a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1V7A5.5 5.5 0 0 0 12 1.500zm-3 8.500V7a3 3 0 0 1 6 0v3z'/%3E%3C/svg%3E"); }
 #b-renforcer:is([data-etat="invite"], [data-etat="pret"]), #b-animer:is([data-etat="invite"], [data-etat="pret"]) { animation: appelle 1.6s ease-in-out infinite; }
 @keyframes appelle { 50% { box-shadow: 0 0 0 7px rgba(255, 204, 51, 0.35); } }
 @media (prefers-reduced-motion: reduce) { #b-renforcer[data-etat], #b-animer[data-etat] { animation: none; } }
