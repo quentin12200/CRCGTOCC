@@ -1,4 +1,4 @@
-const CACHE = 'cgt-atmp-v29';
+const CACHE = 'cgt-atmp-v30';
 const PRECACHE = [
   '/', '/index.html', '/stagiaires.html', '/carnet-atmp.html',
   '/fiche-delegue.html', '/argumentaire.html', '/lexique.html',
@@ -31,6 +31,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === self.location.origin) {
     e.respondWith(
       fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(resp => {
+        // Le navigateur refuse une page obtenue après renvoi (ERR_FAILED) : on lui laisse suivre le renvoi lui-même
+        if (resp.redirected && e.request.mode === 'navigate') return Response.redirect(resp.url, 302);
         if (resp.ok) {
           const clone = resp.clone();
           caches.open(CACHE).then(c => c.put(e.request, clone));
