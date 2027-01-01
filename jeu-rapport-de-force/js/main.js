@@ -1597,6 +1597,8 @@ function demarrer() {
     brancherSurMesure({ ui });
     if (PERSO) {
         document.body.classList.add('sur-mesure');
+        // L'onglet « Chez Korvane » ramène au jeu de base : on n'y est pas
+        $('vue-korvane').removeAttribute('aria-current');
         $('bloc-perso').hidden = false;
         $('p-resume').textContent = `${roleDe(PERSO.depart).nom}, chez ${ENTREPRISE} : ${EFFECTIF.toLocaleString('fr-FR')} salarié·es, ${ZONES.length} services.`;
         $('b-surmesure').hidden = false;

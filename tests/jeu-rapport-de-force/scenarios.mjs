@@ -75,7 +75,16 @@ try {
     await page.tap('[data-scenario="transports"]');
     await Promise.all([page.waitForNavigation(), page.tap('[data-scenario="transports"]')]);
     await pret();
-    verifier(/Autocars Sorbier/.test(await texte('#accueil')) && !/Korvane/.test(await texte('#accueil')), 'la société de cars remplace le magasin');
+    verifier(/Autocars Sorbier/.test(await texte('#p-resume')) && !/Distrival/.test(await texte('#accueil')), 'la société de cars remplace le magasin');
+
+    // Depuis un scénario, on retrouve Korvane, l'union locale et l'union départementale
+    verifier(await page.isVisible('#vue-korvane') && await page.isVisible('#vue-ul') && await page.isVisible('#vue-ud') && !await page.isVisible('.roles'), 'dans un scénario, les onglets Korvane, union locale et union départementale restent là');
+    verifier(/^Chez Korvane/.test(await texte('#vue-korvane')) && await page.getAttribute('#vue-korvane', 'aria-current') === null && /Revenir à Korvane/.test(await texte('#b-korvane')), 'le retour dit bien « Korvane », pas le nom du scénario');
+    if (await page.isVisible('#vue-ul')) {
+        await Promise.all([page.waitForURL((u) => u.searchParams.get('vue') === 'ul' && !u.searchParams.has('partie')), page.tap('#vue-ul')]);
+        await pret();
+        verifier(/union locale CGT/.test(await texte('#accueil')) && !/Autocars/.test(await texte('#accueil')), 'l’union locale s’ouvre depuis un scénario, avec ses propres textes');
+    }
 
     await page.goto(adresse);
     await pret();
