@@ -1,4 +1,4 @@
-// Essai : des flaques sur le parking, en vue 2D. L'eau renvoie les personnages et les voitures,
+// Les flaques de la vue 2D : sur le parking, dans la cour et en ville. L'eau renvoie les personnages et les voitures,
 // comme le sol mouillé de la vue 3D, mais dessiné à plat. Le réglage « reflets » les coupe.
 import { dessinerObjet, quoiEst } from './decor.js';
 
@@ -7,7 +7,13 @@ export const FLAQUES = [
     { x: -17.1, z: 24, rx: 1.8, rz: 1.6 },
     { x: -17, z: 30, rx: 3, rz: 1.5 },
     { x: -12.4, z: 27.6, rx: 2.1, rz: 1.4 },
-    { x: -21.8, z: 27.2, rx: 1.9, rz: 1.1 }
+    { x: -21.8, z: 27.2, rx: 1.9, rz: 1.1 },
+    // La cour, l'allée et la rue
+    { x: 1.2, z: 47, rx: 2.1, rz: 1.2 },
+    { x: -1.6, z: 86, rx: 1.9, rz: 1.3 },
+    { x: 23.4, z: 61.5, rx: 2.4, rz: 1.1 },
+    { x: 3.4, z: 5, rx: 2.4, rz: 1.3 },
+    { x: -4, z: -24, rx: 2.2, rz: 1.2 }
 ];
 
 // Un bord irrégulier, toujours le même pour une flaque donnée
@@ -24,7 +30,7 @@ function contour(g, x, y, rx, ry, n) {
 }
 
 // Dessiner la tête en bas, autour de la ligne « y » où la chose touche le sol
-function renverser(g, y, dessiner) {
+export function renverser(g, y, dessiner) {
     g.save();
     g.translate(0, y * 2);
     g.scale(1, -1);
@@ -36,6 +42,8 @@ export function dessinerFlaques(g, { projeter, zoom, t, obstacles, agents, perso
     const voitures = obstacles.filter((c) => quoiEst(c) === 'voiture' || quoiEst(c) === 'car');
     FLAQUES.forEach((f, n) => {
         const q = projeter(f.x, 0, f.z), rx = f.rx * zoom, ry = f.rz * zoom;
+        // Hors de l'écran : rien à dessiner
+        if (q.x < -rx * 2 || q.x > g.canvas.width + rx * 2 || q.y < -ry * 2 || q.y > g.canvas.height + ry * 2) return;
         g.save();
         contour(g, q.x, q.y, rx, ry, n);
         g.fillStyle = 'rgba(86,108,146,0.72)'; // on devine encore le marquage sous l'eau
