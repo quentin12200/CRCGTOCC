@@ -1,5 +1,6 @@
 // Chef d'orchestre : relie les règles, la ville, la foule, les effets et l'interface.
 
+import { brancherCompte } from './compte.js';
 import * as THREE from 'three';
 import { Partie, hasard } from './jeu.js';
 import { NIVEAUX, SLOGANS, MOTS, REFRAIN, ZONES } from './donnees.js';
@@ -1564,6 +1565,9 @@ function demarrer() {
         $('b-inviter').addEventListener('click', (e) => { e.currentTarget.blur(); hote.inviter(); });
         $('b-inviter-pause').addEventListener('click', () => { basculerPause(false); hote.inviter(); });
     }
+
+    // Le compte facultatif : seule sa propre partie est suivie, jamais celle d’un·e hôte
+    brancherCompte({ ui, partie: () => (etat.lance && code === null ? partie : null) });
 
     majVue();
 

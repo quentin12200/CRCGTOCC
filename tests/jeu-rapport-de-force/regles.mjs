@@ -1355,6 +1355,26 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     }
 }
 
+// ---------- Le compte facultatif : ce qui est enregistré d’une partie ----------
+{
+    const { ficheJoueur } = await import('../../jeu-rapport-de-force/js/fiche.js');
+    const p = new Partie(3, 'sarah');
+    const moi = { prenom: '  Nadia ', email: 'nadia@essai.fr' };
+    const une = ficheJoueur(p, moi, null);
+    verifier(une.prenom === 'Nadia' && une.email === moi.email && une.role === 'sarah' && une.etape === 1 && une.resultat === '' && une.jour === 1 && Number.isInteger(une.rapport) && une.rapport >= 0 && une.rapport <= 100,
+        `la fiche dit qui, quel rôle et où en est la partie (${JSON.stringify(une)})`);
+    verifier(Object.keys(une).sort().join() === 'email,etape,jour,prenom,rapport,resultat,role', 'rien d’autre n’est enregistré');
+    p.niveau = 4; p.fin = { type: 'victoire' };
+    const haut = ficheJoueur(p, moi, une);
+    const neuve = ficheJoueur(new Partie(4), moi, haut);
+    verifier(haut.etape === 4 && haut.resultat === 'victoire' && neuve.etape === 4 && neuve.resultat === 'victoire' && neuve.role === 'remi' && neuve.jour === 1,
+        'recommencer ne fait pas perdre la meilleure étape ni le meilleur résultat');
+    const moyen = new Partie(6); moyen.fin = { type: 'compromis' };
+    verifier(ficheJoueur(moyen, moi, haut).resultat === 'victoire' && ficheJoueur(moyen, moi, une).resultat === 'compromis', 'un compromis ne remplace pas une victoire');
+    verifier(ficheJoueur(p, { prenom: '', email: 'a@b.fr' }, null).prenom === 'Camarade' && ficheJoueur(p, { prenom: 'x'.repeat(90), email: 'a@b.fr' }, null).prenom.length === 40, 'le prénom est toujours là, et court');
+    verifier(ficheJoueur(null, moi, null).etape === 1 && ficheJoueur(null, moi, haut).etape === 4, 'sans partie commencée, la fiche existe quand même');
+}
+
 // ---------- La mise en relation : la bibliothèque peut annoncer deux fois la même ouverture ----------
 // Suivie deux fois, la connexion se fermait elle-même et l’invité disparaissait de la partie
 {

@@ -255,6 +255,7 @@
                 <button type="button" class="principal" id="b-rejoindre" disabled hidden>Rejoindre la partie</button>
                 <button type="button" id="b-inviter" data-vue="korvane" disabled>👥 Jouer à plusieurs</button>
                 <button type="button" id="b-auto" data-vue="korvane">🎲 Mode automatique</button>
+                <button type="button" id="b-compte" data-vue="korvane">👤 Mon compte (facultatif)</button>
                 <a class="bouton" href="../index.html">Retour au site</a>
             </div>
         </div>
@@ -276,6 +277,40 @@
         </div>
     </div>
 
+    <div id="compte" class="voile" hidden>
+        <div class="carte">
+            <h2>Mon compte</h2>
+            <p class="sous">Facultatif : le jeu se joue très bien sans. Avec un compte, ta progression chez Korvane est enregistrée et le formateur peut la voir.</p>
+            <div id="c-inscription">
+                <label class="champ">Ton prénom <input type="text" id="c-prenom" maxlength="40" autocomplete="given-name" placeholder="Camarade"></label>
+                <label><input type="checkbox" id="c-accord"> J’accepte que mon prénom, mon adresse e-mail et ma progression soient enregistrés et vus par le formateur. Je peux tout effacer ici à tout moment.</label>
+            </div>
+            <div id="c-connexion">
+                <div class="f-boutons"><button type="button" class="principal" id="c-google">Continuer avec Google</button></div>
+                <form id="c-formulaire">
+                    <label class="champ">Adresse e-mail <input type="email" id="c-email" autocomplete="username" required></label>
+                    <label class="champ">Mot de passe <input type="password" id="c-mdp" autocomplete="current-password" required></label>
+                    <div class="f-boutons">
+                        <button type="submit" id="c-entrer">Se connecter</button>
+                        <button type="button" id="c-creer">Créer un compte</button>
+                        <button type="button" id="c-oubli">Mot de passe oublié ?</button>
+                    </div>
+                </form>
+            </div>
+            <div class="f-boutons"><button type="button" class="principal" id="c-valider" hidden>Enregistrer ma progression</button></div>
+            <div id="c-dedans" hidden>
+                <p id="c-qui"></p>
+                <div class="f-boutons">
+                    <button type="button" id="c-sortir">Se déconnecter</button>
+                    <button type="button" id="c-effacer">Effacer ma fiche et mon compte</button>
+                </div>
+            </div>
+            <p id="c-etat" role="status"></p>
+            <p class="sous">La connexion et l’enregistrement passent par Google (Firebase), seulement si tu utilises un compte.</p>
+            <div class="f-boutons"><button type="button" data-fermer>Fermer</button></div>
+        </div>
+    </div>
+
     <div id="invitation" class="voile" hidden>
         <div class="carte">
             <h2>Jouer à plusieurs</h2>
@@ -286,7 +321,7 @@
                 <button type="button" id="i-copier">Copier le lien</button>
             </div>
             <p id="i-etat" role="status"></p>
-            <p class="sous">Garde ton jeu à l’écran pendant que vous jouez. Pour que les deux appareils se trouvent, la page passe par un service gratuit (PeerJS) et, au besoin, par des relais : ces services voient vos adresses IP. Si quelqu’un active son micro, vos appareils se relient aussi entre eux et peuvent voir l’adresse IP les uns des autres. Rien n’est enregistré. Toute personne qui a le lien peut prendre une place.</p>
+            <p class="sous">Garde ton jeu à l’écran pendant que vous jouez. Pour que les deux appareils se trouvent, la page passe par un service gratuit (PeerJS) et, au besoin, par des relais : ces services voient vos adresses IP. Si quelqu’un active son micro, vos appareils se relient aussi entre eux et peuvent voir l’adresse IP les uns des autres. Vos échanges ne sont pas enregistrés. Toute personne qui a le lien peut prendre une place.</p>
             <div class="f-boutons">
                 <button type="button" data-fermer>Fermer</button>
                 <button type="button" id="i-arreter">Arrêter l’invitation</button>

@@ -16,6 +16,31 @@ service cloud.firestore {
       allow write: if formateur();
     }
 
+    // Jeu « Rapport de force », compte facultatif : chacun écrit sa seule fiche ;
+    // elle n'est lue que par la personne elle-même et par le compte formateur
+    match /joueurs/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['prenom', 'email', 'role', 'etape', 'resultat', 'rapport', 'jour', 'maj'])
+        && request.resource.data.prenom is string && request.resource.data.prenom.size() > 0 && request.resource.data.prenom.size() <= 40
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role in ['remi', 'sarah', 'corinne']
+        && request.resource.data.etape is int && request.resource.data.etape >= 1 && request.resource.data.etape <= 9
+        && request.resource.data.resultat in ['', 'victoire', 'compromis', 'essoufflement']
+        && request.resource.data.rapport is int && request.resource.data.rapport >= 0 && request.resource.data.rapport <= 100
+        && request.resource.data.jour is int && request.resource.data.jour >= 0
+        && request.resource.data.maj == request.time;
+      allow read, delete: if request.auth != null && (request.auth.uid == uid || formateur());
+    }
+
+    // Un nouvel inscrit : la date seule, sans nom ni adresse. Lisible par tous, c'est ce que
+    // surveille l'alerte par e-mail (outils/alerte-inscrits.gs)
+    match /signaux/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['le']) && request.resource.data.le == request.time;
+      allow read: if true;
+      allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
+    }
+
     // Veille juridique : lecture publique ; l'écriture passe par /api/veille-sync
     // (compte de service, non concerné par ces règles)
     match /veille/{docId} {

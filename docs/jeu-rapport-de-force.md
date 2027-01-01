@@ -10,6 +10,10 @@ Le jeu est dans `jeu-rapport-de-force/`, ses contrôles dans `tests/jeu-rapport-
 - Rien de payant. LC, LPC et FOLA sont des noms inventés. Aucun document interne CGT ni coordonnées dans le dépôt.
 - Pas de CoGéTise pour le moment.
 
+## Compte facultatif
+
+On joue sans compte ; le jeu ne contacte alors pas Google. Avec un compte (bouton « Mon compte »), la meilleure étape et le meilleur résultat chez Korvane sont enregistrés après accord. Le compte formateur les voit sur `formateur.html`. Réglages à faire dans Firebase et alerte par e-mail : `docs/reglages-firebase.md`.
+
 ## Choisir son rôle (chez Korvane)
 
 Rémi, Sarah (nouvelle syndiquée) ou Corinne (élue au CSE, sans étiquette). Le rôle change le point de départ, pas le but. Conception : `docs/superpowers/specs/2027-01-01-choisir-son-role-design.md`.

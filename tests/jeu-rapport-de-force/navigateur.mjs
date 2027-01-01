@@ -31,6 +31,9 @@ page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text());
     if (m.type() === 'warning' && !/GL Driver|GPU stall/.test(m.text())) console.log('· avertissement :', m.text().slice(0, 300));
 });
 page.on('pageerror', (e) => erreurs.push(e.stack || e.message));
+// Sans compte, le jeu ne contacte pas Google
+const versGoogle = [];
+page.on('request', (q) => { if (/firebasejs|identitytoolkit|firestore\.googleapis/.test(q.url())) versGoogle.push(q.url()); });
 // Les fichiers des personnages détaillés : s’ils n’arrivent jamais, on veut savoir lequel a bloqué
 const modeles = new Map();
 for (const [quand, mot] of [['request', 'demandé'], ['requestfinished', 'reçu'], ['requestfailed', 'raté']]) {
@@ -559,6 +562,7 @@ try {
 }
 await navigateur.close();
 serveur.close();
+if (versGoogle.length) erreurs.push(`sans compte, le jeu a contacté Google : ${versGoogle[0]}`);
 if (erreurs.length) console.log('✘ erreurs dans la page :\n' + [...new Set(erreurs)].join('\n'));
 if (echec) console.log('✘ ' + echec);
 if (!erreurs.length && !echec) console.log('✔ aucune erreur dans la console');

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport de force — suivi des joueurs</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: system-ui, sans-serif; background: #101620; color: #e6ecf5; padding: 16px; line-height: 1.5; }
+    h1 { font-size: 1.3rem; margin-bottom: 12px; }
+    [hidden] { display: none !important; }
+    form { display: grid; gap: 8px; max-width: 320px; }
+    input, button { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid #38465f; background: #172033; color: inherit; }
+    button { cursor: pointer; font-weight: 700; }
+    p { margin: 10px 0; }
+    .defile { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #253047; white-space: nowrap; }
+    th { color: #ffd200; }
+    a { color: #7fb4ff; }
+</style>
+</head>
+<body>
+    <h1>Rapport de force — suivi des joueurs</h1>
+    <form id="f-connexion" hidden>
+        <p>Réservé au compte formateur, le même que pour les inscriptions.</p>
+        <input type="email" id="f-email" placeholder="E-mail" autocomplete="username" required>
+        <input type="password" id="f-mdp" placeholder="Mot de passe" autocomplete="current-password" required>
+        <button type="submit">Se connecter</button>
+    </form>
+    <p id="f-etat" role="status">Chargement…</p>
+    <div id="f-suivi" hidden>
+        <div class="defile">
+            <table>
+                <thead><tr><th>Prénom</th><th>E-mail</th><th>Rôle</th><th>Meilleure étape</th><th>Meilleur résultat</th><th>Rapport de force</th><th>Dernière activité</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <p><button type="button" id="f-sortir">Se déconnecter</button></p>
+    </div>
+    <p><a href="index.html">Retour au jeu</a></p>
+    <script type="module" src="js/formateur.js"></script>
+</body>
+</html>
