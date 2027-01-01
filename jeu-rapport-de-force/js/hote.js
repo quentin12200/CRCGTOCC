@@ -21,7 +21,7 @@ const memoire = {
     ecrire(v) { try { if (v) sessionStorage.setItem(CLE, v); else sessionStorage.removeItem(CLE); } catch { /* indisponible */ } }
 };
 
-export function creerHote({ ui, foule, etat, partie, pret, chefPres, rondes, entendre }) {
+export function creerHote({ ui, foule, etat, partie, pret, chefPres, rondes, entendre, accueilli }) {
     let code = null, serveur = null, tic = 0, rang = 0;
     const joueurs = new Map(); // un appareil → { liaison, camarade, avatar, accueilli, finEnvoyee }
     let scrutin = null; // le vote en cours
@@ -118,6 +118,7 @@ export function creerHote({ ui, foule, etat, partie, pret, chefPres, rondes, ent
         const occupees = new Set(presents().filter((x) => x !== g).map((x) => x.camarade.place));
         const nouveau = g.camarade.arriver(p, occupees, g.camarade.place ?? null);
         g.accueilli = p;
+        accueilli?.(code);
         p.aDeux = true; // certains choix se font ensemble
         g.finEnvoyee = false;
         const z = ZONES.find((x) => x.id === g.camarade.zone);

@@ -3,6 +3,7 @@
 // les tests peuvent lire les fonctions de calcul.
 
 import { PERSO, traduire } from './perso.js';
+import { allure, pose, creerTroupe } from './bonhomme.js';
 import { ZONES } from './donnees.js';
 import { AUTRES_OS } from './campagne.js';
 
@@ -87,7 +88,8 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
     taille();
     window.addEventListener('resize', taille);
 
-    const projeter = (x, y, z) => ({ x: (x - cx) * zoom + l / 2, y: (z - cz) * zoom + h / 2 - y * zoom * 0.75 });
+    // La hauteur est étirée à la taille des personnages : bulles et noms restent au-dessus des têtes
+    const projeter = (x, y, z) => ({ x: (x - cx) * zoom + l / 2, y: (z - cz) * zoom + h / 2 - y * zoom * 1.25 });
     const inverse = (px, py) => ({ x: (px - l / 2) / zoom + cx, z: (py - h / 2) / zoom + cz });
 
     // La vue suit Rémi de près ; dézoomée, elle montre toute l’usine
@@ -215,49 +217,35 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         g.beginPath(); g.arc(p.x - r * 0.25, p.y - r * 0.65, r * 0.62, 0, 7); g.fill();
     }
 
-    const couleur = (c) => `#${c.getHexString()}`;
-    const PEAUX = ['#f2c9a0', '#d9a066', '#a86f46', '#f7d7b5'];
+    const PEAUX = ['#f2c9a0', '#d9a066', '#a86f46', '#f7d7b5']; // les choix d’une partie sur mesure
     const CHEVEUX = ['#2a1c14', '#5a3b22', '#c99a4a', '#1a1a1a', '#8a8a8a'];
-    // Un petit personnage : grosse tête, deux jambes qui trottent
-    function bonhomme(a) {
+    const troupe = creerTroupe();
+    // L'allure ne change qu'avec le chasuble, le rôle ou la couleur de la personne
+    function allureDe(a) {
+        const teinte = a.veste ? `#${a.veste.getHexString()}` : null;
+        const cle = `${a.type}|${a.modele}|${a.chasuble}|${teinte}`;
+        if (a.allureCle !== cle) {
+            a.allureCle = cle;
+            a.allure = allure({ i: a.i, type: a.type, modele: a.modele, chasuble: a.chasuble, casque: a.casque, pantalon: a.pantalon, peau: a.peau, cheveux: a.cheveux, teinte },
+                { zone: zoneSous(a.maison || a)?.id, perso: PERSO, peaux: PEAUX, poils: CHEVEUX });
+        }
+        return a.allure;
+    }
+    function bonhomme(a, t) {
         const p = projeter(a.x, 0, a.z);
-        const u = Math.max(9, zoom * 1.55) * (a.type === 'joueur' || a.type === 'camarade' ? 1.2 : 1);
-        if (p.x < -u || p.x > l + u || p.y < -u || p.y > h + u * 2) return;
-        const pas = a.marche > 0.15 ? Math.sin(a.phase) * u * 0.11 : 0;
+        const moi = a.type === 'joueur' || a.type === 'camarade';
+        const u = Math.max(11, zoom * 1.9) * (moi ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
+        if (p.x < -u * 1.5 || p.x > l + u * 1.5 || p.y < -u || p.y > h + u * 2) return;
         g.fillStyle = 'rgba(0,0,0,0.22)';
         g.beginPath(); g.ellipse(p.x, p.y, u * 0.36, u * 0.13, 0, 0, 7); g.fill();
-        if (a.type === 'joueur' || a.type === 'camarade') {
+        if (moi) {
             g.strokeStyle = a.type === 'joueur' ? '#ffd23f' : '#ff9a3c';
             g.lineWidth = Math.max(2, u * 0.09);
             g.beginPath(); g.ellipse(p.x, p.y, u * 0.55, u * 0.24, 0, 0, 7); g.stroke();
         }
-        g.fillStyle = '#35384a';
-        g.fillRect(p.x - u * 0.2, p.y - u * 0.3 + Math.max(0, pas), u * 0.15, u * 0.3 - Math.abs(pas));
-        g.fillRect(p.x + u * 0.05, p.y - u * 0.3 + Math.max(0, -pas), u * 0.15, u * 0.3 - Math.abs(pas));
-        const moi = a.type === 'joueur' ? PERSO : null; // les couleurs choisies pour sa partie sur mesure
-        g.fillStyle = moi?.veste || (a.veste ? couleur(a.veste) : '#8a8f9a');
-        g.beginPath(); g.roundRect(p.x - u * 0.28, p.y - u * 0.72, u * 0.56, u * 0.46, u * 0.14); g.fill();
-        if (a.chasuble) {
-            g.fillStyle = moi?.veste || '#e3121f';
-            g.fillRect(p.x - u * 0.2, p.y - u * 0.7, u * 0.4, u * 0.38);
-            if (u > 24) {
-                g.fillStyle = '#fff';
-                g.font = `800 ${u * 0.17}px system-ui, sans-serif`;
-                g.textAlign = 'center'; g.textBaseline = 'middle';
-                g.fillText('CGT', p.x, p.y - u * 0.5);
-            }
-        }
-        g.fillStyle = PEAUX[moi?.peau ?? a.i % PEAUX.length];
-        g.beginPath(); g.arc(p.x, p.y - u * 0.98, u * 0.3, 0, 7); g.fill();
-        g.fillStyle = CHEVEUX[moi?.cheveux ?? (a.i * 3) % CHEVEUX.length];
-        g.beginPath(); g.arc(p.x, p.y - u * 1.05, u * 0.31, Math.PI, 0); g.fill();
-        g.fillStyle = '#1a1420';
-        g.fillRect(p.x - u * 0.13, p.y - u * 0.97, u * 0.07, u * 0.08);
-        g.fillRect(p.x + u * 0.06, p.y - u * 0.97, u * 0.07, u * 0.08);
-        if (a.type === 'chef') {
-            g.fillStyle = '#d31b2b';
-            g.fillRect(p.x - u * 0.04, p.y - u * 0.7, u * 0.08, u * 0.3);
-        }
+        // Dans le cortège, quelques-uns portent un drapeau
+        const drapeau = a.type === 'suiveur' && a.alea2 < 0.18;
+        troupe.dessiner(g, allureDe(a), pose(a, t), p.x, p.y, u, dpr, drapeau);
     }
 
     const cligne = (t) => 0.5 + 0.5 * Math.sin(t * 5);
@@ -325,7 +313,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         }
 
         // Du fond vers l’avant, pour que les uns passent devant les autres
-        for (const a of [...foule.agents].sort((a, b) => a.z - b.z)) bonhomme(a);
+        for (const a of [...foule.agents].sort((a, b) => a.z - b.z)) bonhomme(a, t);
 
         const petit = Math.max(10, Math.min(15, zoom * 1.1));
         etiquettes = [];

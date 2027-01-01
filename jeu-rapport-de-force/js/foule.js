@@ -381,9 +381,11 @@ export class Foule {
         this.agents.push(ag);
         const c = new THREE.Color();
         const mettre = (attr, hex) => { c.set(hex); attr.setXYZ(i, c.r, c.g, c.b); };
-        mettre(this.a.iBas, this.tirer(PANTALONS));
-        mettre(this.a.iPeau, this.tirer(PEAUX));
-        mettre(this.a.iPoil, this.tirer(CHEVEUX));
+        // Notées aussi sur la personne : la vue plan dessine les mêmes gens que la 3D
+        ag.casque = casque;
+        mettre(this.a.iBas, ag.pantalon = this.tirer(PANTALONS));
+        mettre(this.a.iPeau, ag.peau = this.tirer(PEAUX));
+        mettre(this.a.iPoil, ag.cheveux = this.tirer(CHEVEUX));
         this.a.iPlus.setXY(i, 0, casque ? 1 : 0);
         this.habiller(ag, type);
         this.geo.instanceCount = this.geoOmbres.instanceCount = this.agents.length;

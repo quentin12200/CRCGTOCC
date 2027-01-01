@@ -38,6 +38,22 @@ service cloud.firestore {
       allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
     }
 
+    // Jeu « Rapport de force » : combien de parties chaque compte lance, et dans quel mode.
+    // Mêmes lecteurs que la fiche
+    match /activites/{uid} {
+      function compteur(nom) {
+        return !(nom in request.resource.data) || (request.resource.data[nom] is int && request.resource.data[nom] >= 0);
+      }
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'hote', 'dernier', 'vue', 'maj'])
+        && compteur('entreprise') && compteur('scenario') && compteur('ul') && compteur('ud') && compteur('plusieurs') && compteur('hote')
+        && request.resource.data.dernier in ['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'hote']
+        && request.resource.data.vue in ['2d', '3d']
+        && request.resource.data.maj == request.time;
+      allow read: if request.auth != null && (request.auth.uid == uid || formateur() || suivi());
+      allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
+    }
+
     // La sauvegarde de la partie, dans le compte : seule la personne la lit et l'écrit
     match /sauvegardes/{uid} {
       function bloc(nom) {

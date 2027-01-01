@@ -8,6 +8,7 @@ import { fabriquerCollisions } from './monde.js';
 import { Foule } from './foule.js';
 import { Interface } from './interface.js';
 import { sauvegardeDe } from './sauvegarde.js';
+import { noterPartie } from './activite.js';
 import { Son } from './son.js';
 import { reglages, memoriser, choisirVue, nommerBoutonsVue, modeste } from './reglages.js';
 import { creerCarte, reperes, AUTONOMIE } from './carte.js';
@@ -471,6 +472,7 @@ export function demarrerUL(scenario) {
     }
     // Rien n’est effacé tant qu’on n’est pas entré au local
     function commencer() {
+        noterPartie(scenario.vue, reglages.plan);
         sauvegarde.effacer();
         union = new Union(scenario);
         local.majPlan(union);

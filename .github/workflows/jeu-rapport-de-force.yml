@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - run: node regles.mjs && node union.mjs && node perso.mjs && node alerte.mjs
+      - run: node regles.mjs && node union.mjs && node perso.mjs && node alerte.mjs && node bonhomme.mjs && node activite.mjs
         working-directory: tests/jeu-rapport-de-force
 
   navigateur:
