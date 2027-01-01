@@ -4,6 +4,7 @@
 
 import { PERSO, traduire } from './perso.js';
 import { allure, pose, creerTroupe } from './bonhomme.js';
+import { PARKING } from './parking.js';
 import { dessinerObjet, dessinerSol, dessinerArbre, dessinerHerbe, quoiEst, choisirLieu, ANIMES } from './decor.js';
 
 choisirLieu(PERSO?.decor);
@@ -296,9 +297,23 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
             rect(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3, e.sol, 1.2);
             dessinerSol(g, z.id, aLEcran(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3), zoom);
         }
+        parking();
         objets(false, 0);
         DECOR.forEach(([x, z], n) => arbre(x, z, n));
         [g, cx, cz, l, h] = avant;
+    }
+    // Le parking : l'enrobé, les places tracées et le grand P
+    function parking() {
+        const { x0, x1, z0, z1 } = PARKING;
+        rect(x0, z0, x1, z1, '#8b909c', 0.8);
+        for (let x = x0 + 0.35; x < x1; x += 4.6) rect(x, z0 + 0.5, x + 0.2, z0 + 6, '#f4f1e6');
+        rect(x0 + 1, z1 - 3.4, x0 + 3.8, z1 - 0.6, '#2f6fd0', 0.5);
+        const p = projeter(x0 + 2.4, 0, z1 - 2);
+        g.fillStyle = '#fff';
+        g.font = `800 ${2 * zoom}px system-ui, sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('P', p.x, p.y);
     }
     const fond = creerFond({ peindre: peindreFond });
     const vivants = creerVivants({ dessiner: dessinerObjet });
@@ -351,6 +366,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
             ecrire(texte, (e.x0 + e.x1) / 2, e.z0 + 2.4, petit, n ? '#b3121f' : '#4a4456');
         }
         for (const lieu of Object.values(lieux)) if (lieu !== lieux.atelier && lieu !== lieux.quai) ecrire(lieu.nom, lieu.x, lieu.z - 3.5, petit, '#fff', 'rgba(43,37,51,0.85)');
+        ecrire('Parking', (PARKING.x0 + PARKING.x1) / 2, PARKING.z1 + 0.6, petit, '#fff', 'rgba(43,37,51,0.85)');
         remplir();
     }
 

@@ -6,6 +6,7 @@ import { feter } from './recompense.js';
 import { visage } from './portraits.js';
 import { PERSO, surveiller, traduire } from './perso.js';
 import { EFFECTIF, ENTREPRISE } from './donnees.js';
+import { PRES_DU_PARKING } from './parking.js';
 import * as THREE from 'three';
 import { Partie, hasard } from './jeu.js';
 import { NIVEAUX, SLOGANS, MOTS, REFRAIN, ZONES } from './donnees.js';
@@ -254,6 +255,8 @@ function demarrer() {
         foule.peupler(modeste ? 8 : 16, { x0: -36, x1: -14, z0: -119, z1: -105, rayon: 3 });
     }
     peupler();
+    // Au parking, il y a toujours quelques collègues qui s’attardent
+    for (const [x, z, yaw] of [[-18.4, 28.4, 1.2], [-15.8, 28.2, -1.2], [-17.2, 30.2, Math.PI]]) foule.poster(x, z, yaw);
     // Un drapeau sur le toit du local quand la section existe
     const drapeauLocal = { x: -32, y: 3.6, z: 26.5, yaw: 0.2, phase: 0.4, variante: 1 };
 
@@ -731,6 +734,7 @@ function demarrer() {
         if (partie.incident && !partie.incident.bloc && distance(lieuIncident()) < 7) return { texte: '✊ Faire bloc', faire: () => ui.ouvrir(partie.a_bloc()) };
         const danger = partie.dangersRestants().find((d) => distance(d) < 3.6);
         if (danger) return { texte: `🦺 Inspecter : ${danger.nom}`, faire: () => ui.ouvrir(partie.inspecter(danger.id)) };
+        if (partie.parkingOuvert() && distance(PRES_DU_PARKING) < 6) return { texte: '🅿️ Se mêler à la discussion', faire: () => ui.ouvrir(partie.discussionParking()) };
         const p = voisin();
         if (p) return { texte: `💬 Parler à ${p.nom}`, faire: () => aborder(p), pres: foule.nommes.get(p.id) };
         for (const id of ['ul', 'ud', 'direction']) {
@@ -1256,6 +1260,12 @@ function demarrer() {
             placer(m, a.ag.x, 2.55, a.ag.z);
         }
         for (const [nom, m] of marquesJoueurs) if (!joueurs.some((a) => a.nom === nom)) { m.remove(); marquesJoueurs.delete(nom); }
+        // La discussion du parking se voit de loin
+        let parking = marques.get('parking');
+        if (partie.parkingOuvert() && distance(PRES_DU_PARKING) < 55) {
+            if (!parking) { parking = bulle('marque'); parking.textContent = '🅿️'; marques.set('parking', parking); }
+            placer(parking, PRES_DU_PARKING.x, 2.6, PRES_DU_PARKING.z);
+        } else if (parking) { parking.remove(); marques.delete('parking'); }
         // Les chefs se repèrent de loin
         for (const r of rondes) {
             if (distance(r.ag) > 40) { r.marque?.remove(); r.marque = null; continue; }

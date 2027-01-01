@@ -10,6 +10,7 @@ import { situation, ENTRE_SITUATIONS } from './situations.js';
 import { COLLEGUES } from './collegues.js';
 import { VIE, SEUIL_SYNDICAT } from './vie.js';
 import { RETENUE, HEURES } from './retenue.js';
+import { PARKING_REGLES, DEPART_PARKING } from './parking.js';
 import { CAMPAGNE, DELAI_RETARD, ATTENDU, laOS, Majuscule } from './campagne.js';
 import { ROLES, ROLE_REGLES, DEMANDE_ELUE } from './roles.js';
 import { PARCOURS, PARCOURS_REGLES } from './parcours.js';
@@ -100,6 +101,7 @@ export class Partie {
         this.prochainSpontane = 14;
         this.evenementsVus = new Set();
         this.retenue = null;         // la paie retenue après la première assemblée (js/retenue.js)
+        this.parking = DEPART_PARKING();  // les discussions de la relève (js/parking.js)
         this.entendus = {};  // revendications entendues auprès des collègues
         this.remontees = {}; // et qui les a fait remonter
         this.dernierTract = null;
@@ -1598,6 +1600,7 @@ export class Partie {
         if (this.stage && (this.stage.reste -= dt) <= 0) this.retourDeStage();
         this.prochainEvenement -= dt;
         if (this.retenue?.dans > 0) this.retenue.dans -= dt;
+        this.suivreParking(dt);
         if (this.faits.section && this.niveau >= 2) {
             this.prochaineReunion -= dt;
             if (this.incident) {
@@ -1790,6 +1793,6 @@ export class Partie {
     }
 }
 
-Object.assign(Partie.prototype, VIE, CAMPAGNE, ROLE_REGLES, PARCOURS_REGLES, DEMARCHE, RENFORT, ANIMER, SCENE, SUIVI, RETENUE);
+Object.assign(Partie.prototype, VIE, CAMPAGNE, ROLE_REGLES, PARCOURS_REGLES, DEMARCHE, RENFORT, ANIMER, SCENE, SUIVI, RETENUE, PARKING_REGLES);
 
 export { ENTREPRISE, EFFECTIF };

@@ -56,6 +56,12 @@ export const OUBLIS = {
 
 // Les sympathisant·es : on sait qui ils et elles sont, et pourquoi
 export const SYMPATHIES = {
+    parking: {
+        comment: 'a discuté sur le parking',
+        ouvre: '« L’autre soir, sur le parking, tu as écouté jusqu’au bout. »',
+        chaud: 'C’était une bonne discussion. Tu as un moment pour la continuer ?',
+        confie: '« Je ne dis rien dans le service, par peur que ça remonte. Dehors, ça sort tout seul. »'
+    },
     tract: {
         comment: 'a gardé le tract et posé des questions',
         ouvre: '« J’ai gardé votre tract. Je l’ai même lu jusqu’au bout. »',
