@@ -1,5 +1,5 @@
-// Le tableau des joueur·euses qui ont un compte : réservé au formateur (les règles Firestore le vérifient).
-import { ouvrirFirebase, FORMATEUR } from './firebase.js';
+// Le tableau des joueur·euses qui ont un compte : réservé au formateur et au compte de suivi (les règles Firestore le vérifient).
+import { ouvrirFirebase, FORMATEUR, SUIVI } from './firebase.js';
 import { NIVEAUX } from './donnees.js';
 import { ROLES } from './roles.js';
 
@@ -34,14 +34,14 @@ const rater = (e) => dire(ERREURS[e?.code] ?? 'Ça n’a pas marché. Réessayez
 
 ouvrirFirebase().then(({ auth, base, firebase }) => {
     auth.onAuthStateChanged((user) => {
-        const formateur = user?.uid === FORMATEUR;
+        const formateur = !!user && [FORMATEUR, SUIVI].includes(user.uid);
         arreter?.();
         arreter = null;
         remplir([]);
         $('f-connexion').hidden = formateur;
         $('f-suivi').hidden = !formateur;
         // On dit quelle adresse est connectée : avec Google, on se trompe facilement de compte
-        if (!formateur) { dire(user ? `Vous êtes connecté avec ${user.email}. Cette page est réservée au compte formateur.` : ''); return; }
+        if (!formateur) { dire(user ? `Vous êtes connecté avec ${user.email}. Cette page est réservée au compte formateur. Identifiant de ce compte : ${user.uid}` : ''); return; }
         dire('Chargement…');
         arreter = base.collection('joueurs').orderBy('maj', 'desc').onSnapshot(
             (photo) => remplir(photo.docs.map((d) => d.data())),

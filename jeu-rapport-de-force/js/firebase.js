@@ -9,6 +9,8 @@ export const CONFIG = {
     appId: '1:821380640870:web:06ad904523d2452ada3da7'
 };
 export const FORMATEUR = 'qmtsJuK0gUPVYUPLWAClDWNSF3H2';
+// Compte Google qui consulte aussi le suivi des joueur·euses (voir firestore.rules)
+export const SUIVI = 'NKEo8DhjfGMTDKc9jncxa69xyyS2';
 
 const script = (nom) => new Promise((ok, ko) => {
     const s = document.createElement('script');
