@@ -19,11 +19,11 @@ Règles à respecter :
 
 ## Étape 2 — Les adresses autorisées
 1. Ouvre https://console.firebase.google.com/project/crocc-b499f/authentication/settings puis « Domaines autorisés ».
-2. Vérifie que `formation-cr-cgt-occ.net` et `project-ewvnw.vercel.app` sont dans la liste. Sinon, ajoute-les. N’enlève aucun domaine.
+2. Vérifie que `formation-cr-cgt-occ.net` est dans la liste. Sinon, ajoute-le. N’enlève aucun domaine.
 
 ## Étape 3 — Les règles de sécurité
 1. Ouvre https://console.firebase.google.com/project/crocc-b499f/firestore/rules
-2. Avant de changer quoi que ce soit, compare les règles affichées avec le texte ci-dessous. Le nouveau texte ajoute « joueurs » et « signaux », et réserve l’écriture de « calendrier » au formateur. Si les règles affichées contiennent AUTRE CHOSE que « calendrier », « veille » et « inscriptions » (et la fonction « formateur »), arrête-toi et montre-le-moi : il ne faut rien perdre.
+2. Avant de changer quoi que ce soit, compare les règles affichées avec le texte ci-dessous. Le nouveau texte ajoute « joueurs », « sauvegardes » et « signaux », et réserve l’écriture de « calendrier » au formateur. Si les règles affichées contiennent AUTRE CHOSE que « calendrier », « veille », « inscriptions », « joueurs », « sauvegardes » et « signaux » (et la fonction « formateur »), arrête-toi et montre-le-moi : il ne faut rien perdre.
 3. Sinon, remplace tout par ce texte, puis clique sur « Publier ». Dis-moi si la console signale une erreur.
 
 ```
@@ -59,6 +59,20 @@ service cloud.firestore {
         && request.resource.data.jour is int && request.resource.data.jour >= 0
         && request.resource.data.maj == request.time;
       allow read, delete: if request.auth != null && (request.auth.uid == uid || formateur());
+    }
+
+    // La sauvegarde de la partie, dans le compte : seule la personne la lit et l'écrit
+    match /sauvegardes/{uid} {
+      function bloc(nom) {
+        return !(nom in request.resource.data) || (request.resource.data[nom].keys().hasOnly(['le', 'v'])
+          && request.resource.data[nom].le is int && request.resource.data[nom].v is string
+          && request.resource.data[nom].v.size() <= 300000);
+      }
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['korvane', 'reglages', 'surmesure', 'maj'])
+        && bloc('korvane') && bloc('reglages') && bloc('surmesure');
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
     }
 
     // Un nouvel inscrit : la date seule, sans nom ni adresse. Lisible par tous, c'est ce que
@@ -150,7 +164,7 @@ function ecrire(sujet, texte) {
 6. Si l’erreur dit « Lecture refusée », l’étape 3 n’est pas publiée : reviens-y.
 
 ## Étape 5 — Une alerte de budget (demande-moi d’abord)
-Mon projet est sur l’offre payante à l’usage. Demande-moi si je veux un e-mail en cas de dépense. Si oui : ouvre https://console.cloud.google.com/billing , choisis le compte de facturation du projet, « Budgets et alertes », crée un budget mensuel de 5 € pour le projet crocc-b499f, avec des alertes par e-mail à 50 %, 90 % et 100 %. Un budget prévient, il ne coupe rien.
+Ne le fais que si la console indique l’offre payante (Blaze) ; en offre gratuite (Spark), il n’y a rien à payer. Demande-moi si je veux un e-mail en cas de dépense. Si oui : ouvre https://console.cloud.google.com/billing , choisis le compte de facturation du projet, « Budgets et alertes », crée un budget mensuel de 5 € pour le projet crocc-b499f, avec des alertes par e-mail à 50 %, 90 % et 100 %. Un budget prévient, il ne coupe rien.
 
 ## À la fin
 Fais-moi la liste : ce qui est fait, ce qui ne l’est pas, et ce que je dois encore faire moi-même.

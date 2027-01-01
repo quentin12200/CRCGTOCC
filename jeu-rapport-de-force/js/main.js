@@ -1,6 +1,9 @@
 // Chef d'orchestre : relie les règles, la ville, la foule, les effets et l'interface.
 
 import { brancherCompte } from './compte.js';
+import { brancherSurMesure } from './surmesure.js';
+import { PERSO, surveiller } from './perso.js';
+import { EFFECTIF, ENTREPRISE } from './donnees.js';
 import * as THREE from 'three';
 import { Partie, hasard } from './jeu.js';
 import { NIVEAUX, SLOGANS, MOTS, REFRAIN, ZONES } from './donnees.js';
@@ -226,7 +229,7 @@ function demarrer() {
     // À plusieurs : on héberge la partie, ou bien on la rejoint par un lien
     const code = new URLSearchParams(location.search).get('rejoindre');
     // Qui l’on joue : gardé d’une fois sur l’autre. L’invité·e rejoint la partie de Rémi
-    let partie = new Partie(graine, code === null ? reglages.role : 'remi');
+    let partie = new Partie(graine, code === null ? PERSO?.depart || reglages.role : 'remi');
     ui.dire = (texte) => accorder(texte, partie.role);
     let hote = null, invite = null;
     const foule = new Foule(scene, { capacite: 1400, detail: modeste ? 'bas' : 'haut', temps, repousser });
@@ -487,7 +490,7 @@ function demarrer() {
         memoriser();
         montrerRole(b.dataset.perso);
     });
-    montrerRole(code === null && ROLES[reglages.role] ? reglages.role : 'remi');
+    montrerRole(PERSO?.depart || (code === null && ROLES[reglages.role] ? reglages.role : 'remi'));
 
     $('b-commencer').addEventListener('click', () => {
         // Une partie enregistrée ne s’efface pas sur un seul toucher
@@ -532,16 +535,23 @@ function demarrer() {
         url.searchParams.delete('suite');
         history.replaceState(null, '', url);
     }
-    const sauve = rejouer ? null : lire();
-    if (sauve) {
-        const b = $('b-continuer');
-        const qui = sauve.partie.role && sauve.partie.role !== 'remi' ? `${roleDe(sauve.partie.role).nom}, ` : '';
-        b.textContent = `Reprendre (${qui}${sauve.partie.annee > 1 ? `année ${sauve.partie.annee}, ` : ''}niveau ${sauve.partie.niveau}, jour ${sauve.partie.jour})`;
-        b.hidden = false;
-        $('b-commencer').textContent = 'Nouvelle partie';
-        $('b-commencer').classList.remove('principal');
+    // Aussi relu quand la sauvegarde du compte arrive
+    let sauve = null;
+    const titreNeuf = $('b-commencer').textContent;
+    function montrerReprise(lue = lire()) {
+        sauve = lue;
+        const b = $('b-continuer'), neuf = $('b-commencer');
+        b.hidden = !sauve;
+        if (sauve) {
+            const qui = sauve.partie.role && sauve.partie.role !== 'remi' ? `${roleDe(sauve.partie.role).nom}, ` : '';
+            b.textContent = `Reprendre (${qui}${sauve.partie.annee > 1 ? `année ${sauve.partie.annee}, ` : ''}niveau ${sauve.partie.niveau}, jour ${sauve.partie.jour})`;
+        }
+        delete neuf.dataset.sur;
+        neuf.textContent = sauve ? 'Nouvelle partie' : titreNeuf;
+        neuf.classList.toggle('principal', !sauve);
+        boutonNeuf.texte = neuf.textContent;
     }
-    boutonNeuf.texte = $('b-commencer').textContent;
+    montrerReprise(rejouer ? null : lire());
 
     // Seulement aux moments sûrs : ni au milieu d’un choix, ni pendant la manif
     function sauvegarder() {
@@ -580,8 +590,7 @@ function demarrer() {
             return;
         }
         // « Recommencer » reprendra ce rôle-là, quelle que soit la carte touchée avant
-        reglages.role = partie.role;
-        memoriser();
+        if (!PERSO) { reglages.role = partie.role; memoriser(); }
         entrer();
         $('b-continuer').blur();
         Object.assign(foule.joueur, sauve.joueur, { vx: 0, vz: 0 });
@@ -1567,7 +1576,23 @@ function demarrer() {
     }
 
     // Le compte facultatif : seule sa propre partie est suivie, jamais celle d’un·e hôte
-    brancherCompte({ ui, partie: () => (etat.lance && code === null ? partie : null) });
+    brancherCompte({
+        ui, partie: () => (etat.lance && code === null && !PERSO ? partie : null),
+        // Une sauvegarde plus récente vient d'arriver du compte : l'accueil la propose
+        repris: (cases) => {
+            if (etat.lance || code !== null) return;
+            if (PERSO && cases.includes('reglages')) location.reload();
+            else montrerReprise();
+        }
+    });
+    brancherSurMesure({ ui });
+    if (PERSO) {
+        document.body.classList.add('sur-mesure');
+        $('bloc-perso').hidden = false;
+        $('p-resume').textContent = `${roleDe(PERSO.depart).nom}, chez ${ENTREPRISE} : ${EFFECTIF.toLocaleString('fr-FR')} salarié·es, ${ZONES.length} services.`;
+        $('b-surmesure').hidden = false;
+        surveiller(document.body, (t) => accorder(t, PERSO.depart));
+    }
 
     majVue();
 

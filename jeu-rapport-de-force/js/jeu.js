@@ -23,7 +23,9 @@ const ECHELLE = EFFECTIF / 180;
 const enNombre = (n) => Math.round(n * ECHELLE);
 const PLAFOND_INTERNE = [0, 12, ...[50, 140, 172, 172].map(enNombre)];
 const PLAFOND_EXTERNE = 350;
-const OBJECTIF_SECTION = 60, OBJECTIF_SERVICES = 150, OBJECTIF_VILLE = 320;
+// Écrits pour 500 salarié·es : ailleurs, ils suivent la taille (sinon une petite entreprise ne peut pas finir)
+const PART = (n) => Math.max(1, Math.round(n * EFFECTIF / 500));
+const OBJECTIF_SECTION = PART(60), OBJECTIF_SERVICES = PART(150), OBJECTIF_VILLE = 320;
 // Sans cartes, pas de masse : chez Korvane on entraîne au plus trois collègues par syndiqué·e, ou à peu près
 const ENTRAINES = (adherents) => 30 + 3 * adherents;
 
@@ -1520,7 +1522,7 @@ export class Partie {
                 o('Tenir un piquet de grève', f.piquet),
                 n('Remplir la caisse de grève (€)', this.caisse, 1500),
                 o('Créer le syndicat, en assemblée des syndiqué·es', f.syndicat),
-                n('Renforcer la CGT (syndiqué·es)', this.adherents, 40),
+                n('Renforcer la CGT (syndiqué·es)', this.adherents, PART(40)),
                 mobiliser('Mobiliser dans tous les services', OBJECTIF_SERVICES)
             ];
             case 4: return [

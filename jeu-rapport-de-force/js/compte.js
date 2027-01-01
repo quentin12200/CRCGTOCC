@@ -2,6 +2,7 @@
 // et le formateur peut la voir. Rien n'est enregistré avant l'accord, et tout s'efface en un geste.
 import { ficheJoueur } from './fiche.js';
 import { ouvrirFirebase } from './firebase.js';
+import { CASES, fusionner, lireIci, ecrireIci, sansNoms, dernierCompte, noterCompte } from './nuage.js';
 
 const $ = (id) => document.getElementById(id);
 const DEJA = 'rapport-de-force-compte'; // « on s'est déjà connecté ici » : on reprend la connexion au retour
@@ -27,8 +28,9 @@ const ERREURS = {
     'permission-denied': 'Enregistrement refusé : le réglage du service n’est pas terminé.'
 };
 
-export function brancherCompte({ ui, partie }) {
+export function brancherCompte({ ui, partie, repris }) {
     let acces = null, moi = null, fiche = null, attente = null, ecrit = '';
+    let gardees = null; // ce que le compte garde déjà de la sauvegarde
 
     const dire = (texte) => { $('c-etat').textContent = texte; };
     const rater = (e) => dire(ERREURS[e?.code] ?? 'Ça n’a pas marché. Vérifie ta connexion, puis réessaie.');
@@ -38,7 +40,11 @@ export function brancherCompte({ ui, partie }) {
         $('c-inscription').hidden = !!fiche;
         $('c-valider').hidden = !moi || !!fiche;
         $('c-dedans').hidden = !moi || !fiche;
-        if (moi) $('c-qui').textContent = `Connecté·e : ${moi.email}. Ta progression chez Korvane est enregistrée.`;
+        $('a-avantages').hidden = !!fiche;
+        // Avec un compte, on peut se composer une partie
+        $('c-surmesure').hidden = !fiche;
+        if (!document.body.classList.contains('sur-mesure')) $('b-surmesure').hidden = !fiche;
+        if (moi) $('c-qui').textContent = `Connecté·e : ${moi.email}. Ta partie et ta progression sont gardées dans ton compte.`;
     }
 
     const document_ = (collection) => acces.base.collection(collection).doc(moi.uid);
@@ -58,6 +64,35 @@ export function brancherCompte({ ui, partie }) {
         } catch (e) { ecrit = ''; rater(e); }
     }
 
+    // La sauvegarde : à la connexion, la plus récente l'emporte ; ensuite, ce qui change part dans le compte
+    async function envoyer(cases) {
+        if (!Object.keys(cases).length) return;
+        const neuves = {};
+        for (const [nom, b] of Object.entries(cases)) neuves[nom] = { le: b.le, v: nom === 'reglages' || !b.v ? b.v : sansNoms(b.v) };
+        await document_('sauvegardes').set({ ...neuves, maj: heure() }, { merge: true });
+        Object.assign(gardees, neuves);
+    }
+
+    async function synchroniser() {
+        const lue = await document_('sauvegardes').get();
+        const compte = lue.exists ? lue.data() : {};
+        const avant = dernierCompte();
+        const ici = lireIci();
+        const vers = fusionner(ici, compte, !!avant && avant !== moi.uid, !avant);
+        const venues = Object.keys(vers.ici).filter((nom) => vers.ici[nom].v !== (ici[nom]?.v || ''));
+        ecrireIci(vers.ici);
+        noterCompte(moi.uid);
+        gardees = Object.fromEntries(Object.keys(CASES).filter((nom) => compte[nom]).map((nom) => [nom, compte[nom]]));
+        await envoyer(vers.compte);
+        if (venues.length) repris(venues);
+    }
+
+    async function pousser() {
+        if (!moi || !fiche || !gardees) return;
+        const changees = Object.entries(lireIci()).filter(([nom, b]) => !gardees[nom] || b.le > gardees[nom].le);
+        try { await envoyer(Object.fromEntries(changees)); } catch (e) { rater(e); }
+    }
+
     async function inscrire(prenom) {
         const neuve = ficheJoueur(partie(), { prenom, email: moi.email }, null);
         await document_('joueurs').set({ ...neuve, maj: heure() });
@@ -65,11 +100,13 @@ export function brancherCompte({ ui, partie }) {
         ecrit = JSON.stringify(neuve);
         // Pour prévenir le formateur : la date seule. Déjà signalé : le service refuse, c'est voulu
         document_('signaux').set({ le: heure() }).catch(() => {});
+        await synchroniser();
     }
 
     async function suivreCompte(utilisateur) {
         moi = utilisateur;
         fiche = null;
+        gardees = null;
         ecrit = '';
         note(!!moi);
         if (!moi) { montrer(); return; }
@@ -80,6 +117,7 @@ export function brancherCompte({ ui, partie }) {
                 fiche = gardee;
                 ecrit = JSON.stringify(gardee);
                 await enregistrer();
+                await synchroniser();
             } else if (attente !== null) await inscrire(attente);
             else dire('Coche l’accord pour enregistrer ta progression.');
         } catch (e) { rater(e); }
@@ -165,6 +203,8 @@ export function brancherCompte({ ui, partie }) {
         desarmer();
         agir(async (auth) => {
             fiche = null; // plus rien ne s'écrit pendant l'effacement
+            gardees = null;
+            await document_('sauvegardes').delete();
             await document_('joueurs').delete();
             await document_('signaux').delete();
             try {
@@ -179,6 +219,7 @@ export function brancherCompte({ ui, partie }) {
     });
 
     setInterval(enregistrer, 5000);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) enregistrer(); });
+    setInterval(pousser, 15000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { enregistrer(); pousser(); } });
     if (dejaVenu()) brancher().catch(() => {});
 }

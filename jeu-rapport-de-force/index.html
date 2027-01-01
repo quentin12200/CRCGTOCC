@@ -247,6 +247,13 @@
                 <p class="sous">Pour que les deux appareils se trouvent, la page passe par un service gratuit (PeerJS) et, au besoin, par des relais : ces services voient les adresses IP. Si quelqu’un active son micro, les appareils des joueur·euses se relient aussi entre eux et peuvent voir l’adresse IP les uns des autres.</p>
                 <p id="j-etat" role="status"></p>
             </div>
+            <p id="a-avantages" class="sous" data-vue="korvane">Avec un compte gratuit (« Mon compte ») : ta partie est gardée d’un appareil à l’autre, tu composes ta partie sur mesure et ta progression est conservée.</p>
+            <div id="bloc-perso" hidden>
+                <h3>Ta partie sur mesure</h3>
+                <p id="p-resume"></p>
+                <p class="sous">Les règles sont celles du jeu. Cette partie a sa propre sauvegarde et ne compte pas dans le suivi.</p>
+                <p><a class="bouton" id="b-korvane" href="index.html">Revenir à Korvane</a></p>
+            </div>
             <p id="chargement" role="status">Construction de la ville…</p>
             <div class="f-boutons">
                 <button type="button" class="principal" id="b-continuer" disabled hidden>Reprendre</button>
@@ -256,6 +263,7 @@
                 <button type="button" id="b-inviter" data-vue="korvane" disabled>👥 Jouer à plusieurs</button>
                 <button type="button" id="b-auto" data-vue="korvane">🎲 Mode automatique</button>
                 <button type="button" id="b-compte" data-vue="korvane">👤 Mon compte (facultatif)</button>
+                <button type="button" id="b-surmesure" hidden>🛠 Ma partie sur mesure</button>
                 <a class="bouton" href="../index.html">Retour au site</a>
             </div>
         </div>
@@ -280,10 +288,19 @@
     <div id="compte" class="voile" hidden>
         <div class="carte">
             <h2>Mon compte</h2>
-            <p class="sous">Facultatif : le jeu se joue très bien sans. Avec un compte, ta progression chez Korvane est enregistrée et le formateur peut la voir.</p>
+            <p class="sous">Facultatif : le jeu se joue très bien sans.</p>
             <div id="c-inscription">
+                <div id="c-avantages">
+                    <p><strong>Ce que le compte apporte, gratuitement :</strong></p>
+                    <ul>
+                        <li><strong>Ta partie gardée</strong> : tu la reprends sur un autre appareil.</li>
+                        <li><strong>La partie sur mesure</strong> : ton personnage, l’histoire, le nombre de salarié·es et les services.</li>
+                        <li><strong>Ta progression conservée</strong> : meilleure étape et meilleur résultat, que le formateur peut voir pour t’accompagner.</li>
+                    </ul>
+                    <p class="sous">Sans compte, tu joues comme d’habitude ; la partie reste seulement sur cet appareil.</p>
+                </div>
                 <label class="champ">Ton prénom <input type="text" id="c-prenom" maxlength="40" autocomplete="given-name" placeholder="Camarade"></label>
-                <label><input type="checkbox" id="c-accord"> J’accepte que mon prénom, mon adresse e-mail et ma progression soient enregistrés et vus par le formateur. Je peux tout effacer ici à tout moment.</label>
+                <label><input type="checkbox" id="c-accord"> J’accepte que mon prénom, mon adresse e-mail, ma progression et ma partie en cours soient enregistrés. Le formateur voit mon prénom, mon adresse et ma progression. Je peux tout effacer ici à tout moment.</label>
             </div>
             <div id="c-connexion">
                 <div class="f-boutons"><button type="button" class="principal" id="c-google">Continuer avec Google</button></div>
@@ -301,6 +318,7 @@
             <div id="c-dedans" hidden>
                 <p id="c-qui"></p>
                 <div class="f-boutons">
+                    <button type="button" class="principal" id="c-surmesure" hidden>🛠 Ma partie sur mesure</button>
                     <button type="button" id="c-sortir">Se déconnecter</button>
                     <button type="button" id="c-effacer">Effacer ma fiche et mon compte</button>
                 </div>
@@ -308,6 +326,39 @@
             <p id="c-etat" role="status"></p>
             <p class="sous">La connexion et l’enregistrement passent par Google (Firebase), seulement si tu utilises un compte.</p>
             <div class="f-boutons"><button type="button" data-fermer>Fermer</button></div>
+        </div>
+    </div>
+
+    <div id="surmesure" class="voile" hidden>
+        <div class="carte">
+            <h2>Ma partie sur mesure</h2>
+            <p class="sous">Les règles du jeu ne changent pas. Ce qui reste vide garde la version Korvane. Les conversations gardent des mots d’usine (ligne, poste). Cette partie ne compte pas dans le suivi.</p>
+            <label class="champ">Partir d’un exemple <select id="s-exemple"><option value="">Korvane, ou mes propres textes</option></select></label>
+
+            <h3>Le personnage</h3>
+            <label class="champ">Point de départ <select id="s-depart"><option value="remi">Comme Rémi : huit ans de maison</option><option value="sarah">Comme Sarah : arrivée depuis peu, sans formation</option><option value="corinne">Comme Corinne : élue sans étiquette</option></select></label>
+            <label class="champ">Prénom <input type="text" id="s-prenom" maxlength="20" autocomplete="off"></label>
+            <label class="champ">Accords <select id="s-accords"><option value="">Comme le point de départ</option><option value="m">Au masculin</option><option value="f">Au féminin</option></select></label>
+            <label class="champ">Veste (vue plan) <select id="s-veste"><option value="">Rouge</option></select></label>
+            <label class="champ">Peau (vue plan) <select id="s-peau"><option value="">Comme d’habitude</option></select></label>
+            <label class="champ">Cheveux (vue plan) <select id="s-cheveux"><option value="">Comme d’habitude</option></select></label>
+
+            <h3>Le scénario</h3>
+            <label class="champ">Nom de l’entreprise <input type="text" id="s-entreprise" maxlength="30" placeholder="Korvane Industries"></label>
+            <label class="champ">Ville <input type="text" id="s-ville" maxlength="30" placeholder="Valmerande"></label>
+            <label class="champ">Ce qu’on y fait <input type="text" id="s-produit" maxlength="40" placeholder="des pompes"></label>
+            <label class="champ">L’histoire du début <textarea id="s-histoire" maxlength="600" rows="5"></textarea></label>
+            <label class="champ">Le sujet qui fâche <select id="s-sujet"><option value="">Aucun en particulier</option></select></label>
+
+            <h3>La taille et les services</h3>
+            <label class="champ">Effectif <select id="s-effectif"></select></label>
+            <div id="s-services"></div>
+
+            <p id="s-etat" role="status"></p>
+            <div class="f-boutons">
+                <button type="button" class="principal" id="s-jouer">Jouer cette partie</button>
+                <button type="button" data-fermer>Fermer</button>
+            </div>
         </div>
     </div>
 

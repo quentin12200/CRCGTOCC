@@ -2,6 +2,7 @@
 // Un seul personnage est modélisé ; la carte graphique le reproduit et anime
 // bras et jambes, ce qui permet d'en afficher plusieurs centaines.
 
+import { traduire } from './perso.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hasard } from './jeu.js';
@@ -236,7 +237,7 @@ function materiauTissu(texture, temps, instancie) {
 export class Banderole {
     constructor(texte, temps, { largeur = 5.6, hauteur = 1.05 } = {}) {
         this.groupe = new THREE.Group();
-        const tex = textureTissu([texte], { w: 1024, h: 192, taille: 120 });
+        const tex = textureTissu([traduire(texte)], { w: 1024, h: 192, taille: 120 });
         const geo = new THREE.PlaneGeometry(largeur, hauteur, 36, 4);
         const avant = materiauTissu(tex, temps, false);
         const arriere = materiauTissu(tex, temps, false);

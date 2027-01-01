@@ -1375,6 +1375,31 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     verifier(ficheJoueur(null, moi, null).etape === 1 && ficheJoueur(null, moi, haut).etape === 4, 'sans partie commencée, la fiche existe quand même');
 }
 
+// ---------- La sauvegarde dans le compte : la plus récente l’emporte ----------
+{
+    const { fusionner, sansNoms } = await import('../../jeu-rapport-de-force/js/nuage.js');
+    const c = (le, v) => ({ le, v });
+    const f = fusionner({ korvane: c(10, 'ici'), reglages: c(5, 'vieux') }, { reglages: c(9, 'neuf'), surmesure: c(3, 'ailleurs') });
+    verifier(JSON.stringify(f.ici) === JSON.stringify({ reglages: c(9, 'neuf'), surmesure: c(3, 'ailleurs') }) && JSON.stringify(f.compte) === JSON.stringify({ korvane: c(10, 'ici') }),
+        `chaque partie va du côté le plus ancien (${JSON.stringify(f)})`);
+    const egal = fusionner({ korvane: c(7, 'a') }, { korvane: c(7, 'a') });
+    verifier(!Object.keys(egal.ici).length && !Object.keys(egal.compte).length, 'rien à faire quand les deux côtés se valent');
+    verifier(fusionner({ korvane: c(10, 'x') }, { korvane: c(20, '') }).ici.korvane.v === '', 'une partie effacée ailleurs s’efface ici aussi');
+    verifier(fusionner({ korvane: c(0, 'd’avant les comptes') }, { korvane: c(20, '') }).compte.korvane?.v === 'd’avant les comptes', 'une partie d’avant les comptes n’est pas perdue pour autant');
+    const autre = fusionner({ korvane: c(99, 'partie de Nadia'), reglages: c(99, 'à Nadia') }, { korvane: c(1, 'partie de Karim') }, true);
+    verifier(autre.ici.korvane.v === 'partie de Karim' && autre.ici.reglages.v === '' && !Object.keys(autre.compte).length, 'un autre compte sur le même appareil ne reçoit pas la partie de la personne d’avant');
+    // À la première connexion d’un appareil, un petit essai récent n’écrase pas une partie avancée
+    const p = (niveau, jour, annee = 1) => JSON.stringify({ partie: { annee, niveau, jour } });
+    const essai = fusionner({ korvane: c(50, p(1, 2)) }, { korvane: c(9, p(3, 40)) }, false, true);
+    verifier(essai.ici.korvane?.v === p(3, 40) && !Object.keys(essai.compte).length, `première connexion : la partie la plus avancée est gardée (${JSON.stringify(essai)})`);
+    const dici = fusionner({ korvane: c(9, p(4, 60)), surmesure: c(1, p(2, 5)), reglages: c(1, 'R ici') }, { korvane: c(50, p(1, 2)), surmesure: c(50, p(1, 1)), reglages: c(50, 'R compte') }, false, true);
+    verifier(dici.compte.korvane?.v === p(4, 60) && dici.compte.korvane.le === 51 && dici.ici.korvane?.le === 51, `et si c’est celle de l’appareil, elle part dans le compte comme la plus récente (${JSON.stringify(dici.compte.korvane)})`);
+    verifier(dici.compte.reglages?.v === 'R ici' && dici.compte.surmesure?.v === p(2, 5), 'les réglages sur mesure suivent la partie gardée');
+    verifier(fusionner({ korvane: c(50, p(1, 2)) }, { korvane: c(9, p(3, 40)) }).compte.korvane?.v === p(1, 2), 'ensuite, la plus récente l’emporte : une nouvelle partie voulue est bien gardée');
+    const garde = JSON.parse(sansNoms(JSON.stringify({ partie: { invites: [{ nom: 'Karim', zone: 'montage' }], jour: 4 } })));
+    verifier(garde.partie.invites[0].nom === 'Camarade' && garde.partie.invites[0].zone === 'montage' && garde.partie.jour === 4 && sansNoms('pas du json') === '', 'les prénoms des camarades invité·es ne partent pas dans le compte');
+}
+
 // ---------- La mise en relation : la bibliothèque peut annoncer deux fois la même ouverture ----------
 // Suivie deux fois, la connexion se fermait elle-même et l’invité disparaissait de la partie
 {

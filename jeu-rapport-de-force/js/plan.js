@@ -2,6 +2,7 @@
 // mêmes gens que dans la vue 3D, dessinés autrement. Rien n’est touché à l’écran à l’import :
 // les tests peuvent lire les fonctions de calcul.
 
+import { PERSO, traduire } from './perso.js';
 import { ZONES } from './donnees.js';
 import { AUTRES_OS } from './campagne.js';
 
@@ -201,7 +202,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         g.roundRect(p.x - large / 2, p.y - haut / 2, large, haut, taillePx * 0.5);
         g.fill();
         g.fillStyle = couleur;
-        g.fillText(texte, p.x, p.y);
+        g.fillText(traduire(texte), p.x, p.y);
     };
     function arbre(x, z) {
         const p = projeter(x, 0, z), r = 1.7 * zoom;
@@ -233,10 +234,11 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         g.fillStyle = '#35384a';
         g.fillRect(p.x - u * 0.2, p.y - u * 0.3 + Math.max(0, pas), u * 0.15, u * 0.3 - Math.abs(pas));
         g.fillRect(p.x + u * 0.05, p.y - u * 0.3 + Math.max(0, -pas), u * 0.15, u * 0.3 - Math.abs(pas));
-        g.fillStyle = a.veste ? couleur(a.veste) : '#8a8f9a';
+        const moi = a.type === 'joueur' ? PERSO : null; // les couleurs choisies pour sa partie sur mesure
+        g.fillStyle = moi?.veste || (a.veste ? couleur(a.veste) : '#8a8f9a');
         g.beginPath(); g.roundRect(p.x - u * 0.28, p.y - u * 0.72, u * 0.56, u * 0.46, u * 0.14); g.fill();
         if (a.chasuble) {
-            g.fillStyle = '#e3121f';
+            g.fillStyle = moi?.veste || '#e3121f';
             g.fillRect(p.x - u * 0.2, p.y - u * 0.7, u * 0.4, u * 0.38);
             if (u > 24) {
                 g.fillStyle = '#fff';
@@ -245,9 +247,9 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
                 g.fillText('CGT', p.x, p.y - u * 0.5);
             }
         }
-        g.fillStyle = PEAUX[a.i % PEAUX.length];
+        g.fillStyle = PEAUX[moi?.peau ?? a.i % PEAUX.length];
         g.beginPath(); g.arc(p.x, p.y - u * 0.98, u * 0.3, 0, 7); g.fill();
-        g.fillStyle = CHEVEUX[(a.i * 3) % CHEVEUX.length];
+        g.fillStyle = CHEVEUX[moi?.cheveux ?? (a.i * 3) % CHEVEUX.length];
         g.beginPath(); g.arc(p.x, p.y - u * 1.05, u * 0.31, Math.PI, 0); g.fill();
         g.fillStyle = '#1a1420';
         g.fillRect(p.x - u * 0.13, p.y - u * 0.97, u * 0.07, u * 0.08);

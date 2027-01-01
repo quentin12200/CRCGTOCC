@@ -13,6 +13,8 @@ Demande : « ajoute compte facultatif », pour voir qui joue et son niveau, de f
 - Bouton « Mon compte (facultatif) » à l’accueil, chez Korvane seulement. Google, ou e-mail et mot de passe.
 - Accord à cocher avant tout enregistrement ; « Effacer ma fiche et mon compte » à tout moment.
 - Sans compte, le jeu ne contacte pas Firebase.
+- La partie en cours (chez Korvane), les réglages et la partie sur mesure sont aussi gardés dans `sauvegardes/{uid}`, lus par la personne seule. La version la plus récente l’emporte, sauf à la première connexion d’un appareil, où la partie la plus avancée est gardée ; les prénoms des invité·es ne partent pas.
+- Les avantages sont expliqués à l’accueil et dans la fenêtre du compte.
 - Fiche `joueurs/{uid}` : prénom, e-mail, rôle, meilleure étape, meilleur résultat, rapport de force, jour, date. Lue par la personne et par le compte formateur seulement.
 - `signaux/{uid}` : la date d’inscription, sans nom ni adresse, lisible par tous. C’est ce que lit l’alerte.
 - `jeu-rapport-de-force/formateur.html` : le tableau des joueurs, réservé au compte formateur.

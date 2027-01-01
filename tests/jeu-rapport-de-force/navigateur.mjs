@@ -557,6 +557,22 @@ try {
     await suivre('conversation de Corinne');
     if (await neuf.evaluate(() => window.__jeu.foule.joueur.prenom) !== 'Corinne') throw new Error('la figurine n’est pas celle de Corinne');
     console.log('✔ Sarah et Corinne jouent avec leur prénom, leur histoire et leur départ');
+
+    // Partie sur mesure : des réglages gardés sur l’appareil changent l’entreprise, sans compte à l’écran
+    const autre = await (await navigateur.newContext({ ...devices['iPhone 13'] })).newPage();
+    autre.on('pageerror', (e) => erreurs.push(e.stack || e.message));
+    await autre.addInitScript(() => localStorage.setItem('rapport-de-force-perso', JSON.stringify({ entreprise: 'Santéval', prenom: 'Amel', femme: true, effectif: 100, services: { montage: { nom: 'Urgences' }, logistique: { ouvert: false } } })));
+    await autre.goto(`http://localhost:${serveur.address().port}/jeu-rapport-de-force/?partie=perso`);
+    await autre.waitForFunction(() => window.jeuPret, null, { timeout: 180000 });
+    const presente = await autre.innerText('#accueil');
+    if (!/Santéval/.test(presente) || !/Amel/.test(presente) || /Korvane|Rémi/.test(presente)) throw new Error('partie sur mesure : l’accueil ne la présente pas (' + presente.slice(0, 200) + ')');
+    await autre.tap('#b-commencer');
+    await autre.waitForTimeout(1500);
+    const lu = await autre.innerText('body');
+    if (/Korvane|Rémi|de Amel/.test(lu)) throw new Error('partie sur mesure : un ancien nom reste à l’écran');
+    if (!/100 salarié/.test(await autre.textContent('#effectif'))) throw new Error('partie sur mesure : la taille choisie n’est pas reprise');
+    console.log('✔ partie sur mesure : entreprise, prénom et taille repris, sans ancien nom');
+    await autre.close();
 } catch (e) {
     echec = e.message;
 }

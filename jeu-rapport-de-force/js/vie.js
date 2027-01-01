@@ -2,7 +2,7 @@
 // liens avec les autres syndicats et nouveau cycle. Ces méthodes complètent la classe Partie.
 
 import { demarcheVide } from './demarche.js';
-import { ZONES, zoneDe, EFFECTIF, PRINCIPES, DANGERS, AUTRES_SYNDICATS, REVENDICATIONS, DEMANDES, PRENOMS, PROPOSITIONS } from './donnees.js';
+import { ZONES, zoneDe, EFFECTIF, PRINCIPES, DANGERS, AUTRES_SYNDICATS, REVENDICATIONS, DEMANDES, PRENOMS, PROPOSITIONS, HEURES_DELEGATION } from './donnees.js';
 import { SITUATIONS, ENTRE_SITUATIONS, situation, dialogueSituation, bilanSituation } from './situations.js';
 import { DELAI_RETARD, DELAI_PERDU } from './campagne.js';
 import { DELAI_TRACT } from './suivi.js';
@@ -494,7 +494,7 @@ export const VIE = {
         return {
             genre: 'action',
             titre: 'Négocier au-delà de la loi',
-            texte: `${this.adherents} syndiqué·es sur ${EFFECTIF} : la direction ne peut plus faire comme si de rien n’était. La loi ne fixe qu’un minimum (24 heures de délégation par mois pour un·e élu·e titulaire à cette taille) : un accord peut prévoir mieux.`,
+            texte: `${this.adherents} syndiqué·es sur ${EFFECTIF} : la direction ne peut plus faire comme si de rien n’était. La loi ne fixe qu’un minimum (${HEURES_DELEGATION} heures de délégation par mois pour un·e élu·e titulaire à cette taille) : un accord peut prévoir mieux.`,
             sousTexte: 'Des clauses plus favorables que la loi sont permises par accord (articles L2315-2 et L2141-10 du Code du travail).',
             choix: [
                 !f.heuresElus && { id: 'elus', label: 'Des heures en plus pour nos élu·es', detail: 'Plus de temps sur le terrain : l’information passe mieux.' },
@@ -974,8 +974,8 @@ export const VIE = {
     a_tournee() {
         return {
             genre: 'action',
-            titre: 'Tournée sécurité avec la CSSCT',
-            texte: `Korvane compte ${EFFECTIF} salarié·es : à partir de 300, la commission santé, sécurité et conditions de travail (CSSCT) est obligatoire (article L2315-36). Vos élu·es y siègent.\n\n${DANGERS.length - this.tournee.length} endroits à inspecter. Suis la flèche.`,
+            titre: EFFECTIF >= 300 ? 'Tournée sécurité avec la CSSCT' : 'Tournée sécurité avec le CSE',
+            texte: `Korvane compte ${EFFECTIF} salarié·es : ${EFFECTIF >= 300 ? 'à partir de 300, la commission santé, sécurité et conditions de travail (CSSCT) est obligatoire (article L2315-36). Vos élu·es y siègent.' : 'la commission santé, sécurité et conditions de travail (CSSCT) n’est obligatoire qu’à partir de 300. Vos élu·es peuvent tout de même inspecter avec le CSE.'}\n\n${DANGERS.length - this.tournee.length} endroits à inspecter. Suis la flèche.`,
             sousTexte: 'Le CSE procède à intervalles réguliers à des inspections en santé, sécurité et conditions de travail (article L2312-13).',
             choix: [{ id: 'go', label: 'Commencer la tournée' }, { id: 'non', label: 'Plus tard' }],
             suite: ([c]) => {

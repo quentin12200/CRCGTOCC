@@ -32,6 +32,20 @@ service cloud.firestore {
       allow read, delete: if request.auth != null && (request.auth.uid == uid || formateur());
     }
 
+    // La sauvegarde de la partie, dans le compte : seule la personne la lit et l'écrit
+    match /sauvegardes/{uid} {
+      function bloc(nom) {
+        return !(nom in request.resource.data) || (request.resource.data[nom].keys().hasOnly(['le', 'v'])
+          && request.resource.data[nom].le is int && request.resource.data[nom].v is string
+          && request.resource.data[nom].v.size() <= 300000);
+      }
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['korvane', 'reglages', 'surmesure', 'maj'])
+        && bloc('korvane') && bloc('reglages') && bloc('surmesure');
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
+    }
+
     // Un nouvel inscrit : la date seule, sans nom ni adresse. Lisible par tous, c'est ce que
     // surveille l'alerte par e-mail (outils/alerte-inscrits.gs)
     match /signaux/{uid} {
