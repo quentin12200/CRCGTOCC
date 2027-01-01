@@ -17,18 +17,33 @@ verifier(p.annonces.some((a) => a.texte.includes('parking')), 'et on en est pré
 
 const fiche = p.discussionParking();
 verifier(fiche.choix.length === 3 && new Set(fiche.choix.map((c) => c.id)).size === 3, 'trois façons d’entrer dans la discussion');
+// Comme avec les collègues : quelqu’un en face, et on voit s’il ou elle s’ouvre ou se ferme
+verifier(fiche.genre === 'dialogue' && /^sympa_(il|elle)\d$/.test(fiche.scene?.qui) && !!fiche.scene.nom && fiche.scene.ligne === fiche.texte, 'la personne est en face, avec son visage et ce qu’elle dit');
+verifier(/^sur la réserve$/.test(fiche.scene.dispose), 'elle commence sur la réserve');
 const confiance = p.confiance;
-const suite = fiche.suite(['bon']);
-verifier(suite && p.confiance > confiance && p.confiance - confiance <= 2, 'écouter fait monter un peu la confiance, pas plus');
+const second = fiche.suite(['bon']);
+verifier(second?.scene && second.scene.humeur === 2 && /^attentive?$/.test(second.scene.dispose) && second.choix.length === 3, 'bien reçue, elle devient attentive et la discussion continue');
+verifier(second.sousTexte.includes('Rémi :') && second.scene.fil.length > 0, 'on revoit ce qu’on vient de se dire');
+const fin = second.suite(['bon']);
+verifier(!fin.scene && p.confiance > confiance && p.confiance - confiance <= 2, 'écouter jusqu’au bout fait monter un peu la confiance, pas plus');
 verifier(!p.parkingOuvert(), 'la discussion finie, chacun monte dans sa voiture');
-verifier(fiche.suite(['bon']) === null && p.discussionParking().choix.length === 1, 'on ne la rejoue pas');
+verifier(fiche.suite(['bon']) === null && second.suite(['bon']) === null && p.discussionParking().choix.length === 1, 'on ne la rejoue pas');
+{
+    // La personne rencontrée est celle qu’on retrouve parmi les sympathisant·es
+    const q = new Partie(7);
+    Object.assign(q, { niveau: 2, interne: 10, adherents: 3 });
+    jusqua(q);
+    const f = q.discussionParking();
+    f.suite(['bon']).suite(['bon']);
+    verifier(q.reperes.some((r) => r.nom === f.scene.nom && r.quoi === 'parking'), 'la personne rencontrée rejoint les sympathisant·es, sous son nom');
+}
 
 verifier(jusqua(p), 'une autre relève, une autre discussion');
 const autre = p.discussionParking();
 verifier(autre.texte !== fiche.texte, 'et un autre sujet');
 const avant = p.confiance;
-autre.suite(['froid']);
-verifier(p.confiance < avant, 'répondre à côté se paie');
+const claque = autre.suite(['froid']);
+verifier(p.confiance < avant && !claque.scene && !p.parkingOuvert(), 'répondre à côté se paie, et la personne s’en va');
 
 jusqua(p);
 const c = p.confiance;

@@ -191,12 +191,13 @@ export const SUIVI = {
     },
 
     // ---------- Les sympathisant·es repéré·es ----------
-    reperer(quoi) {
+    reperer(quoi, voulu = null) {
         if (this.niveau < 2 || this.reperes.length >= REPERES_MAX || this.sympathisants - this.reperes.length < 1) return false;
         const pris = new Set([...PERSONNES.map((p) => p.nom), ...this.reperesVus]);
         const libres = PRENOMS.filter((n) => !pris.has(n));
         if (!libres.length) { this.reperesVus = []; return false; }
-        const nom = this.tirer(libres), zone = this.tirer(ZONES);
+        // Une personne déjà rencontrée garde son prénom
+        const nom = libres.includes(voulu) ? voulu : this.tirer(libres), zone = this.tirer(ZONES);
         this.reperesVus.push(nom);
         this.reperes.push({ id: `y${++this.nReperes}`, nom, zone: zone.id, quoi, age: 0, repos: 0 });
         this.annoncer(`🤝 ${nom} (${zone.court}) ${SYMPATHIES[quoi].comment} : va lui proposer la carte.`, 'bien');
