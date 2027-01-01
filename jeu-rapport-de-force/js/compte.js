@@ -2,7 +2,7 @@
 // et le formateur peut la voir. Rien n'est enregistré avant l'accord, et tout s'efface en un geste.
 import { ficheJoueur, aDecouvrir } from './fiche.js';
 import { ouvrirFirebase } from './firebase.js';
-import { CASES, fusionner, lireIci, ecrireIci, sansNoms, dernierCompte, noterCompte } from './nuage.js';
+import { CASES, fusionner, lireIci, ecrireIci, sansNoms, dernierCompte, derniereMarque, noterCompte, oublierCompte, marqueDe } from './nuage.js';
 
 const $ = (id) => document.getElementById(id);
 const DEJA = 'rapport-de-force-compte'; // « on s'est déjà connecté ici » : on reprend la connexion au retour
@@ -79,12 +79,16 @@ export function brancherCompte({ ui, partie, repris }) {
     async function synchroniser() {
         const lue = await document_('sauvegardes').get();
         const compte = lue.exists ? lue.data() : {};
+        const marque = await marqueDe(moi.email || '');
         const avant = dernierCompte();
+        const change = !!avant && avant !== moi.uid;
+        // Même adresse sous un autre identifiant : un compte recréé, c'est toujours la même personne
+        const recree = change && !!marque && marque === derniereMarque();
         const ici = lireIci();
-        const vers = fusionner(ici, compte, !!avant && avant !== moi.uid, !avant);
+        const vers = fusionner(ici, compte, change && !recree, !avant || recree);
         const venues = Object.keys(vers.ici).filter((nom) => vers.ici[nom].v !== (ici[nom]?.v || ''));
         ecrireIci(vers.ici);
-        noterCompte(moi.uid);
+        noterCompte(moi.uid, marque);
         gardees = Object.fromEntries(Object.keys(CASES).filter((nom) => compte[nom]).map((nom) => [nom, compte[nom]]));
         await envoyer(vers.compte);
         if (venues.length) repris(venues);
@@ -210,6 +214,7 @@ export function brancherCompte({ ui, partie, repris }) {
             await document_('sauvegardes').delete();
             await document_('joueurs').delete();
             await document_('signaux').delete();
+            oublierCompte(); // la partie restée sur l'appareil ne sera pas prise pour celle d'un autre
             try {
                 await auth.currentUser.delete();
                 dire('Ta fiche et ton compte sont effacés.');

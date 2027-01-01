@@ -114,6 +114,16 @@
         <div id="manche" role="application" aria-label="Se déplacer : poser le pouce et le pousser dans la direction voulue"><span></span></div>
     </div>
 
+    <div id="recompense" role="status" hidden>
+        <div class="r-confettis" aria-hidden="true"></div>
+        <div class="r-carte">
+            <div class="r-rayons" aria-hidden="true"></div>
+            <span class="r-icone" aria-hidden="true">✊</span>
+            <strong id="r-titre"></strong>
+            <span id="r-detail"></span>
+        </div>
+    </div>
+
     <div id="fenetre" class="voile" hidden>
         <div class="carte" role="dialog" aria-modal="true" aria-labelledby="f-titre" tabindex="-1">
             <p class="genre" id="f-genre"></p>
@@ -192,16 +202,18 @@
 
     <div id="accueil" class="voile">
         <div class="carte large">
-            <button type="button" id="b-son-accueil" class="b-son-coin" aria-label="Couper le son">🔊</button>
-            <p class="genre">Un jeu sur la lutte syndicale</p>
-            <h1>Rapport <span>de force</span></h1>
+            <header class="banderole">
+                <button type="button" id="b-son-accueil" class="b-son-coin" aria-label="Couper le son">🔊</button>
+                <h1>Rapport <span>de force</span></h1>
+                <p>Un jeu sur la lutte syndicale</p>
+            </header>
             <nav class="vues" aria-label="Choisir son point de vue">
                 <a href="./" id="vue-korvane" aria-current="page">Chez Korvane<small>Dans l’entreprise</small></a>
                 <a href="?vue=ul" id="vue-ul">L’union locale<small>Sur le territoire</small></a>
                 <a href="?vue=ud" id="vue-ud">L’union dépar&shy;tementale<small>Dans le département</small></a>
             </nav>
             <div data-vue="korvane">
-            <p class="genre" id="titre-roles">Qui êtes-vous ?</p>
+            <p class="question" id="titre-roles">Qui êtes-vous ?</p>
             <div class="vues roles" role="radiogroup" aria-labelledby="titre-roles">
                 <button type="button" role="radio" data-perso="remi" aria-checked="true">Rémi<small>Opérateur</small></button>
                 <button type="button" role="radio" data-perso="sarah" aria-checked="false">Sarah<small>Nouvelle syndiquée</small></button>
@@ -210,6 +222,8 @@
             <p data-histoire="sarah" hidden>Tu es <strong>Sarah</strong>, opératrice chez <strong>Korvane Industries</strong>, à Valmerande (500 salariés), et tu viens d’adhérer à la CGT. Tu ne connais pas encore grand monde, et tu n’as suivi aucune formation. Au nom de la compétitivité, le droit n’y est plus respecté.</p>
             <p data-histoire="corinne" hidden>Tu es <strong>Corinne</strong>, élue au CSE de <strong>Korvane Industries</strong>, à Valmerande (500 salariés), sans étiquette jusqu’ici. Tu viens d’adhérer à la CGT, et on attend beaucoup de toi. Au nom de la compétitivité, le droit n’y est plus respecté.</p>
             <p data-histoire="remi">Tu es <strong>Rémi</strong>, opérateur chez <strong>Korvane Industries</strong>, à Valmerande (500 salariés). Au nom de la compétitivité, le droit n’y est plus respecté. Seul, tu n’obtiendras rien. À plusieurs, tout change.</p>
+            <details class="comment">
+            <summary>Comment jouer ?</summary>
             <ul class="aide">
                 <li><strong>Se déplacer</strong> : toucher ou cliquer l’endroit où aller ; ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> et les flèches.</li>
                 <li><strong>Parler</strong> : <kbd>Espace</kbd> près d’un collègue marqué d’un «&nbsp;!&nbsp;».</li>
@@ -219,9 +233,12 @@
                 <li><strong>Regarder autour</strong> : glisser pour déplacer le plan ; les boutons + et − pour zoomer.</li>
                 <li><strong>La 3D</strong> : le bouton « 3D ». Le rond sous le pouce gauche fait alors avancer, et glisser fait tourner la vue.</li>
             </ul>
+            </details>
             </div>
             <div data-vue="ul" hidden>
             <p>Tu es <strong>Rémi</strong>, élu à la commission exécutive de l’<strong>union locale CGT</strong> de Valmerande. Quinze syndicats, des demandes chaque semaine, et jamais assez de monde pour tout faire.</p>
+            <details class="comment">
+            <summary>Comment jouer ?</summary>
             <ul class="aide">
                 <li><strong>Écouter</strong> : sur la carte, toucher un «&nbsp;!&nbsp;», là où quelqu’un appelle.</li>
                 <li><strong>Voir un lieu</strong> : toucher un syndicat ou une entreprise.</li>
@@ -229,9 +246,12 @@
                 <li><strong>La 3D</strong> : le bouton « 3D » montre le local ; le rond sous le pouce gauche fait alors avancer.</li>
                 <li><strong>Quatre semaines</strong>, puis le congrès de l’union locale.</li>
             </ul>
+            </details>
             </div>
             <div data-vue="ud" hidden>
             <p>Tu es <strong>Rémi</strong>, élu à la commission exécutive de l’<strong>union départementale CGT</strong> de la Vallonne. Six unions locales, des manques à combler, et jamais assez de monde pour aller partout.</p>
+            <details class="comment">
+            <summary>Comment jouer ?</summary>
             <ul class="aide">
                 <li><strong>Écouter</strong> : sur la carte, toucher un «&nbsp;!&nbsp;», là où quelqu’un appelle.</li>
                 <li><strong>Voir un lieu</strong> : toucher une union locale ou un manque.</li>
@@ -239,6 +259,7 @@
                 <li><strong>La 3D</strong> : le bouton « 3D » montre le local ; le rond sous le pouce gauche fait alors avancer.</li>
                 <li><strong>Quatre mois</strong>, puis le congrès de l’union départementale.</li>
             </ul>
+            </details>
             </div>
             <div id="bloc-invite" hidden>
                 <p>Un·e camarade t’invite à jouer : tu es <strong>syndiqué·e CGT</strong> chez <strong>Korvane Industries</strong>. Vous jouez la même partie, chacun sur son appareil.</p>
@@ -337,9 +358,9 @@
             <p class="sous">Les règles du jeu ne changent pas. Seul Korvane compte dans le suivi.</p>
             <div id="s-choix" class="scenarios">
                 <button type="button" id="s-reprendre" hidden></button>
-                <button type="button" id="s-korvane">Korvane, avec Rémi<small>Le scénario de base : l’usine de pompes</small></button>
+                <button type="button" id="s-korvane"><span class="s-icone" aria-hidden="true">🏭</span><span>Korvane, avec Rémi<small>Le scénario de base : l’usine de pompes</small></span></button>
                 <div id="s-prets" class="scenarios"></div>
-                <button type="button" id="s-composer">✏️ Composer le mien<small>Personnage, histoire, sujet, effectif, services</small></button>
+                <button type="button" id="s-composer"><span class="s-icone" aria-hidden="true">✏️</span><span>Composer le mien<small>Personnage, histoire, sujet, effectif, services</small></span></button>
             </div>
             <div id="s-form" hidden>
             <p class="sous">Ce qui reste vide garde la version Korvane. Les conversations gardent des mots d’usine (ligne, poste).</p>

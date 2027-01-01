@@ -675,3 +675,72 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 #carte-territoire.serre .lieu.maison i { width: auto; height: 16px; border: 0; font-size: 1.1rem; line-height: 16px; }
 #carte-territoire.serre .nom { max-width: 6.8em; white-space: normal; text-align: center; }
 #carte-territoire.serre #carte-legende { max-width: min(270px, calc(100vw - 190px)); font-size: 0.56rem; line-height: 1.35; }
+
+/* ---------- La récompense : quelqu’un prend sa carte ---------- */
+#recompense { position: fixed; inset: 0; z-index: 27; display: flex; justify-content: center; align-items: flex-start; padding-top: 16vh; overflow: hidden; pointer-events: none; }
+#recompense[hidden] { display: none; }
+.r-carte { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: calc(100vw - 32px); padding: 16px 30px; text-align: center; color: #fff; background: linear-gradient(#e3121f, #8f0a13); border: 3px solid var(--jaune); border-radius: 20px; box-shadow: 0 0 34px rgba(255, 210, 0, 0.55), 0 12px 28px rgba(0, 0, 0, 0.5); animation: r-pop 2.6s both; }
+.r-icone { font-size: 2.6rem; line-height: 1.1; }
+#r-titre { font-size: 1.7rem; font-weight: 900; color: var(--jaune); }
+#r-detail { font-size: 0.95rem; font-weight: 700; }
+.r-rayons { position: absolute; top: 50%; left: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px; z-index: -2; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 210, 0, 0.45) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 68%); mask-image: radial-gradient(circle, #000 25%, transparent 68%); animation: r-tourne 2.6s linear both; }
+.r-carte::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 17px; background: linear-gradient(#e3121f, #8f0a13); }
+.r-confettis i { position: absolute; left: 50%; top: calc(16vh + 60px); width: 9px; height: 15px; border-radius: 2px; animation: r-vol 2.1s cubic-bezier(0.15, 0.7, 0.4, 1) both; }
+@keyframes r-pop { 0% { opacity: 0; transform: scale(0.3) rotate(-6deg); } 12% { opacity: 1; transform: scale(1.18) rotate(2deg); } 20% { transform: scale(1); } 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-26px) scale(0.95); } }
+@keyframes r-tourne { from { transform: rotate(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } to { transform: rotate(80deg); opacity: 0; } }
+@keyframes r-vol { from { transform: translate(-50%, -50%) rotate(0); opacity: 1; } 65% { opacity: 1; } to { transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) rotate(var(--r)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .r-carte { animation: none; } .r-confettis, .r-rayons { display: none; } }
+
+/* ---------- Le menu de départ : une banderole, puis l’essentiel ---------- */
+#accueil .carte { border-top: 0; border-radius: 18px; }
+.banderole { position: relative; margin: -20px -22px 14px; padding: 16px 70px 24px 22px; background: linear-gradient(135deg, var(--rouge) 55%, var(--rouge-fonce)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%); }
+#accueil .banderole h1 { margin: 0; color: #fff; font-size: clamp(1.9rem, 9vw, 3.4rem); }
+#accueil .banderole h1 span { display: block; color: var(--jaune); }
+#accueil .banderole p { margin: 4px 0 0; font-size: 0.85rem; font-weight: 700; color: #ffe6e6; }
+.banderole .b-son-coin { background: rgba(0, 0, 0, 0.25); border-color: rgba(255, 255, 255, 0.35); }
+
+#accueil nav.vues { gap: 4px; padding: 4px; background: rgba(255, 255, 255, 0.07); border-radius: 14px; }
+#accueil nav.vues a { border: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px 2px; font-size: 0.82rem; line-height: 1.15; }
+#accueil nav.vues a[aria-current="page"] { background: var(--rouge); }
+#accueil nav.vues a[aria-current="page"] small { color: #ffe6e6; }
+
+.question { margin: 0 0 6px !important; font-weight: 800; }
+#accueil .roles button { display: flex; flex-direction: column; align-items: center; gap: 2px; border-width: 2px; border-radius: 14px; line-height: 1.2; }
+#accueil .roles button svg { width: 42px; height: 47px; }
+#accueil .roles button[aria-checked="true"] { border-color: var(--jaune); background: rgba(255, 204, 51, 0.14); }
+
+.comment { margin: 0 0 12px; border-top: 1px solid var(--bord); border-bottom: 1px solid var(--bord); }
+.comment summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-weight: 800; color: var(--jaune); cursor: pointer; list-style: none; }
+.comment summary::-webkit-details-marker { display: none; }
+.comment summary::after { content: '▾'; }
+.comment[open] summary::after { content: '▴'; }
+.comment summary:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+.comment .aide { margin-top: 0; line-height: 1.6; }
+
+#accueil .f-boutons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#accueil .f-boutons > * { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px; font-size: 0.78rem; line-height: 1.2; border-radius: 12px; }
+#accueil .f-boutons > .principal, #accueil .f-boutons > #b-commencer[data-sur] { grid-column: 1 / -1; min-height: 52px; font-size: 1.15rem; font-weight: 900; }
+#accueil .f-boutons > .principal { box-shadow: 0 6px 18px rgba(227, 18, 31, 0.45); }
+
+.scenarios button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; }
+.scenarios button small { font-size: 0.8rem; }
+.s-icone { flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; font-size: 1.5rem; border-radius: 12px; background: rgba(255, 255, 255, 0.09); }
+#s-reprendre { border: 2px solid var(--jaune); }
+#s-reprendre[hidden] { display: none; }
+
+@media (max-width: 640px) { .banderole { margin: -15px -16px 10px; padding: 12px 62px 20px 16px; } }
+@media (max-width: 360px) {
+    #accueil .banderole h1 { font-size: 1.7rem; }
+    #accueil .banderole p { font-size: 0.72rem; }
+    #accueil .roles button svg { width: 30px; height: 34px; }
+    #accueil nav.vues a { font-size: 0.74rem; }
+    #accueil .f-boutons > * { font-size: 0.72rem; padding: 4px; }
+}
+@media (max-height: 500px) {
+    .banderole { margin: -12px -16px 8px; padding: 8px 66px 16px 16px; }
+    #accueil .banderole h1 { font-size: 1.5rem; }
+    #accueil .banderole h1 span { display: inline; }
+    #accueil .banderole p, #accueil .roles button svg { display: none; }
+    #accueil .f-boutons > * { min-height: 36px; }
+    #accueil .f-boutons > .principal { min-height: 40px; font-size: 1rem; }
+}

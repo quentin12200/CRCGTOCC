@@ -114,10 +114,15 @@ function lancer(r) {
     aller('perso');
 }
 
-function bouton(titre, detail) {
-    const b = Object.assign(document.createElement('button'), { type: 'button' });
-    b.append(titre, Object.assign(document.createElement('small'), { textContent: detail }));
-    return b;
+const ICONES = { sante: '🏥', commerce: '🛒' };
+
+// Une image, puis le titre et sa précision
+function carte(icone, titre, detail) {
+    const image = Object.assign(document.createElement('span'), { className: 's-icone', textContent: icone });
+    image.setAttribute('aria-hidden', 'true');
+    const texte = document.createElement('span');
+    texte.append(titre, Object.assign(document.createElement('small'), { textContent: detail }));
+    return [image, texte];
 }
 
 // Un scénario tout prêt remplace le sien : on le dit avant
@@ -148,8 +153,8 @@ function proposer() {
     const r = nettoyerPerso(lire(CLE_PERSO));
     $('s-reprendre').hidden = !r;
     if (r) {
-        $('s-reprendre').replaceChildren(`▶ Ton scénario enregistré : ${r.entreprise || 'Korvane'}`,
-            Object.assign(document.createElement('small'), { textContent: `avec ${r.prenom || PRENOMS[r.depart]} · ${r.effectif.toLocaleString('fr-FR')} salarié·es` }));
+        $('s-reprendre').replaceChildren(...carte('▶️', `Ton scénario enregistré : ${r.entreprise || 'Korvane'}`,
+            `avec ${r.prenom || PRENOMS[r.depart]} · ${r.effectif.toLocaleString('fr-FR')} salarié·es`));
     }
     montrer(false);
 }
@@ -157,7 +162,8 @@ function proposer() {
 export function brancherSurMesure({ ui }) {
     construire();
     for (const [id, e] of Object.entries(EXEMPLES)) {
-        const b = bouton(e.titre, `${e.entreprise}, à ${e.ville} · avec Rémi`);
+        const b = Object.assign(document.createElement('button'), { type: 'button' });
+        b.append(...carte(ICONES[id], e.titre, `${e.entreprise}, à ${e.ville} · avec Rémi`));
         b.dataset.scenario = id;
         b.addEventListener('click', () => choisirPret(id, b));
         $('s-prets').append(b);

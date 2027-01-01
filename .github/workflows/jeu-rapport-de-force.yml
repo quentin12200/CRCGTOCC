@@ -39,6 +39,12 @@ jobs:
       - name: Choisir un scénario
         run: node scenarios.mjs
         working-directory: tests/jeu-rapport-de-force
+      - name: La récompense d’une adhésion
+        run: node recompense.mjs
+        working-directory: tests/jeu-rapport-de-force
+      - name: Le menu de départ
+        run: node menu.mjs
+        working-directory: tests/jeu-rapport-de-force
       - name: Jouer à deux
         run: node duo.mjs
         working-directory: tests/jeu-rapport-de-force

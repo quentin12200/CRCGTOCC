@@ -6,6 +6,10 @@ const MOTS = /\{(\w+)\|([^}]*)\}/g;
 
 // L'allure de chacun·e. Personnages inventés.
 const ALLURES = {
+    // Les trois rôles, pour le menu de départ
+    remi: { fond: '#3a2530', peau: '#e2ab88', cheveux: '#3a2416', haut: '#d5202a', coiffe: 'courts' },
+    sarah: { fond: '#243b4a', peau: '#c98f68', cheveux: '#2a1710', haut: '#e8a33a', coiffe: 'chignon' },
+    corinne: { fond: '#33304a', peau: '#ecc3a3', cheveux: '#8d8880', haut: '#5e4b8b', coiffe: 'carre', lunettes: true },
     // Les sympathisant·es repéré·es
     sympa_elle0: { fond: '#2b3f52', peau: '#e8b896', cheveux: '#5c2e1c', haut: '#3f6f8f', coiffe: 'longs' },
     sympa_elle1: { fond: '#3f2f3f', peau: '#a96f4c', cheveux: '#161010', haut: '#c2703a', coiffe: 'boucles' },
@@ -40,6 +44,7 @@ const ALLURES = {
 
 // L'émotion en un coup d'œil, du plus fermé au plus ouvert : chacun·e la sienne
 const EMOTIONS = {
+    remi: ['😕', '🤔', '🙂', '😊'], sarah: ['😟', '🤔', '🙂', '😊'], corinne: ['😕', '🤨', '🙂', '😊'],
     sympa_elle0: ['😕', '🤔', '🙂', '😊'], sympa_elle1: ['😒', '😐', '🙂', '😄'], sympa_elle2: ['😟', '🤨', '🙂', '😊'],
     sympa_il0: ['😕', '🤔', '🙂', '😄'], sympa_il1: ['😒', '🤨', '🙂', '😊'], sympa_il2: ['😟', '😐', '🙂', '😊'],
     samira: ['😤', '😟', '🙂', '😊'],
