@@ -31,6 +31,11 @@ page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text());
     if (m.type() === 'warning' && !/GL Driver|GPU stall/.test(m.text())) console.log('· avertissement :', m.text().slice(0, 300));
 });
 page.on('pageerror', (e) => erreurs.push(e.stack || e.message));
+// Les fichiers des personnages détaillés : s’ils n’arrivent jamais, on veut savoir lequel a bloqué
+const modeles = new Map();
+for (const [quand, mot] of [['request', 'demandé'], ['requestfinished', 'reçu'], ['requestfailed', 'raté']]) {
+    page.on(quand, (q) => { if (q.url().endsWith('.glb')) modeles.set(q.url().split('/').pop(), mot); });
+}
 page.on('response', (q) => { if (q.status() >= 400 && !q.url().endsWith('favicon.ico')) erreurs.push(`HTTP ${q.status()} ${q.url()}`); });
 if (process.env.THREE_DIR) {
     await page.route('https://cdn.jsdelivr.net/npm/three@**', (route) => {
@@ -212,7 +217,10 @@ try {
     console.log('✔ un clic à la souris déplace Rémi');
 
     // Sur une machine lente comme celle-ci, le jeu peut déjà les avoir coupés : on les redemande pour le contrôle
-    await page.waitForFunction(() => window.__jeu.foule.figures, null, { timeout: 120000 });
+    await page.waitForFunction(() => window.__jeu.foule.figures, null, { timeout: 120000 }).catch(async (e) => {
+        const jeu = await page.evaluate(() => ({ demandes: !!window.__jeu.foule.chargement, voulus: window.__jeu.foule.voulu }));
+        throw new Error(`${e.message}\npersonnages détaillés jamais arrivés : ${JSON.stringify(jeu)} ; fichiers : ${JSON.stringify([...modeles])}`);
+    });
     await page.evaluate(() => window.__jeu.foule.detailler(true));
     await page.waitForFunction(() => window.__jeu.foule.joueur.figure, null, { timeout: 120000 });
     const tenues = await page.evaluate(() => {
