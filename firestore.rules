@@ -9,9 +9,11 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == 'qmtsJuK0gUPVYUPLWAClDWNSF3H2';
     }
 
-    // Calendrier des formations (calendrier-formations.html) : inchangé, ouvert
+    // Calendrier des formations (calendrier-formations.html) : tout le monde le lit,
+    // seul le compte formateur le modifie
     match /calendrier/{docId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if formateur();
     }
 
     // Veille juridique : lecture publique ; l'écriture passe par /api/veille-sync
