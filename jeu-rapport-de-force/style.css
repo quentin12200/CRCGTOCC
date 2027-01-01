@@ -744,3 +744,6 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
     #accueil .f-boutons > * { min-height: 36px; }
     #accueil .f-boutons > .principal { min-height: 40px; font-size: 1rem; }
 }
+
+/* Le geste à faire sur iPhone, sous les boutons */
+#accueil #installer-aide { grid-column: 1 / -1; display: block; margin: 2px 0 0; font-size: 0.85rem; line-height: 1.4; color: var(--doux); }

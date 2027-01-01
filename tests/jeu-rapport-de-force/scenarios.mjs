@@ -67,6 +67,16 @@ try {
     // L’histoire du début passée, la partie est enregistrée
     for (let i = 0; i < 8 && await page.isVisible('#fenetre'); i++) { await page.locator('#f-choix button').first().tap(); await page.waitForTimeout(250); }
 
+    // La société de cars démarre avec ses services, et la mairie (brouillon) n'est pas proposée
+    await page.goto(adresse);
+    await pret();
+    await choisir();
+    verifier(!await page.$('[data-scenario="mairie"]') && !await page.$('#s-exemple option[value="mairie"]'), 'un scénario en brouillon n’est pas proposé');
+    await page.tap('[data-scenario="transports"]');
+    await Promise.all([page.waitForNavigation(), page.tap('[data-scenario="transports"]')]);
+    await pret();
+    verifier(/Autocars Sorbier/.test(await texte('#accueil')) && !/Korvane/.test(await texte('#accueil')), 'la société de cars remplace le magasin');
+
     await page.goto(adresse);
     await pret();
     await choisir();
