@@ -198,10 +198,18 @@
             <nav class="vues" aria-label="Choisir son point de vue">
                 <a href="./" id="vue-korvane" aria-current="page">Chez Korvane<small>Dans l’entreprise</small></a>
                 <a href="?vue=ul" id="vue-ul">L’union locale<small>Sur le territoire</small></a>
-                <a href="?vue=ud" id="vue-ud">L’union départementale<small>Dans le département</small></a>
+                <a href="?vue=ud" id="vue-ud">L’union dépar&shy;tementale<small>Dans le département</small></a>
             </nav>
             <div data-vue="korvane">
-            <p>Tu es <strong>Rémi</strong>, opérateur chez <strong>Korvane Industries</strong>, à Valmerande (500 salariés). Au nom de la compétitivité, le droit n’y est plus respecté. Seul, tu n’obtiendras rien. À plusieurs, tout change.</p>
+            <p class="genre" id="titre-roles">Qui êtes-vous ?</p>
+            <div class="vues roles" role="radiogroup" aria-labelledby="titre-roles">
+                <button type="button" role="radio" data-perso="remi" aria-checked="true">Rémi<small>Opérateur</small></button>
+                <button type="button" role="radio" data-perso="sarah" aria-checked="false">Sarah<small>Nouvelle syndiquée</small></button>
+                <button type="button" role="radio" data-perso="corinne" aria-checked="false">Corinne<small>Élue au CSE</small></button>
+            </div>
+            <p data-histoire="sarah" hidden>Tu es <strong>Sarah</strong>, opératrice chez <strong>Korvane Industries</strong>, à Valmerande (500 salariés), et tu viens d’adhérer à la CGT. Tu ne connais pas encore grand monde, et tu n’as suivi aucune formation. Au nom de la compétitivité, le droit n’y est plus respecté.</p>
+            <p data-histoire="corinne" hidden>Tu es <strong>Corinne</strong>, élue au CSE de <strong>Korvane Industries</strong>, à Valmerande (500 salariés), sans étiquette jusqu’ici. Tu viens d’adhérer à la CGT, et on attend beaucoup de toi. Au nom de la compétitivité, le droit n’y est plus respecté.</p>
+            <p data-histoire="remi">Tu es <strong>Rémi</strong>, opérateur chez <strong>Korvane Industries</strong>, à Valmerande (500 salariés). Au nom de la compétitivité, le droit n’y est plus respecté. Seul, tu n’obtiendras rien. À plusieurs, tout change.</p>
             <ul class="aide">
                 <li><strong>Se déplacer</strong> : toucher ou cliquer l’endroit où aller ; ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> et les flèches.</li>
                 <li><strong>Parler</strong> : <kbd>Espace</kbd> près d’un collègue marqué d’un «&nbsp;!&nbsp;».</li>
@@ -211,6 +219,7 @@
                 <li><strong>Regarder autour</strong> : glisser pour déplacer le plan ; les boutons + et − pour zoomer.</li>
                 <li><strong>La 3D</strong> : le bouton « 3D ». Le rond sous le pouce gauche fait alors avancer, et glisser fait tourner la vue.</li>
             </ul>
+            <p class="sous sans-plusieurs">Le jeu à plusieurs se joue avec Rémi.</p>
             </div>
             <div data-vue="ul" hidden>
             <p>Tu es <strong>Rémi</strong>, élu à la commission exécutive de l’<strong>union locale CGT</strong> de Valmerande. Quinze syndicats, des demandes chaque semaine, et jamais assez de monde pour tout faire.</p>

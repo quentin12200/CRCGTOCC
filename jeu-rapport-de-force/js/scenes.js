@@ -54,7 +54,7 @@ export const SCENE = {
         const s = SCENES[p.id];
         const etat = {
             p, s, ligne: p.vu ? s.retour[p.vu] : s.ouvre, fil: [], dit: '',
-            pause: s.pause, ouverture: p.vu === 'mal' ? 0 : 1,
+            pause: s.pause, ouverture: (p.vu === 'mal' ? 0 : 1) + (this.proche(p) ? 1 : 0),
             // Ce qu’on a déjà entendu n’est pas à redemander
             noeud: p.ecoute ? s.ensuite : 'debut',
             faits: new Set(), ouvert: [], ferme: [], echanges: 0, passe: false

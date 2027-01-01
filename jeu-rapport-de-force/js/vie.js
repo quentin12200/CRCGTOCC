@@ -691,7 +691,7 @@ export const VIE = {
         const qui = Object.keys(mandats).length;
         const cumul = total > qui
             ? `${total} responsabilités pour ${qui} personne(s) : ce sont souvent les mêmes. Former, c’est pouvoir partager.`
-            : (total ? `${total} responsabilités, ${qui} personnes : le travail est partagé.` : 'Tu es encore seul. La section naît à partir de deux syndiqué·es.');
+            : (total ? `${total} responsabilités, ${qui} personnes : le travail est partagé.` : 'Tu es encore [seul|seule]. La section naît à partir de deux syndiqué·es.');
         return {
             genre: 'action',
             titre: f.syndicat ? 'Le syndicat CGT Korvane' : (f.section ? 'La section CGT Korvane' : 'La CGT chez Korvane'),

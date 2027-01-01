@@ -11,6 +11,7 @@ import { Scrutin, majorite, Camarade, ficheAEnvoyer, nettoyerNom, seDecideADeux,
 import { hasard } from '../../jeu-rapport-de-force/js/jeu.js';
 import * as donnees from '../../jeu-rapport-de-force/js/donnees.js';
 import { SCENES } from '../../jeu-rapport-de-force/js/scenes.js';
+import { accorder, habiller } from '../../jeu-rapport-de-force/js/roles.js';
 
 let echecs = 0;
 const verifier = (vrai, texte) => { console.log(`${vrai ? '✔' : '✘'} ${texte}`); if (!vrai) echecs++; };
@@ -856,7 +857,9 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
             let fiche = g.dialogue(x.id), pas = 0;
             while (fiche?.suite && ++pas < 30) {
                 const offerts = fiche.choix.filter((c) => !c.bloque);
-                if (/undefined|\{|\|/.test(`${fiche.texte} ${offerts.map((c) => c.label).join(' ')}`) || offerts.length < 2) perdus.push(`${x.id} : ${fiche.titre} « ${fiche.texte.slice(0, 40)} »`);
+                // Tel qu’on le lit à l’écran, avec Rémi puis avec Sarah
+                const lu = accorder(`${fiche.texte} ${offerts.map((c) => c.label).join(' ')}`, essai % 2 ? 'sarah' : 'remi');
+                if (/undefined|\{|\||\[/.test(lu) || offerts.length < 2) perdus.push(`${x.id} : ${fiche.titre} « ${fiche.texte.slice(0, 40)} »`);
                 fiche = fiche.suite([offerts[Math.floor(h() * offerts.length)].id]);
             }
             if (pas >= 30) perdus.push(`${x.id} tourne en rond`);
@@ -1264,6 +1267,78 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     let gagnees = 0;
     for (let g = 1; g <= 100; g++) gagnees += simuler(g, { ...PROFILS.patient, maladroit: true }).p.fin?.type === 'victoire' ? 1 : 0;
     verifier(gagnees < 50, `qui répond à côté gagne bien moins souvent (${gagnees} victoires sur 100)`);
+}
+
+// ---------- Choisir son rôle ----------
+{
+    verifier(accorder('Rémi n’est plus [seul|seule]. {presse|presse}', 'remi') === 'Rémi n’est plus seul. {presse|presse}'
+        && accorder('Rémi n’est plus [seul|seule]. Rémi agit.', 'sarah') === 'Sarah n’est plus seule. Sarah agit.'
+        && accorder('[Il|Elle] revient', 'corinne') === 'Elle revient' && accorder('Rémi', 'inconnu') === 'Rémi',
+        'le prénom et les accords suivent le rôle, sans toucher aux mots à relever');
+    const fiche = habiller({ titre: 'Rémi', lignes: [{ nom: 'Rémi', texte: '[seul|seule]' }], choix: [{ id: 'Rémi', label: 'Rémi' }], suite: () => 1 }, (t) => accorder(t, 'sarah'));
+    verifier(fiche.titre === 'Sarah' && fiche.lignes[0].nom === 'Sarah' && fiche.lignes[0].texte === 'seule' && fiche.choix[0].label === 'Sarah' && fiche.choix[0].id === 'Rémi' && fiche.suite() === 1,
+        'une fenêtre se traduit à l’écran sans changer ce qu’on a choisi');
+
+    const remi = new Partie(3), sarah = new Partie(3, 'sarah'), corinne = new Partie(3, 'corinne');
+    verifier(remi.role === 'remi' && remi.confiance === 40 && sarah.confiance === 32 && corinne.confiance === 50 && new Partie(3, 'zzz').role === 'remi',
+        'chaque rôle a son point de départ ; Rémi ne change pas');
+    const reprise = Partie.restaurer(sarah.exporter());
+    const ancienne = remi.exporter();
+    delete ancienne.role;
+    delete ancienne.prochaineElue;
+    verifier(reprise.role === 'sarah' && Partie.restaurer(ancienne).role === 'remi', 'une partie reprise garde son rôle ; une ancienne partie est celle de Rémi');
+
+    const lucas = (p) => p.personne('lucas');
+    verifier(sarah.reticence(lucas(sarah)) > 0 && remi.reticence(lucas(remi)) === 0, 'sans formation, on hésite davantage à prendre la carte avec Sarah');
+    sarah.suivies.push('impliquer');
+    verifier(sarah.reticence(lucas(sarah)) === 0, 'formée, Sarah n’a plus ce frein');
+    const a = new Partie(5), b = new Partie(5, 'sarah');
+    a.aborder('lucas', 'ecouter');
+    b.aborder('lucas', 'ecouter');
+    verifier(b.personne('lucas').lien > a.personne('lucas').lien && b.confiance - 32 > a.confiance - 40, 'un précaire se confie plus vite à Sarah');
+
+    const attendre = (p) => { for (let i = 0; i < 40 && !p.demandeEluePrete(); i++) p.avancer(5); return p.demandeEluePrete() ? p.evenement() : null; };
+    verifier(!attendre(new Partie(9)) && !attendre(new Partie(9, 'sarah')), 'on ne demande qu’à l’élue de faire à la place');
+    const c = new Partie(9, 'corinne');
+    const demande = attendre(c);
+    verifier(!!demande && demande.choix.map((x) => x.id).sort().join() === 'ensemble,laisse', 'un·e collègue demande à Corinne de faire à sa place');
+    verifier(!!demande.scene?.ligne.includes('élue') && demande.titre.startsWith(c.personne(demande.scene.qui).nom) && demande.choix.every((x) => !x.detail),
+        'la demande se présente comme les autres conversations : le visage, la bulle, sans indice');
+    const qui = c.personnes.find((x) => demande.titre.startsWith(x.nom));
+    const avant = { chance: c.chance(qui), echo: c.echos[qui.zone] || 0 };
+    const suiteScene = demande.suite(['laisse']);
+    verifier(suiteScene.scene?.qui === qui.id, 'la réponse se lit avec la personne en face');
+    verifier(suiteScene.scene.humeur < demande.scene.humeur, 'faire à sa place : on voit la personne se fermer');
+    verifier(qui.suffit && c.reticence(qui) > 0 && c.chance(qui) < avant.chance && c.echos[qui.zone] === avant.echo + 1 && !c.demandeEluePrete(),
+        'faire à sa place : la personne s’en remet à l’élue, et cela se raconte');
+    verifier(Partie.restaurer(c.exporter()).personne(qui.id).suffit === true, 'la reprise s’en souvient');
+    const d = new Partie(9, 'corinne');
+    const autre = attendre(d);
+    const lui = d.personnes.find((x) => autre.titre.startsWith(x.nom));
+    const jour = d.jour;
+    const ensemble = autre.suite(['ensemble']);
+    verifier(ensemble.scene.humeur > autre.scene.humeur, 'y aller ensemble : on voit la personne s’ouvrir');
+    verifier(!lui.suffit && lui.ecoute && d.jour === jour + 1, 'y aller ensemble prend un jour, et la personne est écoutée');
+
+    // Les trois rôles ont les mêmes conversations : on voit toujours si la personne est ouverte ou fermée
+    for (const qui of ['remi', 'sarah', 'corinne']) {
+        const sans = PERSONNES.filter((x) => {
+            const g = new Partie(4, qui);
+            g.niveau = x.niveau;
+            const scene = g.dialogue(x.id)?.scene;
+            return !(scene && Number.isInteger(scene.humeur) && scene.dispose);
+        }).map((x) => x.id);
+        verifier(!sans.length, `${qui} : ouvert ou fermé se voit avec les ${PERSONNES.length} personnes${sans.length ? ` (manque : ${sans.join(', ')})` : ''}`);
+    }
+
+    // Aucun départ plus facile qu'un autre, ni beaucoup plus dur. Les façons de jouer extrêmes
+    // gagnent toujours, ou jamais : on mesure sur deux façons qui gagnent une fois sur deux environ
+    const gagnees = (role, profil) => { let n = 0; for (let g = 1; g <= 300; g++) n += simuler(g, profil, { partie: new Partie(g, role) }).p.fin?.type === 'victoire' ? 1 : 0; return n; };
+    const facons = { 'en fonçant': { ...PROFILS.patient, approche: 'direct' }, 'en décidant seul': { ...PROFILS.patient, collectif: false }, 'avec patience': PROFILS.patient };
+    for (const [nom, profil] of Object.entries(facons)) {
+        const [r, s, e] = ['remi', 'sarah', 'corinne'].map((x) => Math.round(gagnees(x, profil) / 3));
+        verifier(s <= r + 6 && e <= r + 6 && s >= r - 15 && e >= r - 15, `départs comparables ${nom} : Rémi ${r} %, Sarah ${s} %, Corinne ${e} % de victoires`);
+    }
 }
 
 console.log(echecs ? `\n${echecs} vérification(s) en échec` : '\nTout passe.');

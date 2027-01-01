@@ -406,6 +406,25 @@ body.tactile .aide kbd { display: inline-block; }
 .vues a[aria-current="page"] { border-color: var(--rouge); background: rgba(227, 18, 31, 0.28); }
 .vues a:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
 @media (max-height: 500px) { .vues { margin-bottom: 6px; } .vues a { padding: 4px 8px; } .vues a small { display: none; } }
+/* Qui l’on joue : trois cartes, comme les points de vue */
+.roles button { flex: 1; min-width: 0; min-height: 40px; display: block; text-align: center; font-weight: 800; padding: 9px 4px; border-radius: 10px; }
+.roles button small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--doux); }
+.roles button[aria-checked="true"] { border-color: var(--rouge); background: rgba(227, 18, 31, 0.28); }
+@media (max-height: 500px) { .roles button { padding: 4px; } .roles button small { display: none; } }
+/* Très petit écran : les points de vue tiennent en largeur, et les rôles se voient sans défiler */
+@media (max-width: 360px) {
+    .vues { gap: 5px; margin-bottom: 8px; }
+    .vues a, .roles button { min-width: 0; padding: 6px 2px; font-size: 0.76rem; overflow-wrap: anywhere; }
+    .roles button small { font-size: 0.68rem; }
+    #accueil .carte > .genre { letter-spacing: 0; padding-right: 44px; }
+    .vues a small { display: none; }
+    #accueil h1 { font-size: 1.7rem; }
+    #accueil .f-boutons { gap: 6px; }
+    #accueil .f-boutons > * { flex: 1 1 45%; padding-left: 6px; padding-right: 6px; font-size: 0.85rem; text-align: center; }
+}
+.sans-plusieurs { display: none; }
+#accueil:not([data-perso="remi"]) .sans-plusieurs { display: block; }
+#accueil:not([data-perso="remi"]) #b-inviter, body:not([data-perso="remi"]) #b-inviter-pause { display: none; }
 
 /* À l’union locale, sur petit écran, la liste ne garde que les prénoms pour laisser voir le local */
 @media (max-width: 640px), (max-height: 500px) {

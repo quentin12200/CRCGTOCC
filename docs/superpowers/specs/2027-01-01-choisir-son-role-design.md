@@ -21,6 +21,7 @@ Sur l'accueil, dans « Chez Korvane », un choix « Qui êtes-vous ? » avec tro
 
 ## Les règles
 - Même but, mêmes étapes, même fin pour les trois.
+- Mêmes conversations pour les trois : on voit toujours si la personne est ouverte ou fermée (demande de la personne, le 2027-01-01). La demande faite à Corinne prend la même forme, et sa réponse ouvre ou ferme la personne.
 - **Aucun départ plus facile qu'un autre.** Contrôle : le mode automatique joue chaque rôle de la même façon sur les mêmes parties ; Sarah et Corinne ne doivent pas gagner plus souvent que Rémi, ni s'en éloigner beaucoup.
 - La pédagogie reste discrète : le piège se comprend par ses conséquences, sans leçon affichée.
 

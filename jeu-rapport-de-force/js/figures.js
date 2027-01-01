@@ -13,7 +13,7 @@ const HAUTEUR = 1.82;
 // Les personnages sont inventés : leur allure est celle que le texte du jeu leur donne
 const FEMMES = new Set(['Samira', 'Élodie', 'Nadia', 'Inès', 'Fatou', 'Aurélie', 'Julie', 'Claire', 'Leïla', 'Sandrine', 'Yvette',
     'Karine', 'Sonia', 'Nathalie', 'Hélène', 'Rachida', 'Josiane', 'Martine', 'Amina', 'Laura', 'Christelle', 'Véronique',
-    'Manon', 'Farida', 'Aline']);
+    'Manon', 'Farida', 'Aline', 'Sarah', 'Corinne']);
 const ROUGE = '#d5101d';
 const NEUTRES = ['#6f7a8c', '#8b8f97', '#5c6b62', '#7d7468', '#62708a'];
 

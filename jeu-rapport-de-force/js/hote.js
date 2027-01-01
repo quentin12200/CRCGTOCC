@@ -90,6 +90,7 @@ export function creerHote({ ui, foule, etat, partie, pret, chefPres, rondes, ent
     }
 
     function inviter() {
+        if (partie().role !== 'remi') return ui.message('Le jeu à plusieurs se joue avec Rémi.', 'patron');
         if (!code) {
             code = codeNeuf();
             memoire.ecrire(code);

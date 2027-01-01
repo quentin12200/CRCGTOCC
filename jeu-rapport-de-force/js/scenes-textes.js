@@ -52,7 +52,7 @@ const PREMIERES = {
             appui: [
                 { id: 'aider', dis: 'On range tes textos par date, et je t’aide à écrire à la direction.', o: 1, marque: 'aide', note: 'Un coup de main concret.', rep: '« Tu ferais ça ? J’ai tout. Onze changements en deux mois. »', vers: 'fin' },
                 { id: 'ensemble', mot: 'seules', dis: 'Et si la ligne 2 arrêtait de râler chacune de son côté ?', o: 1, note: 'C’est à plusieurs que ça pèse.', rep: '« Faudrait déjà qu’on se parle. À la pause, peut-être… »', vers: 'fin' },
-                { id: 'moi', dis: 'T’inquiète, je vais régler ça.', o: -1, note: 'Promettre de régler à sa place : la force, c’est le collectif.', rep: '« Toi tout seul ? »', vers: 'fin' },
+                { id: 'moi', dis: 'T’inquiète, je vais régler ça.', o: -1, note: 'Promettre de régler à sa place : la force, c’est le collectif.', rep: '« Toi tout [seul|seule] ? »', vers: 'fin' },
                 PROPOSER('On va voir les autres de la ligne 2 ensemble ?'),
                 PARTIR
             ],
