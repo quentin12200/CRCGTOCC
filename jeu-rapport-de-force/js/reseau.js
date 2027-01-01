@@ -79,7 +79,8 @@ export async function heberger(code, { surEtat, surConnexion }) {
         pair = new Peer(code, options());
         relais = pair.options?.config;
         pair.on('open', () => surEtat('pret'));
-        pair.on('connection', (conn) => conn.on('open', () => surConnexion((recoit) => suivre(conn, { max: 2000, ...recoit }))));
+        // « once » : la bibliothèque peut annoncer deux fois la même ouverture, et la suivre deux fois la fermait
+        pair.on('connection', (conn) => conn.once('open', () => surConnexion((recoit) => suivre(conn, { max: 2000, ...recoit }))));
         // Sur téléphone, passer par une autre application coupe le fil : on se rattache
         pair.on('disconnected', () => setTimeout(() => { if (!arrete && !pair.destroyed && pair.disconnected) pair.reconnect(); }, 1500));
         pair.on('error', (e) => {
@@ -115,7 +116,7 @@ export async function joindre(code, { surOuvert, surMessage, surCoupure }) {
             const conn = moi.connect(code, { reliable: true });
             // Certains réseaux ne laissent rien passer : sans réponse, on réessaie
             const patience = setTimeout(() => { if (moi === pair && !liaison) perdu(); }, 20000);
-            conn.on('open', () => {
+            conn.once('open', () => {
                 clearTimeout(patience);
                 if (moi !== pair) return;
                 liaison = suivre(conn, { max: 200000, surMessage, surFin: () => { if (moi === pair) perdu(); } });

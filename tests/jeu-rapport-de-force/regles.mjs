@@ -1355,5 +1355,38 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     }
 }
 
+// ---------- La mise en relation : la bibliothèque peut annoncer deux fois la même ouverture ----------
+// Suivie deux fois, la connexion se fermait elle-même et l’invité disparaissait de la partie
+{
+    const { EventEmitter } = await import('node:events');
+    const conns = [], pairs = [];
+    const fausseConn = () => { const c = Object.assign(new EventEmitter(), { open: true, send() {}, close() {} }); conns.push(c); return c; };
+    class FauxPair extends EventEmitter {
+        constructor() { super(); pairs.push(this); }
+        connect() { return fausseConn(); }
+        destroy() {}
+    }
+    globalThis.window = { Peer: FauxPair };
+    globalThis.document = { createElement: () => ({}), head: { append: (s) => queueMicrotask(s.onload) } };
+    const { heberger, joindre } = await import('../../jeu-rapport-de-force/js/reseau.js');
+
+    let branchees = 0;
+    await heberger('rdf-essai', { surEtat: () => {}, surConnexion: () => branchees++ });
+    const conn = fausseConn();
+    pairs.at(-1).emit('connection', conn);
+    conn.emit('open');
+    conn.emit('open');
+    verifier(branchees === 1, `chez l’hôte, une connexion ouverte deux fois n’est suivie qu’une fois (${branchees})`);
+
+    let ouvertures = 0;
+    await joindre('rdf-essai', { surOuvert: () => ouvertures++, surMessage: () => {}, surCoupure: () => {} });
+    pairs.at(-1).emit('open');
+    conns.at(-1).emit('open');
+    conns.at(-1).emit('open');
+    verifier(ouvertures === 1, `chez l’invité aussi (${ouvertures})`);
+    delete globalThis.window;
+    delete globalThis.document;
+}
+
 console.log(echecs ? `\n${echecs} vérification(s) en échec` : '\nTout passe.');
 process.exit(echecs ? 1 : 0);
