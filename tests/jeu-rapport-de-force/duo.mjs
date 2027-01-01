@@ -83,13 +83,23 @@ async function fermerTout(page) {
     }
 }
 // Toucher un bouton. Sur une machine lente, une fenêtre peut s'ouvrir juste avant : on dit laquelle,
-// et on la ferme comme le ferait un joueur
+// et on la ferme comme le ferait un joueur. Sans fenêtre, on relève l'état du bouton et on réessaie
 async function toucher(page, bouton) {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0, sansFenetre = 0; i < 5; i++) {
         try { return await page.tap(bouton, { timeout: 8000 }); } catch (e) {
-            const titre = await page.evaluate(() => window.__jeu.ui.fiche?.titre || null);
-            if (!titre) throw e;
-            console.log(`  (une fenêtre s'était ouverte avant de toucher ${bouton} : « ${titre} »)`);
+            const releve = await page.evaluate((b) => new Promise((ok) => {
+                const el = document.querySelector(b);
+                let images = 0;
+                const compter = () => { images++; requestAnimationFrame(compter); };
+                requestAnimationFrame(compter);
+                setTimeout(() => ok({ fenetre: window.__jeu.ui.fiche?.titre || null, visible: el.checkVisibility(), cadre: el.getBoundingClientRect().toJSON(), imagesEn2s: images }), 2000);
+            }), bouton);
+            if (!releve.fenetre) {
+                console.log(`  (toucher ${bouton} sans réponse : ${JSON.stringify(releve)})`);
+                if (++sansFenetre > 2) throw e;
+                continue;
+            }
+            console.log(`  (une fenêtre s'était ouverte avant de toucher ${bouton} : « ${releve.fenetre} »)`);
             await fermerTout(page);
         }
     }
