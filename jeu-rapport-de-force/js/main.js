@@ -3,6 +3,7 @@
 import { brancherCompte } from './compte.js';
 import { brancherSurMesure } from './surmesure.js';
 import { feter } from './recompense.js';
+import { visage } from './portraits.js';
 import { PERSO, surveiller } from './perso.js';
 import { EFFECTIF, ENTREPRISE } from './donnees.js';
 import * as THREE from 'three';
@@ -485,6 +486,12 @@ function demarrer() {
         document.body.dataset.perso = id;
         for (const b of document.querySelectorAll('.roles button')) b.setAttribute('aria-checked', String(b.dataset.perso === id));
         for (const p of document.querySelectorAll('[data-histoire]')) p.hidden = p.dataset.histoire !== id;
+    }
+    // Chaque rôle a son visage
+    for (const b of document.querySelectorAll('.roles button')) {
+        const portrait = visage(b.dataset.perso, 3, '');
+        portrait.setAttribute('aria-hidden', 'true');
+        b.prepend(portrait);
     }
     for (const b of document.querySelectorAll('.roles button')) b.addEventListener('click', () => {
         reglages.role = b.dataset.perso;
