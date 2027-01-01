@@ -2,6 +2,7 @@
 
 import { brancherCompte } from './compte.js';
 import { brancherSurMesure } from './surmesure.js';
+import { feter } from './recompense.js';
 import { PERSO, surveiller } from './perso.js';
 import { EFFECTIF, ENTREPRISE } from './donnees.js';
 import * as THREE from 'three';
@@ -873,6 +874,7 @@ function demarrer() {
                     foule.slogan(3.5);
                     break;
                 case 'debrayage': foule.slogan(7); etat.lutteJusqua = temps.value + 45; break;
+                case 'carte': feter(e.n, e.total); son.recompense(); break;
                 case 'adhesion': tracts.lancer(j.x, 2.2, j.z, ['#e3121f', '#ff5a64', '#ffcc33'], 70, { elan: 4, rayon: 6, vie: 5 }); foule.slogan(3); break;
                 case 'collecte': tracts.lancer(j.x, 2, j.z, ['#ffcc33', '#f7e08a'], 45, { elan: 2.5, vie: 4 }); break;
                 case 'piquet':

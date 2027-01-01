@@ -419,7 +419,11 @@ export class Partie {
     syndiquer(nombre) {
         const n = Math.max(0, Math.min(Math.round(nombre), this.interne + 1 - this.adherents));
         this.adherents += n;
-        if (n) this.alerteCartes = false;
+        if (n) {
+            this.alerteCartes = false;
+            // La récompense à l’écran (js/recompense.js)
+            this.effets.push({ type: 'carte', n, total: this.adherents });
+        }
         this.debloquer();
         return n;
     }

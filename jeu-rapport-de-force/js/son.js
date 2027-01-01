@@ -124,6 +124,19 @@ export class Son {
         o.start(t); o.stop(t + 0.18);
     }
 
+    // Quelqu’un prend sa carte : quatre notes qui montent
+    recompense() {
+        if (!this.pret()) return;
+        const t = this.ctx.currentTime;
+        [523, 659, 784, 1047].forEach((frequence, i) => {
+            const o = this.ctx.createOscillator(), quand = t + i * 0.09;
+            o.type = 'triangle';
+            o.frequency.value = frequence;
+            o.connect(this.frappe(this.general, 0.2, i === 3 ? 0.5 : 0.18, quand));
+            o.start(quand); o.stop(quand + 0.6);
+        });
+    }
+
     // Battements d'ailes
     envol() {
         if (!this.pret()) return;

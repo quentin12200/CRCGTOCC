@@ -675,3 +675,18 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 #carte-territoire.serre .lieu.maison i { width: auto; height: 16px; border: 0; font-size: 1.1rem; line-height: 16px; }
 #carte-territoire.serre .nom { max-width: 6.8em; white-space: normal; text-align: center; }
 #carte-territoire.serre #carte-legende { max-width: min(270px, calc(100vw - 190px)); font-size: 0.56rem; line-height: 1.35; }
+
+/* ---------- La récompense : quelqu’un prend sa carte ---------- */
+#recompense { position: fixed; inset: 0; z-index: 27; display: flex; justify-content: center; align-items: flex-start; padding-top: 16vh; overflow: hidden; pointer-events: none; }
+#recompense[hidden] { display: none; }
+.r-carte { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: calc(100vw - 32px); padding: 16px 30px; text-align: center; color: #fff; background: linear-gradient(#e3121f, #8f0a13); border: 3px solid var(--jaune); border-radius: 20px; box-shadow: 0 0 34px rgba(255, 210, 0, 0.55), 0 12px 28px rgba(0, 0, 0, 0.5); animation: r-pop 2.6s both; }
+.r-icone { font-size: 2.6rem; line-height: 1.1; }
+#r-titre { font-size: 1.7rem; font-weight: 900; color: var(--jaune); }
+#r-detail { font-size: 0.95rem; font-weight: 700; }
+.r-rayons { position: absolute; top: 50%; left: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px; z-index: -2; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 210, 0, 0.45) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 68%); mask-image: radial-gradient(circle, #000 25%, transparent 68%); animation: r-tourne 2.6s linear both; }
+.r-carte::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 17px; background: linear-gradient(#e3121f, #8f0a13); }
+.r-confettis i { position: absolute; left: 50%; top: calc(16vh + 60px); width: 9px; height: 15px; border-radius: 2px; animation: r-vol 2.1s cubic-bezier(0.15, 0.7, 0.4, 1) both; }
+@keyframes r-pop { 0% { opacity: 0; transform: scale(0.3) rotate(-6deg); } 12% { opacity: 1; transform: scale(1.18) rotate(2deg); } 20% { transform: scale(1); } 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-26px) scale(0.95); } }
+@keyframes r-tourne { from { transform: rotate(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } to { transform: rotate(80deg); opacity: 0; } }
+@keyframes r-vol { from { transform: translate(-50%, -50%) rotate(0); opacity: 1; } 65% { opacity: 1; } to { transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) rotate(var(--r)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .r-carte { animation: none; } .r-confettis, .r-rayons { display: none; } }
