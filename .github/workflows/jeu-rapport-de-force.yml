@@ -39,3 +39,23 @@ jobs:
       - name: Jouer à deux
         run: node duo.mjs
         working-directory: tests/jeu-rapport-de-force
+
+  diagnostic:
+    name: Diagnostic temporaire
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        quoi: [figures, duo]
+        essai: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+        working-directory: tests/jeu-rapport-de-force
+      - run: node _diag.mjs ${{ matrix.quoi }}
+        working-directory: tests/jeu-rapport-de-force
