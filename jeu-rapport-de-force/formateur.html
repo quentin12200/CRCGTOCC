@@ -24,10 +24,13 @@
 <body>
     <h1>Rapport de force — suivi des joueurs</h1>
     <form id="f-connexion" hidden>
-        <p>Réservé au compte formateur, le même que pour les inscriptions.</p>
+        <p>Réservé au compte formateur ou au compte de suivi.</p>
+        <button type="button" id="f-google">Continuer avec Google</button>
+        <p>ou avec l’adresse e-mail :</p>
         <input type="email" id="f-email" placeholder="E-mail" autocomplete="username" required>
         <input type="password" id="f-mdp" placeholder="Mot de passe" autocomplete="current-password" required>
         <button type="submit">Se connecter</button>
+        <button type="button" id="f-oubli">Mot de passe oublié ?</button>
     </form>
     <p id="f-etat" role="status">Chargement…</p>
     <div id="f-suivi" hidden>

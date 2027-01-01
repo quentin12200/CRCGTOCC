@@ -23,7 +23,7 @@ Règles à respecter :
 
 ## Étape 3 — Les règles de sécurité
 1. Ouvre https://console.firebase.google.com/project/crocc-b499f/firestore/rules
-2. Avant de changer quoi que ce soit, compare les règles affichées avec le texte ci-dessous. Le nouveau texte ajoute « joueurs », « sauvegardes » et « signaux », et réserve l’écriture de « calendrier » au formateur. Si les règles affichées contiennent AUTRE CHOSE que « calendrier », « veille », « inscriptions », « joueurs », « sauvegardes » et « signaux » (et la fonction « formateur »), arrête-toi et montre-le-moi : il ne faut rien perdre.
+2. Avant de changer quoi que ce soit, compare les règles affichées avec le texte ci-dessous. Le nouveau texte ajoute « joueurs », « sauvegardes » et « signaux », et réserve l’écriture de « calendrier » au formateur. Si les règles affichées contiennent AUTRE CHOSE que « calendrier », « veille », « inscriptions », « joueurs », « sauvegardes » et « signaux » (et les fonctions « formateur » et « suivi »), arrête-toi et montre-le-moi : il ne faut rien perdre.
 3. Sinon, remplace tout par ce texte, puis clique sur « Publier ». Dis-moi si la console signale une erreur.
 
 ```
@@ -38,6 +38,11 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == 'qmtsJuK0gUPVYUPLWAClDWNSF3H2';
     }
 
+    // Compte Google qui consulte le suivi des joueurs du jeu : il lit leurs fiches, rien d'autre
+    function suivi() {
+      return request.auth != null && request.auth.uid == 'NKEo8DhjfGMTDKc9jncxa69xyyS2';
+    }
+
     // Calendrier des formations (calendrier-formations.html) : tout le monde le lit,
     // seul le compte formateur le modifie
     match /calendrier/{docId} {
@@ -46,7 +51,7 @@ service cloud.firestore {
     }
 
     // Jeu « Rapport de force », compte facultatif : chacun écrit sa seule fiche ;
-    // elle n'est lue que par la personne elle-même et par le compte formateur
+    // elle n'est lue que par la personne elle-même, le compte formateur et le compte de suivi
     match /joueurs/{uid} {
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['prenom', 'email', 'role', 'etape', 'resultat', 'rapport', 'jour', 'maj'])
@@ -58,7 +63,8 @@ service cloud.firestore {
         && request.resource.data.rapport is int && request.resource.data.rapport >= 0 && request.resource.data.rapport <= 100
         && request.resource.data.jour is int && request.resource.data.jour >= 0
         && request.resource.data.maj == request.time;
-      allow read, delete: if request.auth != null && (request.auth.uid == uid || formateur());
+      allow read: if request.auth != null && (request.auth.uid == uid || formateur() || suivi());
+      allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
     }
 
     // La sauvegarde de la partie, dans le compte : seule la personne la lit et l'écrit
