@@ -2,7 +2,7 @@ name: Jeu Rapport de force
 
 on:
   push:
-    paths: ['jeu-rapport-de-force/**', 'tests/jeu-rapport-de-force/**', 'outils/**', '.github/workflows/jeu-rapport-de-force.yml']
+    paths: ['jeu-rapport-de-force/**', 'tests/jeu-rapport-de-force/**', 'outils/**', 'sw.js', '.github/workflows/jeu-rapport-de-force.yml']
   workflow_dispatch:
 
 permissions:
@@ -50,6 +50,9 @@ jobs:
         working-directory: tests/jeu-rapport-de-force
       - name: La cloche des notifications
         run: node cloche.mjs
+        working-directory: tests/jeu-rapport-de-force
+      - name: Avec le cache du site installé
+        run: node cache-du-site.mjs
         working-directory: tests/jeu-rapport-de-force
       - name: Jouer à deux
         run: node duo.mjs
