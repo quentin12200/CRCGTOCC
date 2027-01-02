@@ -173,8 +173,15 @@ kbd {
     padding: 6px 14px;
     font-size: 0.8rem;
     white-space: nowrap;
-    pointer-events: none;
+    min-height: 44px;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    z-index: 2;
 }
+#fleche[hidden] { display: none; }
+#fleche .y-aller { background: var(--jaune); color: #17131a; font-weight: 800; border-radius: 20px; padding: 3px 10px; }
 #fleche .pointe { display: inline-block; color: var(--jaune); font-size: 1.1rem; }
 
 /* ---------- Commandes ---------- */
@@ -351,9 +358,8 @@ body.tactile .aide kbd { display: inline-block; }
     /* Au doigt il faut 44 points : sur deux colonnes, pour ne pas descendre jusqu’aux commandes */
     .outils { top: 66px; right: 4px; display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
     .outils button { width: 44px; height: 44px; }
-    /* Entre les objectifs et les boutons */
-    /* Sous les objectifs, et sous les cinq rangées de boutons */
-    #messages { top: calc(max(var(--objectifs-bas, 240px), 302px) + 6px); bottom: 230px; width: 92vw; justify-content: flex-end; overflow: hidden; }
+    /* Juste sous les objectifs, à gauche des boutons : le milieu du plan reste libre */
+    #messages { top: calc(var(--objectifs-bas, 150px) + 6px); bottom: 230px; left: 4px; transform: none; width: calc(100vw - 108px); justify-content: flex-start; overflow: hidden; }
     .message { font-size: 0.75rem; flex-shrink: 0; }
     #fleche { bottom: 190px; }
     #manche { width: 124px; height: 124px; }
@@ -367,9 +373,6 @@ body.tactile .aide kbd { display: inline-block; }
 /* Écran bas (petit téléphone, ou couché) : la cloche prend la place du son, qui reste dans le menu Pause */
 @media (max-height: 640px) {
     .outils #b-son { display: none; }
-}
-@media (max-width: 640px) and (max-height: 640px) {
-    #messages { top: calc(max(var(--objectifs-bas, 240px), 254px) + 6px); }
 }
 @media (max-width: 360px) {
     /* Deux parcours l’un sur l’autre : plus serrés sur les tout petits écrans */

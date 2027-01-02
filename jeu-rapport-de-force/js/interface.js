@@ -71,6 +71,9 @@ export class Interface {
         this.panneau = null; // réglages, repères ou notifications
         this.journal = [];
         this.nouveaux = 0;
+        // La flèche se touche : chaque point de vue dit comment on y va
+        this.surFleche = null;
+        $('fleche').addEventListener('click', (e) => { e.currentTarget.blur(); this.surFleche?.(); });
         this.listeOrga($('liste-orga'), ORGANISATION);
         this.listeOrga($('liste-dates'), REPERES);
         $('liste-principes').append(...PRINCIPES.map((t) => el('li', null, t)));
@@ -190,6 +193,8 @@ export class Interface {
 
     message(texte, ton = 'info') {
         const m = el('div', `message ${ton}`, this.dire(texte));
+        // Sur un petit écran, un seul à la fois : l’écran reste dégagé, la cloche garde les autres
+        if (matchMedia('(max-width: 640px), (max-height: 500px)').matches) for (const ancien of $('messages').querySelectorAll('.message:not(.sms)')) ancien.remove();
         $('messages').append(m);
         while ($('messages').children.length > 3) $('messages').firstChild.remove();
         this.rangerMessages();

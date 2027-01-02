@@ -1167,7 +1167,7 @@ function demarrer() {
                 if (p.attente > 0) continue;
                 const ag = foule.nommes.get(p.id);
                 const dd = distance(ag);
-                if (dd < d) { d = dd; meilleur = { x: ag.x, z: ag.z, nom: p.nom }; }
+                if (dd < d) { d = dd; meilleur = { x: ag.x, z: ag.z, nom: p.nom, id: p.id }; }
             }
             return meilleur;
         }
@@ -1382,6 +1382,7 @@ function demarrer() {
     function allerVers(x, y) {
         if (!etat.lance || etat.pause || ui.bloque) return;
         const j = foule.joueur;
+        enRoute = 0;
         let but = personneSous(x, y) || (reglages.plan ? attenduSous(x, y) : null);
         // Sur le plan, aller voir quelqu’un ouvre la conversation à l’arrivée
         aVoir = reglages.plan && but ? but.id : null;
@@ -1402,6 +1403,24 @@ function demarrer() {
         const fin = points[points.length - 1];
         if (fin) repereClic.position.set(fin.x, 0.09, fin.z);
     }
+    // La flèche se touche : on y va tout seul, en rectifiant si la personne a bougé entre-temps
+    let enRoute = 0;
+    function rejoindreCible() {
+        const j = foule.joueur, c = etat.cible;
+        const l = Math.hypot(j.x - c.x, j.z - c.z) || 1;
+        const points = chercherChemin({ x: j.x, z: j.z }, { x: c.x + (j.x - c.x) / l * 1.5, z: c.z + (j.z - c.z) / l * 1.5 }, libre);
+        if (!points.length) { enRoute = 0; return; }
+        trajet = { points, meilleur: Infinity, bloque: 0 };
+        // Sur le plan, aller voir quelqu’un ouvre la conversation à l’arrivée
+        aVoir = reglages.plan ? c.id || null : null;
+        const fin = points[points.length - 1];
+        repereClic.position.set(fin.x, 0.09, fin.z);
+    }
+    ui.surFleche = () => {
+        if (!etat.lance || etat.pause || ui.bloque || !etat.cible) return;
+        enRoute = 5;
+        rejoindreCible();
+    };
     // La direction à prendre pour le point suivant, ou rien une fois arrivé
     function suivreTrajet(dt) {
         const j = foule.joueur;
@@ -1465,8 +1484,11 @@ function demarrer() {
         const pousse = Math.hypot(manche.x, manche.y);
         if (!dx && !dz && pousse > 0.15) { dx = manche.x; dz = manche.y; allure = Math.min(1, pousse / 0.85); }
         // Les touches et le manche reprennent la main sur le clic
-        if (ui.bloque || dx || dz) { trajet = null; aVoir = null; }
+        if (ui.bloque || dx || dz) { trajet = null; aVoir = null; enRoute = 0; }
         if (ui.bloque) dx = dz = 0;
+        if (enRoute && !trajet) {
+            if (etat.cible && distance(etat.cible) > 6) { enRoute--; rejoindreCible(); } else enRoute = 0;
+        }
         const guide = dx || dz ? null : suivreTrajet(dt);
         repereClic.visible = !!trajet;
         const bouge = dx || dz || guide;

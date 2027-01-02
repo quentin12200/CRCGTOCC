@@ -77,6 +77,51 @@ try {
         }
     }
 
+    // Sur un téléphone, l'écran reste dégagé : un seul message à la fois, en haut
+    await passer();
+    await page.evaluate(() => document.getElementById('messages').replaceChildren());
+    for (const t of ['Essai : un', 'Essai : deux', 'Essai : trois']) await dire(t, 'bien');
+    await page.waitForTimeout(400);
+    const pile = await page.evaluate(() => {
+        const m = [...document.querySelectorAll('#messages .message')], o = document.getElementById('objectifs').getBoundingClientRect();
+        return { n: m.length, dernier: m.at(-1)?.textContent, haut: m[0]?.getBoundingClientRect().top, sous: o.bottom };
+    });
+    verifier(pile.n === 1 && pile.dernier === 'Essai : trois', `un seul message à l’écran, le dernier (${pile.n})`);
+    verifier(pile.haut - pile.sous < 40, `juste sous les objectifs, pas au milieu du plan (${Math.round(pile.haut - pile.sous)} points)`);
+
+    // L'encadré d'un service ne s'ouvre qu'en touchant son nom, plus à chaque pas
+    await page.evaluate(() => { document.getElementById('messages').replaceChildren(); window.__jeu.plan.zoomer(0.45); });
+    await page.waitForTimeout(1500);
+    // Un nom de service entièrement dégagé : ni sous les jauges, ni sous les boutons
+    const nomDeService = () => page.evaluate(() => {
+        const e = window.__jeu.plan.etiquettes().find((x) => x.zone && document.elementFromPoint((x.x0 + x.x1) / 2, (x.y0 + x.y1) / 2)?.id === 'vue-plan');
+        return e && { x: (e.x0 + e.x1) / 2, y: (e.y0 + e.y1) / 2 };
+    });
+    const point = await nomDeService();
+    verifier(!!point, 'un nom de service est à l’écran');
+    if (point) {
+        await page.touchscreen.tap(point.x, point.y + 60);
+        await page.waitForTimeout(400);
+        verifier(await page.isHidden('#plan-info'), 'toucher le plan pour marcher n’ouvre plus l’encadré noir');
+        await page.waitForTimeout(2500);
+        await passer();
+        const nom = await nomDeService();
+        if (nom) await page.touchscreen.tap(nom.x, nom.y);
+        await page.waitForTimeout(400);
+        verifier(!!nom && await page.isVisible('#plan-info'), 'toucher le nom d’un service l’ouvre');
+    }
+
+    // La flèche se touche : on y va tout seul
+    await passer();
+    await page.evaluate(() => { window.__jeu.etat.repere = 'direction'; });
+    await page.waitForSelector('#fleche', { state: 'visible' });
+    const loin = () => page.evaluate(() => { const c = window.__jeu.etat.cible, j = window.__jeu.foule.joueur; return c ? Math.hypot(c.x - j.x, c.z - j.z) : 0; });
+    const avant = await loin();
+    await page.tap('#fleche');
+    let apres = avant;
+    for (let i = 0; i < 40 && apres > 8; i++) { await page.waitForTimeout(1000); await passer(); apres = await loin(); }
+    verifier(avant > 10 && apres <= 8, `toucher la flèche y amène (de ${Math.round(avant)} m à ${Math.round(apres)} m)`);
+
     await page.goto(adresse.replace('?', '?vue=ul&'));
     await pret();
     await page.tap('#b-commencer');
