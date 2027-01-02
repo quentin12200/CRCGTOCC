@@ -266,11 +266,12 @@ export const SUIVI = {
         if (this.rng() < chances && this.syndiquer(1)) {
             this.reperes = this.reperes.filter((y) => y !== x);
             this.effets.push({ type: 'adhesion' });
-            return {
+            const decor = this.decorSympathie(etat, '');
+            return faceAFace({
                 genre: 'action', titre: `${x.nom} adhère à la CGT`,
                 texte: '« Bon… d’accord. Et maintenant, je fais quoi ? »',
                 choix: [
-                    { id: 'accueil', label: 'Accueillir la personne, présenter le fonctionnement et la cotisation, l’inviter à la prochaine assemblée et proposer « S’impliquer »' },
+                    { id: 'accueil', bon: true, label: 'Accueillir la personne, présenter le fonctionnement et la cotisation, l’inviter à la prochaine assemblée et proposer « S’impliquer »' },
                     { id: 'seul', label: 'Lui remettre sa carte : on se reverra bien' }
                 ],
                 suite: ([c]) => {
@@ -283,7 +284,7 @@ export const SUIVI = {
                     this.noterErreur('Si personne ne fait vivre le lien après l’adhésion, la confiance et le renouvellement risquent de s’affaiblir.', 'accueillir');
                     return this.info('L’adhésion est confirmée', 'Et après ? Personne ne lui a dit où venir.', 'Accueillir, inviter, former : c’est la suite de l’adhésion.');
                 }
-            };
+            }, { qui: decor.qui, nom: x.nom, elle: decor.elle, caractere: decor.caractere, lieu: decor.lieu }, 3);
         }
         if (chaleur <= 0) {
             this.reperes = this.reperes.filter((y) => y !== x);

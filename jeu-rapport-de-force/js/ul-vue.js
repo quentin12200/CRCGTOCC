@@ -365,12 +365,18 @@ export function demarrerUL(scenario) {
         }
     }
 
+    // La flèche se touche : on y va tout seul
+    let cap = null;
+    let butFleche = null;
+    ui.surFleche = () => { if (etat.lance && !etat.pause && !ui.bloque) cap = butFleche; };
+
     // La flèche montre la demande la plus proche quand elle est loin
     function majFleche() {
         let but = null, d = 4.5;
         const liste = union.enAttente().map((x) => [x.qui, gens.get(x.qui)]).filter(([, ag]) => ag && ag.z < 100);
         liste.sort((a, b) => distance(a[1]) - distance(b[1]));
         if (liste.length && distance(liste[0][1]) > d) { but = liste[0]; d = distance(but[1]); }
+        butFleche = but && but[1];
         ui.fleche(but && !ui.bloque ? { angle: Math.atan2(but[1].z - joueur.z, but[1].x - joueur.x), nom: but[0], distance: d } : null);
     }
 
@@ -607,6 +613,12 @@ export function demarrerUL(scenario) {
         let allure = 1;
         const pousse = Math.hypot(manche.x, manche.y);
         if (!dx && !dz && pousse > 0.15) { dx = manche.x; dz = manche.y; allure = Math.min(1, pousse / 0.85); }
+        // Les touches et le manche reprennent la main sur la flèche
+        if (ui.bloque || dx || dz) cap = null;
+        else if (cap) {
+            if (distance(cap) < 2.5) cap = null;
+            else { dx = cap.x - joueur.x; dz = cap.z - joueur.z; }
+        }
         // Dans le local en 2D, ces commandes font marcher sur le plan
         if (interieur.actif) { interieur.image(dt, { x: dx, z: dz }); dx = dz = 0; }
         if (ui.bloque || !etat.lance || reglages.plan) dx = dz = 0;

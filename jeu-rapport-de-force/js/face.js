@@ -3,7 +3,8 @@
 
 const HUMEURS = [['fermé', 'fermée'], ['sur la réserve', 'sur la réserve'], ['attentif', 'attentive'], ['ouvert', 'ouverte']];
 // Ce que chaque réponse fait à la personne en face. Les autres ne la bougent pas
-const SENS = { oui: 1, bon: 1, carte: 1, faits: 1, question: 1, droit: 1, rester: 1, esquive: -1, esquive2: -1, faux1: -1, faux2: -1, insister: -1, colere: -1, retour: -1 };
+const SENS = { oui: 1, bon: 1, carte: 1, faits: 1, question: 1, droit: 1, rester: 1, esquive: -1, esquive2: -1, faux1: -1, faux2: -1, insister: -1, colere: -1, retour: -1, ceder: -1,
+    accueil: 1, seul: -1, consulter: 1, chiffres: 1, terrain: 1, partage: 1, mandat: 1, menace: -1, plier: -1 };
 const borner = (n) => Math.max(0, Math.min(3, n));
 
 // Un visage tiré du prénom : le même d’une fois à l’autre
@@ -24,7 +25,8 @@ export function duService(zone) {
 
 // La fiche et toutes ses suites, avec le visage. Une fiche qui a déjà sa scène n’est pas touchée
 export function faceAFace(fiche, qui, humeur = 1, dit = []) {
-    if (!fiche || fiche.scene) return fiche;
+    // « sansVisage » : la suite n’est plus une conversation (un cahier à remplir, une table de chiffres)
+    if (!fiche || fiche.scene || fiche.sansVisage) return fiche;
     const ligne = fiche.texte || '';
     const { suite, choix } = fiche;
     return {

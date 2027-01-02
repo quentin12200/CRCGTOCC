@@ -94,6 +94,40 @@ try {
     const avant = await page.evaluate(() => localStorage.getItem('rapport-de-force-partie'));
     await page.tap('#s-korvane');
     verifier(!!avant && await page.isVisible('#b-continuer') && !await page.evaluate(() => window.__jeu.etat.lance), 'avec une partie en cours, Korvane ramène à l’accueil : rien n’est effacé, « Reprendre » reste');
+
+    // Une partie commencée dans un scénario : l'accueil la propose directement, sans passer par le choix
+    await page.evaluate(() => { localStorage.removeItem('rapport-de-force-partie'); localStorage.removeItem('rapport-de-force-dates'); });
+    await choisir();
+    await page.tap('[data-scenario="commerce"]');
+    await Promise.all([page.waitForURL(/partie=perso/), page.tap('[data-scenario="commerce"]')]);
+    await pret();
+    await page.tap('#b-commencer');
+    await page.waitForFunction(() => window.__jeu.etat.lance);
+    for (let i = 0; i < 8 && await page.isVisible('#fenetre'); i++) { await page.locator('#f-choix button').first().tap(); await page.waitForTimeout(250); }
+    await page.waitForFunction(() => !!localStorage.getItem('rapport-de-force-perso-partie'), null, { timeout: 30000 });
+    await page.goto(adresse);
+    await pret();
+    await page.waitForTimeout(500);
+    const bouton = await page.isVisible('#b-derniere') ? await texte('#b-derniere') : '';
+    const surEcran = await page.evaluate(() => { const r = document.getElementById('b-derniere')?.getBoundingClientRect(); return !!r && r.height > 0 && r.bottom <= innerHeight && r.top >= 0; });
+    verifier(/Reprendre ma dernière partie/.test(bouton) && /Distrival/.test(bouton) && surEcran, `sur l’accueil, sans défiler : « Reprendre ma dernière partie », Distrival (${bouton.replace(/\n/g, ' ')})`);
+    if (process.env.CAPTURE) await page.screenshot({ path: process.env.CAPTURE.replace('.png', '-reprise.png') });
+    if (bouton) {
+        await Promise.all([page.waitForURL(/partie=perso/), page.tap('#b-derniere')]);
+        await pret();
+        await page.waitForFunction(() => window.__jeu.etat.lance);
+        verifier(await page.evaluate(() => window.__jeu.etat.lance && /partie=perso/.test(location.search) && !/suite/.test(location.search)), 'un toucher, et la partie Distrival reprend');
+        // De retour chez Korvane avec une partie plus récente ici : c’est elle la dernière
+        await page.goto(adresse);
+        await pret();
+        await page.evaluate(() => { document.querySelector('.roles [data-perso="remi"]').click(); document.getElementById('b-commencer').click(); });
+        await page.waitForFunction(() => window.__jeu.etat.lance);
+        for (let i = 0; i < 8 && await page.isVisible('#fenetre'); i++) { await page.locator('#f-choix button').first().tap(); await page.waitForTimeout(250); }
+        await page.waitForFunction(() => !!localStorage.getItem('rapport-de-force-partie'), null, { timeout: 30000 });
+        await page.goto(adresse);
+        await pret();
+        verifier(!await page.isVisible('#b-derniere') && /Reprendre ma dernière partie/.test(await texte('#b-continuer')), 'la partie de Korvane est la plus récente : un seul bouton de reprise, le sien');
+    }
 } catch (e) { verifier(false, e.message.split('\n')[0]); }
 if (erreurs.length) verifier(false, 'erreurs dans la page : ' + erreurs[0]);
 await navigateur.close();

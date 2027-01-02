@@ -1,7 +1,8 @@
 // Interface : jauges, objectifs, fenêtres de dialogue et de vote, réglages.
 
 import { bonne, bravo } from './bravo.js';
-import { dessinerScene } from './portraits.js';
+import { aiderFiche } from './aide.js';
+import { dessinerScene, paroles } from './portraits.js';
 import { accorder, habiller } from './roles.js';
 import { ORGANISATION, REPERES, PRINCIPES, EFFECTIF } from './donnees.js';
 import { reglages, memoriser } from './reglages.js';
@@ -70,6 +71,10 @@ export class Interface {
         this.panneau = null; // réglages, repères ou notifications
         this.journal = [];
         this.nouveaux = 0;
+        this.pressants = new Set();
+        // La flèche se touche : chaque point de vue dit comment on y va
+        this.surFleche = null;
+        $('fleche').addEventListener('click', (e) => { e.currentTarget.blur(); this.surFleche?.(); });
         this.listeOrga($('liste-orga'), ORGANISATION);
         this.listeOrga($('liste-dates'), REPERES);
         $('liste-principes').append(...PRINCIPES.map((t) => el('li', null, t)));
@@ -129,8 +134,10 @@ export class Interface {
             'j-rap': [partie.rapport, `${partie.rapport} %`]
         };
         const demandes = partie.demandesSyndiques.length + (partie.rival ? 1 : 0);
-        $('n-demandes').hidden = !demandes;
-        $('n-demandes').textContent = demandes;
+        // Quelque chose presse sans être une demande : un « ! » le signale quand même
+        const marque = demandes || (this.pressants.size ? '!' : 0);
+        $('n-demandes').hidden = !marque;
+        $('n-demandes').textContent = marque;
         const nonLus = partie.courriers.filter((c) => !c.lu).length;
         $('n-courrier').hidden = !nonLus;
         $('n-courrier').textContent = nonLus;
@@ -187,8 +194,18 @@ export class Interface {
         this.majRepli(partie.niveau);
     }
 
+    // Ce qui presse fait clignoter « Actions », et le téléphone vibre quand une chose nouvelle arrive
+    presse(ids) {
+        const neuf = ids.some((i) => !this.pressants.has(i));
+        this.pressants = new Set(ids);
+        $('b-actions').classList.toggle('presse', ids.length > 0);
+        if (neuf) navigator.vibrate?.([180, 90, 180]);
+    }
+
     message(texte, ton = 'info') {
         const m = el('div', `message ${ton}`, this.dire(texte));
+        // Sur un petit écran, un seul à la fois : l’écran reste dégagé, la cloche garde les autres
+        if (matchMedia('(max-width: 640px), (max-height: 500px)').matches) for (const ancien of $('messages').querySelectorAll('.message:not(.sms)')) ancien.remove();
         $('messages').append(m);
         while ($('messages').children.length > 3) $('messages').firstChild.remove();
         this.rangerMessages();
@@ -282,7 +299,7 @@ export class Interface {
     }
 
     afficher() {
-        const f = habiller(this.fiche, this.dire);
+        const f = aiderFiche(habiller(this.fiche, this.dire), bonne);
         const voile = $('fenetre');
         voile.hidden = false;
         voile.classList.toggle('centre', ['histoire', 'niveau', 'nego', 'fin', 'plan', 'bilan', 'congres'].includes(f.genre) || !!f.multiple || !!f.menu);
@@ -297,7 +314,7 @@ export class Interface {
             li.classList.toggle('actif', i + 1 === f.etape);
             li.classList.toggle('fait', i + 1 < f.etape);
         });
-        $('f-texte').textContent = f.texte || '';
+        this.ecrireTexte(f);
         this.afficherScene(f, voile);
         $('f-sous').textContent = f.sousTexte || '';
 
@@ -382,6 +399,24 @@ export class Interface {
         cible?.focus({ preventScroll: true });
     }
 
+    // Le passage souligné a été touché : la réponse qui y répond apparaît et s’éclaire
+    eclairer(id) {
+        const b = $('f-choix').querySelector(`button[data-id="${id}"]`);
+        if (!b) return;
+        b.hidden = false;
+        b.classList.add('revele');
+        b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    // Le texte d’une fenêtre sans paroles en scène porte lui aussi son passage à toucher
+    ecrireTexte(f) {
+        const cible = $('f-texte');
+        cible.replaceChildren();
+        if (!f.eclaire) { cible.textContent = f.texte || ''; return; }
+        paroles(cible, f.texte, { aide: f.eclaire }, (id) => this.eclairer(id));
+        cible.append(el('small', 'indice', 'Touche le passage souligné : la réponse qui y répond s’éclaire.'));
+    }
+
     afficherScene(f, voile) {
         const zone = $('f-scene');
         zone.hidden = !f.scene;
@@ -390,13 +425,7 @@ export class Interface {
         if (!f.scene) { zone.replaceChildren(); this.humeurVue = null; return; }
         dessinerScene(zone, f.scene, {
             avant: this.humeurVue,
-            surMot: (id) => {
-                const b = $('f-choix').querySelector(`button[data-id="${id}"]`);
-                if (!b) return;
-                b.hidden = false;
-                b.classList.add('revele');
-                b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }
+            surMot: (id) => this.eclairer(id)
         });
         this.humeurVue = { qui: f.scene.qui, humeur: f.scene.humeur };
     }
@@ -503,6 +532,13 @@ export class Interface {
         const texte = `${info.nom} · ${Math.round(info.distance)} m`;
         const t = f.querySelector('.texte');
         if (t.textContent !== texte) t.textContent = texte;
+        // Au-dessus des boutons empilés en bas : la flèche se touche sans les recouvrir
+        f.style.bottom = '';
+        const place = f.getBoundingClientRect();
+        const pile = [...document.querySelectorAll('.commandes > button:not(.a-cote)')].map((b) => b.getBoundingClientRect())
+            .filter((r) => r.height && r.left < place.right && r.right > place.left);
+        const haut = Math.min(Infinity, ...pile.map((r) => r.top));
+        if (place.bottom > haut - 8) f.style.bottom = `${innerHeight - haut + 8}px`;
     }
 
     agir(texte) {

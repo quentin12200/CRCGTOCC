@@ -7,7 +7,7 @@ const DATES = 'rapport-de-force-dates';
 const DERNIER = 'rapport-de-force-dernier-compte';
 const MARQUE = 'rapport-de-force-derniere-marque';
 
-const dates = () => { try { return JSON.parse(localStorage.getItem(DATES)) || {}; } catch { return {}; } };
+export const dates = () => { try { return JSON.parse(localStorage.getItem(DATES)) || {}; } catch { return {}; } };
 export function dater(cle, le = Date.now()) {
     try { localStorage.setItem(DATES, JSON.stringify({ ...dates(), [cle]: le })); } catch { /* stockage indisponible */ }
 }

@@ -171,8 +171,10 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         if (!doigts.delete(e.pointerId)) return;
         if (e.type === 'pointerup' && geste && !geste.pince && !geste.glisse) {
             decalage = { x: 0, z: 0 };
-            if (e.pointerType !== 'mouse') montrer(zoneSous(inverse(e.clientX, e.clientY)), e.clientX, e.clientY, false);
-            clic(e.clientX, e.clientY);
+            // Au doigt, le nom d’un service l’ouvre ; ailleurs on marche, sans encadré qui cache le plan
+            const nom = e.pointerType !== 'mouse' && etiquettes.find((n) => n.zone && e.clientX > n.x0 - 12 && e.clientX < n.x1 + 12 && e.clientY > n.y0 - 12 && e.clientY < n.y1 + 12);
+            if (e.pointerType !== 'mouse') montrer(nom ? nom.zone : null, e.clientX, e.clientY, false);
+            if (!nom) clic(e.clientX, e.clientY);
         }
         if (!doigts.size) geste = null;
     };
@@ -206,12 +208,14 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
             p.y = boite.y0 + haut / 2;
         }
         etiquettes.push(boite);
+        const ecrite = boite;
         g.fillStyle = fond;
         g.beginPath();
         g.roundRect(p.x - large / 2, p.y - haut / 2, large, haut, taillePx * 0.5);
         g.fill();
         g.fillStyle = couleur;
         g.fillText(traduire(texte), p.x, p.y);
+        return ecrite;
     };
     function arbre(x, z, n) {
         const p = projeter(x, 0, z), r = 1.7 * zoom;
@@ -376,7 +380,7 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
             const e = EMPRISES[z.id], n = p.nombreZone(z.id);
             // De près, le nom et le compte ; de loin, le strict nécessaire
             const texte = zoom > 7 ? `${z.court} · ${n}/${z.effectif}${p.sections[z.id] ? ' 🚩' : ''}` : `${z.court} ${n}`;
-            ecrire(texte, (e.x0 + e.x1) / 2, e.z0 + 2.4, petit, n ? '#b3121f' : '#4a4456');
+            ecrire(texte, (e.x0 + e.x1) / 2, e.z0 + 2.4, petit, n ? '#b3121f' : '#4a4456').zone = z;
         }
         for (const lieu of Object.values(lieux)) if (lieu !== lieux.atelier && lieu !== lieux.quai) ecrire(lieu.nom, lieu.x, lieu.z - 3.5, petit, '#fff', 'rgba(43,37,51,0.85)');
         ecrire('Parking', (PARKING.x0 + PARKING.x1) / 2, PARKING.z1 + 0.6, petit, '#fff', 'rgba(43,37,51,0.85)');

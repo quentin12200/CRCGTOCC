@@ -166,7 +166,8 @@ try {
     await repondre('ok');
     await page.reload();
     await pret();
-    await page.tap('#b-continuer');
+    // La première image de la page rechargée fige une machine lente : le bouton met du temps à répondre
+    await page.tap('#b-continuer', { timeout: 90000 });
     // Une machine chargée peut tarder : on attend que la partie ait repris, et sinon on dit où en est la page
     await page.waitForFunction(() => document.getElementById('hud')?.hidden === false, null, { timeout: 90000 })
         .catch(() => console.log(`page après « Reprendre » : ${page.url()}`));

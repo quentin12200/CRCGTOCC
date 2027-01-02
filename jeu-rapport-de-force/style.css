@@ -173,8 +173,14 @@ kbd {
     padding: 6px 14px;
     font-size: 0.8rem;
     white-space: nowrap;
-    pointer-events: none;
+    min-height: 44px;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
 }
+#fleche[hidden] { display: none; }
+#fleche .y-aller { background: var(--jaune); color: #17131a; font-weight: 800; border-radius: 20px; padding: 3px 10px; }
 #fleche .pointe { display: inline-block; color: var(--jaune); font-size: 1.1rem; }
 
 /* ---------- Commandes ---------- */
@@ -188,6 +194,15 @@ kbd {
     gap: 8px;
 }
 #b-actions { font-size: 1rem; padding: 14px 20px; background: var(--rouge); border-color: var(--rouge); }
+/* Quelque chose presse : le bouton secoue et s’entoure de jaune, par à-coups */
+#b-actions.presse { animation: secoue 1.6s ease-in-out infinite; outline: 3px solid var(--jaune); outline-offset: 1px; }
+@keyframes secoue {
+    0%, 55%, 100% { translate: 0; box-shadow: 0 0 0 0 rgba(255, 204, 51, 0.7); }
+    8%, 24% { translate: -4px 0; }
+    16%, 32% { translate: 4px 0; }
+    45% { box-shadow: 0 0 0 12px rgba(255, 204, 51, 0); }
+}
+@media (prefers-reduced-motion: reduce) { #b-actions.presse { animation: none; } }
 #b-agir { background: #fff; color: #17131a; padding: 12px 18px; max-width: 70vw; }
 .commandes button.a-cote { position: fixed; right: auto; bottom: auto; max-width: min(260px, 60vw); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); }
 /* Les parcours « Renforcer la CGT » et « Animer le syndicat » : toujours là, cadenas compris */
@@ -351,10 +366,11 @@ body.tactile .aide kbd { display: inline-block; }
     /* Au doigt il faut 44 points : sur deux colonnes, pour ne pas descendre jusqu’aux commandes */
     .outils { top: 66px; right: 4px; display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
     .outils button { width: 44px; height: 44px; }
-    /* Entre les objectifs et les boutons */
-    /* Sous les objectifs, et sous les cinq rangées de boutons */
-    #messages { top: calc(max(var(--objectifs-bas, 240px), 302px) + 6px); bottom: 230px; width: 92vw; justify-content: flex-end; overflow: hidden; }
+    /* Juste sous les objectifs, à gauche des boutons : le milieu du plan reste libre */
+    #messages { top: calc(var(--objectifs-bas, 150px) + 6px); bottom: 150px; left: 4px; transform: none; width: calc(100vw - 108px); overflow: hidden; }
     .message { font-size: 0.75rem; flex-shrink: 0; }
+    /* Le dernier arrivé en haut : il reste entier même quand la place manque */
+    #messages { flex-direction: column-reverse; justify-content: flex-end; }
     #fleche { bottom: 190px; }
     #manche { width: 124px; height: 124px; }
     #b-actions { padding: 12px 14px; font-size: 0.9rem; }
@@ -367,9 +383,6 @@ body.tactile .aide kbd { display: inline-block; }
 /* Écran bas (petit téléphone, ou couché) : la cloche prend la place du son, qui reste dans le menu Pause */
 @media (max-height: 640px) {
     .outils #b-son { display: none; }
-}
-@media (max-width: 640px) and (max-height: 640px) {
-    #messages { top: calc(max(var(--objectifs-bas, 240px), 254px) + 6px); }
 }
 @media (max-width: 360px) {
     /* Deux parcours l’un sur l’autre : plus serrés sur les tout petits écrans */
@@ -385,8 +398,9 @@ body.tactile .aide kbd { display: inline-block; }
     .outils { top: 54px; display: flex; flex-direction: row; gap: 2px; }
     .outils button { width: 44px; height: 44px; }
     /* Couché : à droite des objectifs, avant les boutons */
-    #messages { top: 102px; bottom: 46px; left: calc(var(--objectifs-droite, 300px) + 8px); transform: none; width: min(40vw, calc(100vw - var(--objectifs-droite, 300px) - 226px)); justify-content: flex-start; overflow: hidden; }
+    #messages { top: 102px; bottom: 46px; left: calc(var(--objectifs-droite, 300px) + 8px); transform: none; width: min(40vw, calc(100vw - var(--objectifs-droite, 300px) - 226px)); overflow: hidden; }
     .message { flex-shrink: 0; }
+    #messages { flex-direction: column-reverse; justify-content: flex-end; }
     #fleche { bottom: 14px; }
     #manche { width: 108px; height: 108px; }
     #manche span { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
@@ -631,10 +645,11 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 #f-scene .replique.passee { font-size: 0.82rem; opacity: 0.6; }
 #f-scene .replique.vive { font-size: 1.06rem; font-weight: 600; animation: arrive 0.3s ease; }
 #f-scene .replique.eux.narration { align-self: stretch; max-width: none; background: rgba(255, 255, 255, 0.08); color: var(--texte); border-radius: 10px; font-weight: 500; text-align: center; }
-#f-scene button.mot { font: inherit; color: #a3101a; background: rgba(227, 18, 31, 0.1); border: 0; border-bottom: 2px dashed #c4121c; border-radius: 4px; padding: 1px 3px; min-width: 0; min-height: 0; cursor: pointer; }
-#f-scene button.mot.pris { background: #ffd54a; border-bottom-style: solid; }
+#f-scene button.mot, #f-texte button.mot { font: inherit; color: #a3101a; background: rgba(227, 18, 31, 0.1); border: 0; border-bottom: 2px dashed #c4121c; border-radius: 4px; padding: 1px 3px; min-width: 0; min-height: 0; cursor: pointer; }
+#f-scene button.mot.pris, #f-texte button.mot.pris { background: #ffd54a; border-bottom-style: solid; }
 #f-scene .astuce { margin: 5px 0 0; font-size: 0.74rem; color: var(--doux); }
 #fenetre.scene #f-choix button[hidden] { display: none; }
+#f-texte .indice { display: block; margin-top: 8px; opacity: 0.7; font-size: 0.82rem; }
 #f-choix button.revele { border-color: var(--jaune); background: rgba(255, 213, 74, 0.14); animation: arrive 0.25s ease; }
 #f-choix button.partir { background: none; color: var(--doux); font-size: 0.85rem; }
 #fenetre.scene #f-choix { gap: 6px; }
@@ -742,6 +757,9 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 #accueil .f-boutons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 #accueil .f-boutons > * { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px; font-size: 0.78rem; line-height: 1.2; border-radius: 12px; }
 #accueil .f-boutons > .principal, #accueil .f-boutons > #b-commencer[data-sur] { grid-column: 1 / -1; min-height: 52px; font-size: 1.15rem; font-weight: 900; }
+#accueil .f-boutons > button[hidden] { display: none; }
+#b-derniere { flex-direction: column; gap: 2px; }
+#b-derniere small { font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
 #accueil .f-boutons > .principal { box-shadow: 0 6px 18px rgba(227, 18, 31, 0.45); }
 
 .scenarios button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; }

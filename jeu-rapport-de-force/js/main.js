@@ -16,7 +16,7 @@ import { construireMonde, fabriquerCollisions, LIEUX, CARREFOURS, DEPART, POSTES
 import { Foule, Banderole } from './foule.js';
 import { AMBIANCES, creerCiel, creerHalos, creerSolMouille, creerPluie, Fumee, Papiers, Rendu } from './effets.js';
 import { Interface } from './interface.js';
-import { enregistrer, lire, effacer } from './sauvegarde.js';
+import { enregistrer, lire, effacer, autrePartie } from './sauvegarde.js';
 import { construireAtelier, ATELIER } from './atelier.js';
 import { construireEntrepot, ENTREPOT } from './entrepot.js';
 import { construireCour } from './cour.js';
@@ -457,6 +457,14 @@ function demarrer() {
         e.currentTarget.blur();
         if (etat.lance && !etat.pause && !ui.bloque) ui.ouvrir(enLecture(partie.ficheAnimation()));
     });
+    // Une fois par seconde : ce qui attend vraiment quelqu’un (le tract et l’information peuvent attendre)
+    let presseVue = 0;
+    function majPresse(t) {
+        if (t - presseVue < 1 && t >= presseVue) return;
+        presseVue = t;
+        ui.presse(invite ? [] : partie.listeActions().filter((a) => a.urgent && a.id !== 'informer' && a.niveau <= partie.niveau).map((a) => a.id));
+    }
+
     function majRenfort() {
         for (const [id, nom, { texte, etat: ou }] of [['b-renforcer', 'Renforcer la CGT', partie.boutonRenfort()], ['b-animer', 'Animer le syndicat', partie.boutonAnimation()]]) {
             const b = $(id);
@@ -555,19 +563,34 @@ function demarrer() {
     // Aussi relu quand la sauvegarde du compte arrive
     let sauve = null;
     const titreNeuf = $('b-commencer').textContent;
+    // Où en était une partie, en quelques mots
+    const ouEnEst = (p) => `${p.role && p.role !== 'remi' ? `${roleDe(p.role).nom}, ` : ''}${p.annee > 1 ? `année ${p.annee}, ` : ''}niveau ${p.niveau}, jour ${p.jour}`;
     function montrerReprise(lue = lire()) {
         sauve = lue;
-        const b = $('b-continuer'), neuf = $('b-commencer');
-        b.hidden = !sauve;
-        if (sauve) {
-            const qui = sauve.partie.role && sauve.partie.role !== 'remi' ? `${roleDe(sauve.partie.role).nom}, ` : '';
-            b.textContent = `Reprendre (${qui}${sauve.partie.annee > 1 ? `année ${sauve.partie.annee}, ` : ''}niveau ${sauve.partie.niveau}, jour ${sauve.partie.jour})`;
+        const b = $('b-continuer'), neuf = $('b-commencer'), derniere = $('b-derniere');
+        // Commencée ailleurs (Korvane ou un scénario) et jouée en dernier : elle passe devant
+        const autre = code === null && !rejouer ? autrePartie() : null;
+        derniere.hidden = !autre;
+        derniere.disabled = false;
+        if (autre) {
+            derniere.dataset.perso = autre.perso ? '1' : '';
+            derniere.replaceChildren('▶ Reprendre ma dernière partie', Object.assign(document.createElement('small'), { textContent: `${autre.lieu} · ${ouEnEst(autre.partie)}` }));
         }
+        b.hidden = !sauve;
+        b.classList.toggle('principal', !autre);
+        if (sauve) b.textContent = autre ? `Reprendre ${PERSO ? 'ce scénario' : 'chez Korvane'} (${ouEnEst(sauve.partie)})` : `▶ Reprendre ma dernière partie (${ouEnEst(sauve.partie)})`;
         delete neuf.dataset.sur;
         neuf.textContent = sauve ? 'Nouvelle partie' : titreNeuf;
-        neuf.classList.toggle('principal', !sauve);
+        neuf.classList.toggle('principal', !sauve && !autre);
         boutonNeuf.texte = neuf.textContent;
     }
+    $('b-derniere').addEventListener('click', () => {
+        const url = new URL(location.href);
+        url.search = '';
+        if ($('b-derniere').dataset.perso) url.searchParams.set('partie', 'perso');
+        url.searchParams.set('suite', '1');
+        location.assign(url);
+    });
     montrerReprise(rejouer ? null : lire());
 
     // Seulement aux moments sûrs : ni au milieu d’un choix, ni pendant la manif
@@ -725,7 +748,22 @@ function demarrer() {
     }
 
     // ---------- Le local syndical : on y entre par sa porte, dans la cour ----------
-    const local = creerLocal({ canvas: $('vue-section'), vue: 'section', scenario: {}, bloque: () => ui.bloque || etat.pause, parler: () => {} });
+    const local = creerLocal({ canvas: $('vue-section'), vue: 'section', scenario: {}, bloque: () => ui.bloque || etat.pause, parler: () => {}, consulter: ouvrirClasseur });
+    // Le classeur du local : les repères revendicatifs, en PDF sur le site
+    const REPERES_PDF = new URL('../../2026_FicheReperes_54eCongres_V4.pdf', import.meta.url).href;
+    function ouvrirClasseur() {
+        ui.ouvrir({
+            genre: 'action',
+            etiquette: 'Local syndical',
+            titre: 'Les repères revendicatifs CGT',
+            texte: 'Le classeur de la section : une fiche par sujet (salaires, temps de travail, santé, droit de se syndiquer…). Mise à jour de juin 2026, 212 pages : le fichier pèse 13 Mo.',
+            choix: [{ id: 'ouvrir', label: '📕 Ouvrir le PDF' }, { id: 'non', label: 'Refermer le classeur' }],
+            suite: ([id]) => {
+                if (id === 'ouvrir') window.open(REPERES_PDF, '_blank', 'noopener');
+                return null;
+            }
+        });
+    }
     function entrerAuLocal() {
         trajet = null;
         foule.joueur.vx = foule.joueur.vz = foule.joueur.marche = 0;
@@ -739,7 +777,7 @@ function demarrer() {
     const porteDuLocal = () => (distance(LIEUX.local) < 4.5 ? { texte: '🚪 Entrer dans le local', faire: entrerAuLocal } : null);
 
     function contexte() {
-        if (local.actif) return { texte: '🚪 Sortir du local', faire: sortirDuLocal };
+        if (local.actif) return local.presDuClasseur() ? { texte: '📕 Ouvrir les Repères', faire: ouvrirClasseur } : { texte: '🚪 Sortir du local', faire: sortirDuLocal };
         if (invite) {
             const v = voisin(), c = invite.contexte(v, distance);
             if (c && v && c.texte.startsWith('💬')) c.pres = foule.nommes.get(v.id);
@@ -1137,7 +1175,7 @@ function demarrer() {
                 if (p.attente > 0) continue;
                 const ag = foule.nommes.get(p.id);
                 const dd = distance(ag);
-                if (dd < d) { d = dd; meilleur = { x: ag.x, z: ag.z, nom: p.nom }; }
+                if (dd < d) { d = dd; meilleur = { x: ag.x, z: ag.z, nom: p.nom, id: p.id }; }
             }
             return meilleur;
         }
@@ -1171,7 +1209,7 @@ function demarrer() {
         gauche = Math.max(8, Math.min(largeur - l - 8, gauche));
         let haut = Math.max(96, Math.min(hauteur - h - 96, p.y - h / 2));
         // À plusieurs, deux boutons se tiennent parfois au même endroit : l’un passe sous l’autre
-        for (const autre of document.querySelectorAll('.commandes button.a-cote')) {
+        for (const autre of [$('fleche'), ...document.querySelectorAll('.commandes button.a-cote')]) {
             if (autre === bouton || autre.hidden) continue;
             const r = autre.getBoundingClientRect();
             if (gauche + l < r.left - 4 || gauche > r.right + 4 || haut + h < r.top - 4 || haut > r.bottom + 4) continue;
@@ -1352,6 +1390,7 @@ function demarrer() {
     function allerVers(x, y) {
         if (!etat.lance || etat.pause || ui.bloque) return;
         const j = foule.joueur;
+        enRoute = 0;
         let but = personneSous(x, y) || (reglages.plan ? attenduSous(x, y) : null);
         // Sur le plan, aller voir quelqu’un ouvre la conversation à l’arrivée
         aVoir = reglages.plan && but ? but.id : null;
@@ -1372,6 +1411,24 @@ function demarrer() {
         const fin = points[points.length - 1];
         if (fin) repereClic.position.set(fin.x, 0.09, fin.z);
     }
+    // La flèche se touche : on y va tout seul, en rectifiant si la personne a bougé entre-temps
+    let enRoute = 0;
+    function rejoindreCible() {
+        const j = foule.joueur, c = etat.cible;
+        const l = Math.hypot(j.x - c.x, j.z - c.z) || 1;
+        const points = chercherChemin({ x: j.x, z: j.z }, { x: c.x + (j.x - c.x) / l * 1.5, z: c.z + (j.z - c.z) / l * 1.5 }, libre);
+        if (!points.length) { enRoute = 0; return; }
+        trajet = { points, meilleur: Infinity, bloque: 0 };
+        // Sur le plan, aller voir quelqu’un ouvre la conversation à l’arrivée
+        aVoir = reglages.plan ? c.id || null : null;
+        const fin = points[points.length - 1];
+        repereClic.position.set(fin.x, 0.09, fin.z);
+    }
+    ui.surFleche = () => {
+        if (!etat.lance || etat.pause || ui.bloque || !etat.cible) return;
+        enRoute = 5;
+        rejoindreCible();
+    };
     // La direction à prendre pour le point suivant, ou rien une fois arrivé
     function suivreTrajet(dt) {
         const j = foule.joueur;
@@ -1435,8 +1492,11 @@ function demarrer() {
         const pousse = Math.hypot(manche.x, manche.y);
         if (!dx && !dz && pousse > 0.15) { dx = manche.x; dz = manche.y; allure = Math.min(1, pousse / 0.85); }
         // Les touches et le manche reprennent la main sur le clic
-        if (ui.bloque || dx || dz) { trajet = null; aVoir = null; }
+        if (ui.bloque || dx || dz) { trajet = null; aVoir = null; enRoute = 0; }
         if (ui.bloque) dx = dz = 0;
+        if (enRoute && !trajet) {
+            if (etat.cible && distance(etat.cible) > 6) { enRoute--; rejoindreCible(); } else enRoute = 0;
+        }
         const guide = dx || dz ? null : suivreTrajet(dt);
         repereClic.visible = !!trajet;
         const bouge = dx || dz || guide;
@@ -1739,6 +1799,7 @@ function demarrer() {
             ui.agir(action?.texte);
             aCote($('b-agir'), action?.pres);
             majRenfort();
+            majPresse(t);
             majGuidage();
             majBulles(dt);
             parole.maj(dt);
@@ -1779,7 +1840,7 @@ function demarrer() {
     renderer.setAnimationLoop(image);
 
     // Accès pour les essais automatiques
-    window.__jeu = { get partie() { return partie; }, plan, foule, etat, ui, renderer, scene, camera, lancer, menuActions, LIEUX, monde, son };
+    window.__jeu = { get partie() { return partie; }, local, plan, foule, etat, ui, renderer, scene, camera, lancer, menuActions, LIEUX, monde, son };
 }
 
 // Le point de vue est choisi sur l’accueil et gardé dans l’adresse

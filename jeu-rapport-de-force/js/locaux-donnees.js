@@ -38,6 +38,8 @@ export const LOCAUX = {
             o('banderole', -4.4, -7.8, 2.8, -7.2), o('drapeau', -8.4, -7.8, -7.8, -7.2), o('drapeau', 3.4, -7.8, 4, -7.2),
             o('imprimante', -9.2, -4.6, -6.2, -2.6), o('tracts', -3.6, -3.6, 3, -1.4), o('ordinateur', 5.4, -1.8, 9, 0),
             o('affichage', -9.4, 1.4, -6.2, 2), o('reunion', -4, 2, 2.4, 4.2), o('casiers', 8, 2.4, 9.6, 5),
+            // Posé sur la table de réunion, au milieu : nul bouton de l’écran ne le cache
+            o('reperes', -2.4, 2.6, 0.8, 4.25),
             o('gilets', -9.2, 6, -6.2, 6.8), o('megaphone', -5, 7.6, -3.2, 9), o('cafe', 3.6, 7.6, 5.2, 9)
         ],
         places: {}, visiteurs: []

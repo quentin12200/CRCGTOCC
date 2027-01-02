@@ -16,7 +16,7 @@ const BONS = ['ecouter', 'aider', 'collectif', 'convaincre', 'commun', 'ag', 'co
 const SEULS = ['bureau', 'presents', 'seul', 'lire', 'designer', 'annoncer', 'remi', 'nommer', 'laisse', 'menace', 'action', 'moi', 'barrer', 'seuls', 'affiches', 'insulte', 'voter', 'ag', 'devant', 'tract', 'public', 'colere', 'tenir', 'ok', 'table', 'bilan', 'commun', 'collecte', 'porte', 'merci', 'rien', 'mail', 'affiche'];
 const ORDRE = ['section', 'cahier', 'elections', 'syndicat', 'avs', 'debrayage', 'piquet', 'ul', 'ud', 'inter', 'manif', 'reconductible'];
 
-export function simuler(graine, profil, { partie = new Partie(graine), observer = null, toursMax = 1500 } = {}) {
+export function simuler(graine, profil, { partie = new Partie(graine), observer = null, voir = null, toursMax = 1500 } = {}) {
     const p = partie, r = hasard(graine * 7 + 1);
     // maladroit : répond exprès à côté (pour vérifier que les erreurs se paient)
     const { hasard: auPetitBonheur = false, approche, temps = 1, suivi, collectif, formeCamarades, demarche = true, formations = [], maladroit = false } = profil;
@@ -24,6 +24,7 @@ export function simuler(graine, profil, { partie = new Partie(graine), observer 
     let tours = 0, evenements = 0;
 
     const choisir = (s) => {
+        voir?.(s); // les essais regardent chaque fenêtre qui s’ouvre
         const libres = s.choix.filter((c) => !c.bloque).map((c) => c.id);
         const auHasard = () => [libres[Math.floor(r() * libres.length)]];
         if (s.titre === 'Me former') return [formations.find((x) => libres.includes(x)) || 'non'];

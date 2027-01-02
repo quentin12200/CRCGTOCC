@@ -13,7 +13,7 @@ const CHEVEUX = ['#2a1c14', '#5a3b22', '#c99a4a', '#1a1a1a', '#8a8a8a'];
 const VITESSE = 8; // mètres par seconde
 const PRES = 3; // d’aussi près, on peut parler
 
-export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
+export function creerLocal({ canvas, vue, scenario, bloque, parler, consulter }) {
     const lieu = LOCAUX[vue], libre = libreDans(lieu), bornes = lieu.bornes;
     const g = canvas.getContext('2d', { alpha: false });
     const troupe = creerTroupe();
@@ -26,7 +26,11 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
     }
     const residents = Object.entries(lieu.places).map(([nom, p], n) => [nom, faire(nom, p, n)]);
 
-    let actif = false, union = null, chemin = [], versQui = null, temps = 0;
+    // Le classeur des repères, quand le lieu en a un : on s’en approche pour l’ouvrir
+    const classeur = lieu.objets.find((c) => c.quoi === 'reperes');
+    const devant = classeur && { x: (classeur.x0 + classeur.x1) / 2, z: classeur.z1 + 1.4 };
+
+    let actif = false, union = null, chemin = [], versQui = null, lecture = false, temps = 0;
     let l = 1, h = 1, dpr = 1, zoom = 0, cx = 0, cz = 0, decalage = { x: 0, z: 0 };
 
     // Qui a quelque chose à dire
@@ -82,9 +86,15 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
         chemin = chercherChemin(joueur, aCote(a), libre);
     }
 
+    function allerLire() {
+        versQui = null;
+        lecture = true;
+        chemin = chercherChemin(joueur, devant, libre);
+    }
+
     function marcher(dt, direction) {
         let dx = direction.x, dz = direction.z;
-        if (dx || dz) { chemin = []; versQui = null; }
+        if (dx || dz) { chemin = []; versQui = null; lecture = false; }
         else if (chemin.length) {
             const but = chemin[0];
             dx = but.x - joueur.x; dz = but.z - joueur.z;
@@ -106,6 +116,10 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
             versQui = null;
             if (distance(gens.get(nom)) < PRES) parler(nom);
         }
+        if (lecture && !chemin.length) {
+            lecture = false;
+            if (distance(devant) < PRES) consulter();
+        }
     }
 
     // ---------- Les gestes : toucher pour aller, glisser pour regarder, pincer pour zoomer ----------
@@ -114,6 +128,12 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
     // La personne sous le doigt, s’il y en a une
     const sousLeDoigt = (px, py) => [...gens].map(([nom, a]) => { const p = projeter(a.x, 0.9, a.z); return [nom, Math.hypot(p.x - px, p.y - py)]; })
         .filter(([, d]) => d < Math.max(30, zoom * 1.8)).sort((a, b) => a[1] - b[1])[0]?.[0];
+    // Le doigt est-il sur le classeur (dessiné au-dessus de sa place) ?
+    const surClasseur = (px, py) => {
+        if (!classeur) return false;
+        const r = aLEcran(classeur), marge = 12;
+        return px > r.x - marge && px < r.x + r.l + marge && py > r.y - zoom * 3 && py < r.y + r.h + marge;
+    };
     canvas.addEventListener('pointerdown', (e) => {
         if (!actif) return;
         doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -139,7 +159,9 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
         if (e.type === 'pointerup' && geste && !geste.pince && !geste.glisse && !bloque()) {
             const qui = sousLeDoigt(e.clientX, e.clientY);
             decalage = { x: 0, z: 0 };
+            lecture = false;
             if (qui) rejoindre(qui);
+            else if (surClasseur(e.clientX, e.clientY)) allerLire();
             else { versQui = null; chemin = chercherChemin(joueur, inverse(e.clientX, e.clientY), libre); }
         }
         if (!doigts.size) geste = null;
@@ -226,6 +248,7 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
             g.beginPath(); g.arc(q.x, q.y, 6 + 3 * (0.5 + 0.5 * Math.sin(t * 5)), 0, 7); g.stroke();
         }
         for (const z of lieu.zones) ecrire(z.nom, (z.x0 + z.x1) / 2, z.z0 + 0.3);
+        if (classeur) ecrire('📕 Repères', devant.x, classeur.z0, undefined, undefined, zoom * 2.5);
         // Les noms, et le « ! » de qui attend
         const attente = new Set(union.enAttente().map((d) => d.qui));
         for (const [nom, a] of gens) {
@@ -255,12 +278,12 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
             canvas.hidden = false;
             canvas.setAttribute('aria-label', `${lieu.nom}, vue de dessus`);
             Object.assign(joueur, porte(), { yaw: Math.PI, marche: 0 });
-            chemin = []; versQui = null; decalage = { x: 0, z: 0 };
+            chemin = []; versQui = null; lecture = false; decalage = { x: 0, z: 0 };
             peupler();
             taille();
             cadrer(0, true);
         },
-        sortir() { actif = false; canvas.hidden = true; chemin = []; versQui = null; doigts.clear(); },
+        sortir() { actif = false; canvas.hidden = true; chemin = []; versQui = null; lecture = false; doigts.clear(); },
         image(dt, direction) {
             temps += dt;
             peupler();
@@ -275,9 +298,15 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
             return p && p[1] < PRES ? p[0] : null;
         },
         sujets,
+        presDuClasseur: () => !!classeur && distance(devant) < 1.8,
         // Pour les essais automatiques
         appellent: () => [...gens.keys()].filter((nom) => sujets(nom).length),
         aller(nom) { chemin = []; versQui = null; decalage = { x: 0, z: 0 }; Object.assign(joueur, nom === 'porte' ? porte() : aCote(gens.get(nom))); cadrer(0, true); },
-        ecran(nom) { const a = gens.get(nom); return a ? projeter(a.x, 0.9, a.z) : null; }
+        ecran(nom) {
+            if (nom === 'porte') return projeter(lieu.arrivee.x, 0, lieu.arrivee.z);
+            if (nom === 'reperes') return classeur ? projeter(devant.x, 0.9, (classeur.z0 + classeur.z1) / 2) : null;
+            const a = gens.get(nom);
+            return a ? projeter(a.x, 0.9, a.z) : null;
+        }
     };
 }

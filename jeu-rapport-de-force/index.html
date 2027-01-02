@@ -96,7 +96,7 @@
         </nav>
 
         <div id="messages" role="status" aria-live="polite"></div>
-        <div id="fleche" hidden><span class="pointe">➤</span><span class="texte"></span></div>
+        <button type="button" id="fleche" hidden><span class="pointe">➤</span><span class="texte"></span><span class="y-aller">Y aller</span></button>
 
         <div id="parole" role="group" aria-labelledby="p-titre" hidden>
             <p><strong id="p-titre"></strong><button type="button" id="p-fermer" aria-label="Fermer">✕</button></p>
@@ -325,6 +325,7 @@
             <p class="sous" id="a-compteur">Les parties jouées sans compte sont comptées, sans nom ni adresse e-mail. Ce compteur passe par Google (Firebase), qui voit l’adresse IP comme pour toute connexion.</p>
             <p id="chargement" role="status">Construction de la ville…</p>
             <div class="f-boutons">
+                <button type="button" class="principal" id="b-derniere" data-vue="korvane" disabled hidden>Reprendre ma dernière partie</button>
                 <button type="button" class="principal" id="b-continuer" disabled hidden>Reprendre</button>
                 <button type="button" class="principal" id="b-commencer" disabled>Commencer</button>
                 <button type="button" class="principal" id="b-rejoindre" disabled hidden>Rejoindre la partie</button>

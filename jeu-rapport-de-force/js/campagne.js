@@ -289,7 +289,7 @@ export const CAMPAGNE = {
             texte: `Vous êtes ${this.adherents} syndiqué·es. La CGT a quelqu’un dans ${couverts} services sur ${ZONES.length}. Une campagne se décide ensemble : sinon, personne ne la fait.`,
             lignes: this.etatServices(),
             choix: [
-                { id: 'tous', label: 'Chaque service fait sa campagne, et des binômes vont là où il n’y a personne', detail: 'Tout le monde a une tâche.' },
+                { id: 'tous', bon: true, label: 'Chaque service fait sa campagne, et des binômes vont là où il n’y a personne', detail: 'Tout le monde a une tâche.' },
                 { id: 'presents', label: 'Chacun·e dans son service, et c’est tout', detail: 'Les services sans syndiqué·es attendront.' },
                 { id: 'seul', label: '« Pas la peine de voter, je m’en occupe. »', detail: 'Une seule personne fait tout le tour.' },
                 { id: 'non', label: 'Pas encore' }
@@ -376,7 +376,7 @@ export const CAMPAGNE = {
                 ? `Sans personne pour porter la liste : ${vides.map((z) => z.court).join(', ')}. On y fera très peu de voix.`
                 : 'La CGT a quelqu’un dans chaque service : c’est le moment.',
             choix: [
-                { id: 'equipes', label: 'Lancer la campagne avec les syndiqué·es de chaque service', detail: 'Une équipe par service, avec le cahier voté en AG.' },
+                { id: 'equipes', bon: true, label: 'Lancer la campagne avec les syndiqué·es de chaque service', detail: 'Une équipe par service, avec le cahier voté en AG.' },
                 { id: 'affiches', label: 'Des affiches et un tract du bureau suffiront', detail: 'Moins d’efforts, beaucoup moins de voix.' },
                 { id: 'non', label: 'Pas encore : d’abord des syndiqué·es partout' }
             ],
@@ -474,7 +474,7 @@ export const CAMPAGNE = {
             lignes: b.lignes,
             sousTexte: `${poids} Reste à désigner le délégué syndical : qui les syndiqué·es proposent-ils ?`,
             choix: [
-                { id: 'collectif', label: 'Choisir en réunion des syndiqués', detail: 'On débat, on vote, la personne rend des comptes.' },
+                { id: 'collectif', bon: true, label: 'Choisir en réunion des syndiqués', detail: 'On débat, on vote, la personne rend des comptes.' },
                 { id: 'moi', label: 'Me désigner tout de suite', detail: 'Plus rapide, mais personne n’a été consulté.' }
             ],
             suite: ([c]) => {

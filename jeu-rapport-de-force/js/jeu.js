@@ -3,7 +3,7 @@
 // { titre, texte, choix: [{ id, label, detail, bloque }], multiple, vote, suite(ids) }
 
 import { SCENES, SCENE } from './scenes.js';
-import { faceAFace, DIRECTION } from './face.js';
+import { faceAFace, DIRECTION, gens } from './face.js';
 import {
     PROBLEMES, VOISINS, FREINS, COMPETENCES, FORMATIONS, REPONSES_OUI, REPONSES_NON, PERSONNES,
     REVENDICATIONS, CONCERNE, NIVEAUX, ENTREPRISE, EFFECTIF, ZONES, COURRIERS, REFRAIN } from './donnees.js';
@@ -943,7 +943,7 @@ export class Partie {
             texte: '« Ce n’est vraiment pas le moment. La production d’abord. »',
             sousTexte: 'La direction ne peut refuser qu’après un avis conforme du CSE, si l’absence risque de nuire à la production.',
             choix: [
-                { id: 'regle', label: 'Rappeler la règle par écrit', detail: 'Le droit à la formation s’exerce.' },
+                { id: 'regle', bon: true, label: 'Rappeler la règle par écrit', detail: 'Le droit à la formation s’exerce.' },
                 { id: 'reporter', label: 'Laisser tomber pour cette fois' }
             ],
             suite: ([c]) => {
@@ -973,14 +973,14 @@ export class Partie {
 
     // Un cahier part de ce que disent les collègues : sans les tournées, on ne l’écrit pas
     ficheConsulter() {
-        return {
+        return faceAFace({
             genre: 'action',
             titre: 'Avant le cahier : demander',
             texte: 'Rémi veut écrire les revendications ce soir. Une camarade l’arrête : « Et au nettoyage, à la nuit, dans les bureaux, ils voudraient quoi ? » Personne ne sait.',
             sousTexte: 'Les tournées prennent un peu de temps, et la partie continue pendant ce temps.',
-            choix: [{ id: 'consulter', label: '🗒️ Lancer les tournées, service par service' }, { id: 'non', label: 'Plus tard' }],
-            suite: ([c]) => c === 'consulter' && !this.consulte && !this.demarche.tournee ? this.etape_besoins() : null
-        };
+            choix: [{ id: 'consulter', bon: true, label: '🗒️ Lancer les tournées, service par service' }, { id: 'non', label: 'Plus tard' }],
+            suite: ([c]) => c === 'consulter' && !this.consulte && !this.demarche.tournee ? { ...this.etape_besoins(), sansVisage: true } : null
+        }, { qui: gens('Nadine', true), nom: 'Une camarade', elle: true, caractere: 'À jour de sa carte', lieu: 'Au local' });
     }
 
     a_cahier() {
@@ -1003,7 +1003,7 @@ export class Partie {
     // Le cahier est la position du syndicat : ses syndiqué·es le votent. Il peut décider d’élargir
     ficheQuiVote(ids) {
         const choix = [
-            { id: 'syndiques', label: 'Les syndiqué·es le votent', detail: 'La position du syndicat, portée ensuite devant tou·tes.' },
+            { id: 'syndiques', bon: true, label: 'Les syndiqué·es le votent', detail: 'La position du syndicat, portée ensuite devant tou·tes.' },
             { id: 'elargir_ag', label: 'Élargir : décision de l’AG des syndiqué·es', detail: 'Tou·tes les salarié·es mobilisé·es voteront.' },
             ...(this.animation.commission.length ? [{ id: 'elargir_ce', label: 'Élargir : décision de la commission exécutive', detail: 'Tou·tes les salarié·es mobilisé·es voteront.' }] : []),
             ...(this.faits.syndicat ? [{ id: 'elargir_bureau', label: 'Élargir : décision du bureau du syndicat', detail: 'Tou·tes les salarié·es mobilisé·es voteront.' }] : [])
@@ -1160,7 +1160,7 @@ export class Partie {
                 titre: 'Comment tenir le piquet ?',
                 texte: 'Le piquet est voté. Les non-grévistes et les camions vont se présenter.',
                 choix: [
-                    { id: 'convaincre', label: 'Informer et convaincre, sans barrer la route', detail: 'Le droit de grève est protégé ; la liberté de travailler aussi.' },
+                    { id: 'convaincre', bon: true, label: 'Informer et convaincre, sans barrer la route', detail: 'Le droit de grève est protégé ; la liberté de travailler aussi.' },
                     { id: 'barrer', label: 'Barrer l’entrée à tout le monde', detail: 'Spectaculaire, mais la direction peut saisir le juge.' }
                 ],
                 suite: ([c]) => {
@@ -1198,7 +1198,7 @@ export class Partie {
             titre: 'Intersyndicale',
             texte: 'Les autres organisations de l’entreprise acceptent de se rencontrer. Leurs priorités ne sont pas tout à fait les vôtres.',
             choix: [
-                { id: 'commun', label: 'Construire une plateforme commune, validée par nos syndiqués', detail: 'On garde nos revendications et on s’accorde sur un socle.' },
+                { id: 'commun', bon: true, label: 'Construire une plateforme commune, validée par nos syndiqués', detail: 'On garde nos revendications et on s’accorde sur un socle.' },
                 { id: 'seuls', label: 'Exiger qu’elles signent notre cahier tel quel', detail: 'Cohérent, mais l’unité risque de ne pas se faire.' },
                 { id: 'non', label: 'Attendre' }
             ],
@@ -1315,13 +1315,13 @@ export class Partie {
 
     // La direction demande des comptes avant de poser quoi que ce soit sur la table
     justifier() {
-        return {
+        return faceAFace({
             genre: 'nego',
             titre: 'La direction vous interpelle',
             texte: '« Vos demandes coûtent une fortune. Sur quoi vous appuyez-vous ? »',
             choix: [
-                { id: 'chiffres', label: 'Les comptes et les résultats consultés par le CSE', detail: 'Des chiffres qu’elle ne peut pas contester.' },
-                { id: 'terrain', label: 'Ce que vivent les salarié·es, avec leurs exemples', detail: 'Heures non payées, presse n° 3, contrats précaires.' },
+                { id: 'chiffres', bon: true, label: 'Les comptes et les résultats consultés par le CSE', detail: 'Des chiffres qu’elle ne peut pas contester.' },
+                { id: 'terrain', bon: true, label: 'Ce que vivent les salarié·es, avec leurs exemples', detail: 'Heures non payées, presse n° 3, contrats précaires.' },
                 { id: 'menace', label: '« C’est ça ou la grève. »', detail: 'Sans argument, elle se braque.' }
             ],
             suite: ([c]) => ({
@@ -1329,17 +1329,17 @@ export class Partie {
                 titre: 'Elle insiste',
                 texte: c === 'menace' ? '« Des menaces ? Ce n’est pas un argument. »' : '« Et si nous disons qu’il n’y a pas d’argent ? »',
                 choix: [
-                    { id: 'partage', label: '« Alors montrez-le, et parlons de ce que touchent les actionnaires. »', detail: 'La question du partage, chiffres à l’appui.' },
-                    { id: 'mandat', label: '« L’assemblée générale nous a donné un mandat : nous attendons une proposition écrite. »', detail: 'On négocie avec un mandat construit et une délégation qui rend compte. Le collectif décide ensuite des suites.' },
+                    { id: 'partage', bon: true, label: '« Alors montrez-le, et parlons de ce que touchent les actionnaires. »', detail: 'La question du partage, chiffres à l’appui.' },
+                    { id: 'mandat', bon: true, label: '« L’assemblée générale nous a donné un mandat : nous attendons une proposition écrite. »', detail: 'On négocie avec un mandat construit et une délégation qui rend compte. Le collectif décide ensuite des suites.' },
                     { id: 'plier', label: '« On peut revoir nos demandes à la baisse. »', detail: 'Lâcher avant d’avoir vu une proposition.' }
                 ],
                 suite: ([d]) => {
                     this.justifie = true;
                     this.bonusNego += (c === 'menace' ? -2 : 1) + (d === 'plier' ? -4 : 2);
-                    return this.a_nego();
+                    return { ...this.a_nego(), sansVisage: true };
                 }
             })
-        };
+        }, DIRECTION, 0);
     }
 
     a_nego() {
@@ -1687,7 +1687,7 @@ export class Partie {
     reponses(titre, texte, options, genre = 'patron') {
         return {
             genre, titre, texte,
-            choix: options.map((o) => ({ id: o.id, label: o.label, detail: o.detail, bloque: o.bloque, bon: !o.faute && o.effet?.confiance > 0 })),
+            choix: options.map((o) => ({ id: o.id, label: o.label, detail: o.detail, bloque: o.bloque, bon: o.bon ?? (!o.faute && o.effet?.confiance > 0) })),
             suite: ([c]) => {
                 const o = options.find((x) => x.id === c);
                 this.changer(o.effet);
@@ -1783,7 +1783,7 @@ export class Partie {
                 si: () => this.faits.section && this.caisse < 1200,
                 fiche: () => this.reponses('La direction joue la montre',
                     'Elle sait que la caisse est maigre et reporte la réunion « à la semaine prochaine ».', [
-                        { id: 'collecte', label: 'Lancer une collecte en ville', resultat: 'La solidarité donne du temps.', effet: { caisse: 800, opinion: 2 } },
+                        { id: 'collecte', bon: true, label: 'Lancer une collecte en ville', resultat: 'La solidarité donne du temps.', effet: { caisse: 800, opinion: 2 } },
                         { id: 'tenir', label: 'Tenir coûte que coûte', resultat: 'Certains ne peuvent plus suivre.', effet: { confiance: -5, interne: -5 } }
                     ])
             },

@@ -237,7 +237,7 @@ function el(balise, classe, texte) {
 }
 
 // Les paroles, avec les mots à relever
-function paroles(cible, texte, mots, surMot) {
+export function paroles(cible, texte, mots, surMot) {
     let fin = 0;
     for (const m of texte.matchAll(MOTS)) {
         cible.append(texte.slice(fin, m.index));
