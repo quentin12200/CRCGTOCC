@@ -1,6 +1,7 @@
 // Textes et contenus du jeu « Rapport de force ».
 // L'entreprise (Korvane Industries), la ville (Valmerande) et les personnages sont fictifs.
 
+import { AUTRES_FREINS, AUTRES_RELANCES, AUTRES_PROCHES } from './freins-autres.js';
 import { PERSO, appliquerServices } from './perso.js';
 
 export const ENTREPRISE = PERSO?.entreprise || 'Korvane Industries';
@@ -53,6 +54,8 @@ export const AUSSI = {
 
 // Les freins à l’adhésion. « devine » : la question fermée ; « argument » : la réponse qui le lève
 export const FREINS = {
+    // Politiques, société, jugement : dans leur fichier
+    ...AUTRES_FREINS,
     temps: {
         nom: 'le manque de temps',
         devine: '« C’est une question de temps ? »',
@@ -230,6 +233,7 @@ export const FREINS = {
 // Des freins voisins : la réponse de l’un passerait pour juste face à l’autre, on ne la
 // propose donc jamais à côté
 const PROCHES = [
+    ...AUTRES_PROCHES,
     'absents experience', 'absents jamais', 'absents loin', 'absents cadre',
     'soutien delegation', 'plustard temps', 'loin image', 'loin cadre',
     'temps engagement', 'engagement competence', 'peur carriere', 'peur entourage',
@@ -536,6 +540,7 @@ export const PRENOMS = ['Aline', 'Farid', 'Julie', 'Marc', 'Sonia', 'Yannick', '
 
 // La relance : la bonne réponse ne suffit pas toujours, la personne revient avec une question
 export const RELANCES = {
+    ...AUTRES_RELANCES,
     temps: ['Et les réunions, c’est le soir ? Moi, le soir, je ne peux pas.', 'On les cale là où les gens peuvent : à la pause, au changement d’équipe. Et un mot suffit quand tu ne viens pas.', 'Une fois de temps en temps, tu peux bien faire un effort.', 'Ne t’inquiète pas, tu n’auras jamais à venir.'],
     peur: ['Et si quelqu’un le dit au chef ?', 'Entre syndiqués, on ne donne pas les noms. Et toute mesure contre toi pour ça est interdite : on monterait le dossier ensemble.', 'Personne n’osera, crois-moi.', 'Tant pis, il faut avoir du courage.'],
     cout: ['Et si un mois je suis juste ?', 'On en parle avec la trésorerie, sans gêne : la cotisation suit ton salaire, et une partie revient en crédit d’impôt.', 'C’est le prix de quelques cafés, tu trouveras bien.', 'Tu paieras quand tu y penseras.'],

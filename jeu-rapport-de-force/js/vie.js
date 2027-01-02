@@ -115,8 +115,10 @@ export const VIE = {
     // ---------- Les situations : des collègues viennent avec un problème, une à la fois ----------
     nouvelleSituation() {
         if (this.niveau < 2 || this.situation) return;
-        const s = SITUATIONS.find((x) => x.lieu === 'korvane' && !this.situationsVues.includes(x.id));
-        if (!s) return;
+        // Tirée au sort : d’une partie à l’autre, on ne rencontre pas les mêmes dans le même ordre
+        const restantes = SITUATIONS.filter((x) => x.lieu === 'korvane' && !this.situationsVues.includes(x.id));
+        if (!restantes.length) return;
+        const s = restantes[Math.floor(this.rng() * restantes.length)];
         this.situationsVues.push(s.id);
         this.situation = { id: s.id, age: 0, reprochee: false };
         this.annoncer(`🗣 ${s.qui}, au service ${s.de}, veut te parler (menu Actions).`, 'promesse');

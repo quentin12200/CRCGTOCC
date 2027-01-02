@@ -2,9 +2,12 @@
 // Les noms sont inventés, les métiers changés : ni lieu, ni date, ni montant.
 // Dans chaque liste de réponses, la première est la bonne.
 
+import { AUTRES_SITUATIONS } from './situations-autres.js';
+
 const CONVENTION = 'La convention collective ou un accord d’entreprise peut ajouter des droits.';
 
 export const SITUATIONS = [
+    ...AUTRES_SITUATIONS,
     // ---------- À Korvane ----------
     {
         id: 'sit-reunion', lieu: 'korvane', qui: 'Manon', de: 'Bureaux', titre: 'Des hurlements en réunion',
