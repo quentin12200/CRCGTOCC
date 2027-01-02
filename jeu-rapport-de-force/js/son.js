@@ -27,6 +27,10 @@ export class Son {
         this.general = ctx.createGain();
         this.general.gain.value = 0.7;
         this.general.connect(compresseur);
+        // Les bruits de l’entreprise, deux fois moins forts que la récompense
+        this.effets = ctx.createGain();
+        this.effets.gain.value = 0.5;
+        this.effets.connect(this.general);
 
         // Deux secondes de bruit blanc, rejouées en boucle
         const bruit = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -34,7 +38,7 @@ export class Son {
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         this.bruit = bruit;
 
-        const bus = () => { const g = ctx.createGain(); g.gain.value = 0; g.connect(this.general); return g; };
+        const bus = () => { const g = ctx.createGain(); g.gain.value = 0; g.connect(this.effets); return g; };
         this.atelier = bus();
         this.pluie = bus();
         this.entrepot = bus();
@@ -101,11 +105,11 @@ export class Son {
         const o = ctx.createOscillator();
         o.frequency.setValueAtTime(95, t);
         o.frequency.exponentialRampToValueAtTime(38, t + 0.22);
-        o.connect(this.frappe(this.general, 0.5 * proximite, 0.35));
+        o.connect(this.frappe(this.effets, 0.5 * proximite, 0.35));
         o.start(t); o.stop(t + 0.4);
         const f = ctx.createBiquadFilter();
         f.type = 'bandpass'; f.frequency.value = 2100; f.Q.value = 3;
-        this.source(t, 0.25).connect(f).connect(this.frappe(this.general, 0.2 * proximite, 0.2));
+        this.source(t, 0.25).connect(f).connect(this.frappe(this.effets, 0.2 * proximite, 0.2));
     }
 
     // Sirène de prise de poste : deux tons
@@ -122,7 +126,7 @@ export class Son {
         g.gain.exponentialRampToValueAtTime(0.09, t + 0.1);
         g.gain.setValueAtTime(0.09, t + 1.7);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 2.1);
-        o.connect(f).connect(g).connect(this.general);
+        o.connect(f).connect(g).connect(this.effets);
         o.start(t); o.stop(t + 2.2);
     }
 
@@ -133,7 +137,7 @@ export class Son {
         const t = this.ctx.currentTime, o = this.ctx.createOscillator();
         o.type = 'square';
         o.frequency.value = frequence;
-        o.connect(this.frappe(this.general, 0.06 * proximite, 0.14));
+        o.connect(this.frappe(this.effets, 0.06 * proximite, 0.14));
         o.start(t); o.stop(t + 0.18);
     }
 
@@ -160,7 +164,7 @@ export class Son {
             const f = this.ctx.createBiquadFilter();
             f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 900; f.Q.value = 0.8;
             const d = t + i * 0.055 + Math.random() * 0.03;
-            this.source(d, 0.07).connect(f).connect(this.frappe(this.general, 0.13 * (1 - i / 12), 0.06, d));
+            this.source(d, 0.07).connect(f).connect(this.frappe(this.effets, 0.13 * (1 - i / 12), 0.06, d));
         }
     }
 
@@ -176,7 +180,7 @@ export class Son {
             this.prochainCrepitement = t + 0.02 + Math.random() * 0.07;
             const f = this.ctx.createBiquadFilter();
             f.type = 'highpass'; f.frequency.value = 2600 + Math.random() * 2500;
-            this.source(t, 0.06).connect(f).connect(this.frappe(this.general, 0.16 * soudure * Math.random() + 0.001, 0.05));
+            this.source(t, 0.06).connect(f).connect(this.frappe(this.effets, 0.16 * soudure * Math.random() + 0.001, 0.05));
         }
     }
 

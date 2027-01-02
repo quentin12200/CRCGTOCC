@@ -2,7 +2,7 @@
 // Le crédit est affiché dans les réglages : la licence le demande.
 
 export const FICHIER = new URL('../sons/verano-sensual.mp3', import.meta.url).href;
-const VOLUME = 0.2; // bas : la musique reste derrière le jeu
+const VOLUME = 0.1; // bas : la musique reste derrière le jeu
 
 export class Musique {
     constructor(ctx, vers) {
