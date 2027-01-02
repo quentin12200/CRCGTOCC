@@ -111,9 +111,9 @@ try {
         verifier(!!nom && await page.isVisible('#plan-info'), 'toucher le nom d’un service l’ouvre');
     }
 
-    // La flèche se touche : on y va tout seul
+    // La flèche se touche : on y va tout seul. On part du local, assez loin de la direction
     await passer();
-    await page.evaluate(() => { window.__jeu.etat.repere = 'direction'; });
+    await page.evaluate(() => { const j = window.__jeu; Object.assign(j.foule.joueur, { x: j.LIEUX.local.x, z: j.LIEUX.local.z }); j.etat.repere = 'direction'; });
     await page.waitForSelector('#fleche', { state: 'visible' });
     const loin = () => page.evaluate(() => { const c = window.__jeu.etat.cible, j = window.__jeu.foule.joueur; return c ? Math.hypot(c.x - j.x, c.z - j.z) : 0; });
     const avant = await loin();

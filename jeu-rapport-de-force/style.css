@@ -367,8 +367,10 @@ body.tactile .aide kbd { display: inline-block; }
     .outils { top: 66px; right: 4px; display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
     .outils button { width: 44px; height: 44px; }
     /* Juste sous les objectifs, à gauche des boutons : le milieu du plan reste libre */
-    #messages { top: calc(var(--objectifs-bas, 150px) + 6px); bottom: 230px; left: 4px; transform: none; width: calc(100vw - 108px); justify-content: flex-start; overflow: hidden; }
+    #messages { top: calc(var(--objectifs-bas, 150px) + 6px); bottom: 230px; left: 4px; transform: none; width: calc(100vw - 108px); overflow: hidden; }
     .message { font-size: 0.75rem; flex-shrink: 0; }
+    /* Le dernier arrivé en haut : il reste entier même quand la place manque */
+    #messages { flex-direction: column-reverse; justify-content: flex-end; }
     #fleche { bottom: 190px; }
     #manche { width: 124px; height: 124px; }
     #b-actions { padding: 12px 14px; font-size: 0.9rem; }
@@ -396,8 +398,9 @@ body.tactile .aide kbd { display: inline-block; }
     .outils { top: 54px; display: flex; flex-direction: row; gap: 2px; }
     .outils button { width: 44px; height: 44px; }
     /* Couché : à droite des objectifs, avant les boutons */
-    #messages { top: 102px; bottom: 46px; left: calc(var(--objectifs-droite, 300px) + 8px); transform: none; width: min(40vw, calc(100vw - var(--objectifs-droite, 300px) - 226px)); justify-content: flex-start; overflow: hidden; }
+    #messages { top: 102px; bottom: 46px; left: calc(var(--objectifs-droite, 300px) + 8px); transform: none; width: min(40vw, calc(100vw - var(--objectifs-droite, 300px) - 226px)); overflow: hidden; }
     .message { flex-shrink: 0; }
+    #messages { flex-direction: column-reverse; justify-content: flex-end; }
     #fleche { bottom: 14px; }
     #manche { width: 108px; height: 108px; }
     #manche span { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
