@@ -9,32 +9,32 @@ export const PERSONNES = [
     qui('clinique', 0, 'nadege', 'Nadège', 'Aide-soignante', true, {
         caractere: 'Elle parle en refaisant un lit.',
         temps: [
-            ['« Je finis à 15 h sur le planning. Je pars à 16 h, presque tous les jours. »', 'Et qu’est-ce qui te retient après 15 h ?', 'C’est partout pareil dans la santé.', 'Il faut apprendre à partir à l’heure.'],
-            ['« La transmission. Si je pars, les patients en pâtissent. Et l’heure n’est écrite nulle part. »', 'Une heure travaillée se paie ou se récupère, et c’est à l’employeur de suivre le temps de travail. Tu peux aussi tout noter.', 'Tu devrais en parler à la cadre.', 'Si tu ne la déclares pas, c’est cadeau.'],
-            ['« Toute seule, je ne vais pas réclamer. »', 'On note à plusieurs pendant un mois, et on porte les relevés ensemble.', 'On en parlera un jour au CSE.', 'Alors ne te plains pas.']
+            ['« Je finis à 15 h sur le planning. Je pars à 16 h, presque tous les jours. »', 'Et qu’est-ce qui te retient après 15 h ?', 'Les équipes de jour sont souvent contraintes de rester, on pourrait recenser les heures.', 'Regardons si tu peux demander à organiser une relève différente avec ton encadrement.'],
+            ['« La transmission. Si je pars, les patients en pâtissent. Et l’heure n’est écrite nulle part. »', 'Une heure travaillée se paie ou se récupère, et c’est à l’employeur de suivre le temps de travail. Tu peux aussi tout noter.', 'Je peux demander une réponse à la cadre pour toi, sans qu’on ait encore discuté avec les collègues.', 'Tu pourrais commencer par ne noter que les journées où tu dépasses beaucoup.'],
+            ['« Toute seule, je ne vais pas réclamer. »', 'On note à plusieurs pendant un mois, et on porte les relevés ensemble.', 'On en parlera un jour au CSE.', 'On peut attendre que les autres viennent eux-mêmes nous voir.']
         ],
         demande: 'Que chaque heure faite en plus soit notée, puis payée ou récupérée',
-        adhesion: ['« La carte… Mon mari dit que ça me fera mal voir. »', 'Se syndiquer est un droit, et personne n’a à le savoir sans toi. Qu’est-ce qui l’inquiète ?', 'Réfléchis encore.', 'Ton mari ne travaille pas ici.']
+        adhesion: ['« La carte… Mon mari dit que ça me fera mal voir. »', 'Se syndiquer est un droit. Je comprends sa crainte : on peut discuter des risques, des protections et de ton choix sur la confidentialité avant toute démarche.', 'Réfléchis encore.', 'Ton mari ne travaille pas ici.']
     }),
     qui('clinique', 1, 'tony', 'Tony', 'Infirmier', false, {
         caractere: 'Il regarde son téléphone, inquiet.',
         temps: [
             ['« Troisième appel sur un repos ce mois-ci. »', 'Qu’est-ce que ça change chez toi, quand le téléphone sonne ?', 'C’est le métier, non ?', 'Tu n’as qu’à ne pas répondre.'],
-            ['« Si je dis non, ce sont les collègues qui trinquent. »', 'Un repos, c’est fait pour se reposer : refuser n’est pas lâcher l’équipe. Le manque de remplaçants, c’est à la direction de le régler.', 'Réponds une fois sur deux.', 'Les collègues s’arrangeront.'],
-            ['« Et on fait quoi, alors ? »', 'On compte les rappels du service et on demande un planning tenu et des remplaçants.', 'On verra au prochain planning.', 'Rien, on ne change pas une clinique.']
+            ['« Si je dis non, ce sont les collègues qui trinquent. »', 'Le repos est nécessaire à la santé et à la qualité des soins. Vérifions les obligations éventuelles d’astreinte et les règles de planning ; le remplacement est une question d’organisation.', 'Réponds une fois sur deux.', 'Les collègues s’arrangeront.'],
+            ['« Et on fait quoi, alors ? »', 'On recense les rappels, écoute les équipes de jour et de nuit, et construit une revendication sur le planning, les effectifs et le respect des repos.', 'On verra au prochain planning.', 'Rien, on ne change pas une clinique.']
         ],
         demande: 'Des plannings tenus, sans rappels sur les repos',
-        adhesion: ['« Vous, les syndicats, vous passez quand il y a des élections. »', 'Alors viens vérifier : la réunion est ouverte, et tu nous diras ce qui manque.', 'Pas seulement, je t’assure.', 'C’est facile de critiquer.']
+        adhesion: ['« Vous, les syndicats, vous passez quand il y a des élections. »', 'Tu as raison de demander une présence toute l’année. Fixons une tournée à la relève et une date de retour, et viens dire ce que tu attends du syndicat.', 'Pas seulement, je t’assure.', 'C’est facile de critiquer.']
     }),
     qui('clinique', 2, 'awa', 'Awa', 'Infirmière de nuit', true, {
         caractere: 'Les yeux cernés, elle chuchote.',
         temps: [
             ['« La nuit, je suis seule pour vingt-huit lits. »', 'Qu’est-ce qui te fait le plus peur, ces nuits-là ?', 'La nuit, c’est plus calme quand même.', 'C’est toi qui as choisi la nuit.'],
             ['« Et on ne me parle jamais de repos compensateur. »', 'Le travail de nuit ouvre droit à des contreparties, en repos, et à un suivi par la médecine du travail. On vérifie ta fiche de paie et l’accord.', 'Regarde sur internet.', 'Tu as déjà la prime, non ?'],
-            ['« Personne de jour ne sait ce qu’on vit. »', 'On vient à la relève, et la nuit aura sa ligne dans le cahier.', 'Envoie un mail au syndicat.', 'La nuit, on ne peut pas venir.']
+            ['« Personne de jour ne sait ce qu’on vit. »', 'On rencontre l’équipe à la relève, on recueille vos besoins et on porte dans le cahier une revendication que vous aurez construite.', 'Envoie un mail au syndicat.', 'La nuit, on ne peut pas venir.']
         ],
         demande: 'Les contreparties du travail de nuit, et ne plus être seule',
-        adhesion: ['« Vos réunions sont à 14 h. Moi, je dors. »', 'Tu as raison : on en fera une à la relève, et on t’écrit le compte rendu.', 'On essaiera d’y penser.', 'Tu peux bien te lever une fois.']
+        adhesion: ['« Vos réunions sont à 14 h. Moi, je dors. »', 'On doit adapter nos réunions aux différents horaires. Organisons un temps à la relève avec les collègues de nuit et un compte rendu accessible.', 'On essaiera d’y penser.', 'Tu peux bien te lever une fois.']
     }),
     qui('clinique', 3, 'pascal', 'Pascal', 'Agent de service de nuit', false, {
         caractere: 'Il pousse son chariot sans s’arrêter.',
@@ -44,7 +44,7 @@ export const PERSONNES = [
             ['« Je suis le seul agent à le dire. »', 'On demande aux autres de nuit, et on porte la relève ensemble.', 'Si d’autres se plaignent, fais signe.', 'Alors laisse tomber.']
         ],
         demande: 'La relève comptée dans le temps de travail',
-        adhesion: ['« Un pour cent de ma paie, c’est des courses en moins. »', 'La cotisation se calcule sur ton salaire, et elle est en partie déduite des impôts. C’est elle qui nous rend libres.', 'Tu donnes ce que tu veux.', 'Un café par jour, ne pleure pas.']
+        adhesion: ['« Un pour cent de ma paie, c’est des courses en moins. »', 'La cotisation compte dans ton budget et je ne vais pas minimiser ça. On peut la calculer selon les règles de la CGT, expliquer ce qu’elle finance et le crédit d’impôt éventuel.', 'Tu donnes ce que tu veux.', 'Un café par jour, ne pleure pas.']
     }),
     qui('clinique', 4, 'lucie', 'Lucie', 'Accueil, syndiquée', true, {
         syndiquee: true,
@@ -59,41 +59,41 @@ export const PERSONNES = [
         caractere: 'Essoufflée, elle s’adosse au mur.',
         temps: [
             ['« Deux pour trente résidents, ce matin. »', 'Qu’est-ce que vous n’arrivez plus à faire ?', 'On manque de monde partout.', 'Organisez-vous mieux.'],
-            ['« Les toilettes à la chaîne. Monsieur Albert a déjeuné à 11 h. J’ai honte. »', 'Ce n’est pas ta faute. La charge de travail est un risque : il doit figurer dans le document unique, et les élu·es peuvent s’en saisir.', 'Tu fais de ton mieux.', 'Si tu as honte, change de métier.'],
-            ['« Et on demande quoi ? »', 'Une personne de plus le matin : on écrit ce qui n’est pas fait, jour par jour, avec les collègues.', 'Des moyens, comme toujours.', 'De travailler plus vite.']
+            ['« Les toilettes à la chaîne. Monsieur Albert a déjeuné à 11 h. J’ai honte. »', 'La charge ne repose pas sur toi seule. On doit regarder les moyens, les effectifs, les risques et les conditions réelles d’accompagnement des résidents avec les acteurs compétents.', 'Tu fais de ton mieux.', 'Si tu as honte, change de métier.'],
+            ['« Et on demande quoi ? »', 'On documente ce qui n’est plus possible de faire, avec l’équipe. On construit des revendications d’effectifs adaptées à la charge et aux besoins des résidents.', 'Des moyens, comme toujours.', 'De travailler plus vite.']
         ],
         demande: 'Une personne de plus aux soins le matin',
-        adhesion: ['« Si je me syndique, la directrice ne renouvellera pas ma sœur. »', 'La discrimination syndicale est interdite, et ton adhésion reste entre nous. On avance à ton rythme.', 'C’est un risque, oui.', 'Tu dois penser à toi, pas à ta sœur.']
+        adhesion: ['« Si je me syndique, la directrice ne renouvellera pas ma sœur. »', 'La discrimination syndicale est interdite. Ta peur pour ta sœur est réelle ; on réfléchit ensemble à la confidentialité, aux protections et à la suite que tu souhaites.', 'C’est un risque, oui.', 'Tu dois penser à toi, pas à ta sœur.']
     }),
     qui('residence', 1, 'cyril', 'Cyril', 'Aide-soignant', false, {
         caractere: 'Il vérifie la porte avant de parler.',
         temps: [
             ['« Quand une résidente tombe la nuit, je suis seul pour la relever. »', 'Comment tu fais, quand ça arrive ?', 'Appelle les pompiers.', 'Il faut te muscler.'],
-            ['« Je me débrouille. Mon dos, lui, ne se débrouille plus. »', 'L’employeur doit protéger ta santé. Chaque chute et chaque douleur se déclare, ça fait des preuves.', 'Fais attention à toi.', 'Tout le monde a mal au dos.'],
-            ['« Déclarer, on me regarde de travers. »', 'On le fait à plusieurs, et on demande un binôme ou du matériel de transfert.', 'Garde un carnet pour toi.', 'Alors serre les dents.']
+            ['« Je me débrouille. Mon dos, lui, ne se débrouille plus. »', 'L’employeur doit protéger ta santé. Chaque chute et chaque douleur se déclare, ça fait des preuves.', 'On peut commencer par examiner ce qui te fait mal et signaler les difficultés au travail.', 'Tout le monde a mal au dos.'],
+            ['« Déclarer, on me regarde de travers. »', 'On recueille les situations avec les équipes de nuit et on demande des moyens de prévention adaptés, sans attendre si quelqu’un est en danger.', 'Garde un carnet pour toi.', 'Alors serre les dents.']
         ],
         demande: 'Ne plus être seul la nuit, et du matériel pour relever',
-        adhesion: ['« J’ai déjà eu la carte ailleurs. Personne ne m’a jamais rappelé. »', 'C’est un vrai défaut. Ici, tu auras un contact précis, et une réunion le mois prochain.', 'Ce n’était pas nous.', 'Tu n’avais qu’à appeler.']
+        adhesion: ['« J’ai déjà eu la carte ailleurs. Personne ne m’a jamais rappelé. »', 'Tu as raison de le dire : l’accueil ne suffit pas. On fixe un contact et une prochaine rencontre, puis on te propose une place dans les décisions et la formation.', 'Ce n’était pas nous.', 'Tu n’avais qu’à appeler.']
     }),
     qui('residence', 2, 'fatima', 'Fatima', 'Cuisine', true, {
         caractere: 'Elle ne lâche pas sa louche.',
         temps: [
             ['« Soixante repas, et ma collègue pas remplacée depuis trois semaines. »', 'Qu’est-ce qui saute, quand tu es seule ?', 'Ça va bien finir par s’arranger.', 'Faites des plats plus simples.'],
-            ['« Ma pause. Et le nettoyage, je le finis après l’heure. »', 'La pause est un droit, et l’heure en plus se paie. L’absence d’une collègue ne doit pas retomber sur toi.', 'Prends-la quand tu peux.', 'Les résidents passent avant ta pause.'],
-            ['« La directrice dit qu’on ne trouve personne. »', 'On demande par écrit un remplacement à chaque absence, et ce qui est fait pour recruter.', 'Elle a peut-être raison.', 'Alors propose une amie.']
+            ['« Ma pause. Et le nettoyage, je le finis après l’heure. »', 'Vérifions la durée de travail, les pauses et les heures effectivement faites. Le manque de personnel ne doit pas te priver de droits ou détériorer ta santé.', 'Prends-la quand tu peux.', 'Les résidents passent avant ta pause.'],
+            ['« La directrice dit qu’on ne trouve personne. »', 'Relevons les besoins de remplacement avec l’équipe et leur effet sur le travail. On construit la demande de moyens, de recrutement et de continuité du service.', 'Elle a peut-être raison.', 'Alors propose une amie.']
         ],
         demande: 'Un remplacement à chaque absence en cuisine',
-        adhesion: ['« Je ne lis pas bien le français. Vos papiers, je n’y comprends rien. »', 'On en parle ensemble, de vive voix, et tu poses toutes tes questions.', 'Demande à tes enfants.', 'Il faudrait prendre des cours.']
+        adhesion: ['« Je ne lis pas bien le français. Vos papiers, je n’y comprends rien. »', 'On t’explique de vive voix, dans des mots accessibles, sans te mettre en difficulté. Tu peux participer aux décisions, poser tes questions et te former.', 'Demande à tes enfants.', 'Il faudrait prendre des cours.']
     }),
     qui('residence', 3, 'jocelyne', 'Jocelyne', 'Lingerie', true, {
         caractere: 'Elle plie sans lever la tête.',
         temps: [
             ['« Les sacs de linge font vingt kilos, et le chariot a une roue morte. »', 'Depuis quand la roue est cassée, et à qui tu l’as dit ?', 'Le matériel, c’est toujours long.', 'Fais deux voyages.'],
-            ['« Depuis Noël. Trois fois. »', 'Trois signalements, c’est un dossier : l’employeur doit fournir un matériel en état. On l’écrit et on date.', 'Redis-le une quatrième fois.', 'Ça ne changera rien.'],
-            ['« Pour une roue, vous allez déranger le CSE ? »', 'Ton dos vaut une réunion. On y porte la roue et le poids des sacs.', 'Si on a le temps.', 'C’est vrai que c’est petit.']
+            ['« Depuis Noël. Trois fois. »', 'Conservons les signalements, vérifions le risque et demandons le matériel adapté sans attendre. Prévenir les manutentions dangereuses concerne toute la lingerie.', 'Redis-le une quatrième fois.', 'Ça ne changera rien.'],
+            ['« Pour une roue, vous allez déranger le CSE ? »', 'On part de ton travail réel : la roue, le poids des sacs et les conséquences sur votre santé. On intervient avec l’équipe et les personnes compétentes.', 'Si on a le temps.', 'C’est vrai que c’est petit.']
         ],
         demande: 'Un matériel en état à la lingerie',
-        adhesion: ['« Je pars en retraite dans quatre ans. À quoi bon ? »', 'Quatre ans, c’est long, et la retraite se prépare maintenant. Les retraité·es ont aussi leur place à la CGT.', 'Comme tu veux.', 'C’est sûr, pense aux jeunes.']
+        adhesion: ['« Je pars en retraite dans quatre ans. À quoi bon ? »', 'Ta situation compte aujourd’hui. Et quand tu partiras, on pourra préparer avec toi le lien vers l’organisation des retraité·es, si tu le souhaites.', 'Comme tu veux.', 'C’est sûr, pense aux jeunes.']
     }),
     qui('residence', 4, 'albert', 'Monsieur Albert', 'Résident', false, {
         mot: '« Vous cherchez les filles ? Elles courent toute la journée. Avant, elles s’asseyaient cinq minutes avec moi. »'
@@ -105,33 +105,33 @@ export const PERSONNES = [
         caractere: 'Le combiné coincé contre l’épaule.',
         temps: [
             ['« On m’engueule des deux côtés : les familles et les filles. »', 'Qu’est-ce qui te coince quand tu fais les tournées ?', 'C’est un poste ingrat.', 'C’est toi qui fais les plannings, assume.'],
-            ['« Le logiciel compte cinq minutes entre deux maisons. Il en faut vingt. »', 'Le trajet entre deux interventions qui se suivent est du temps de travail. Avec les vrais temps, tu as de quoi discuter avec la direction.', 'Mets-en dix, personne ne verra.', 'Dis aux filles de rouler plus vite.'],
-            ['« Si je le dis, on dira que je ne sais pas faire. »', 'On le porte au nom du syndicat, avec les relevés des collègues.', 'Essaie d’en toucher un mot.', 'Alors ne dis rien.']
+            ['« Le logiciel compte cinq minutes entre deux maisons. Il en faut vingt. »', 'Comparons les temps réels entre interventions, la rémunération et les règles applicables. Ton expérience des plannings peut aider à faire évoluer l’organisation.', 'Mets-en dix, personne ne verra.', 'Dis aux filles de rouler plus vite.'],
+            ['« Si je le dis, on dira que je ne sais pas faire. »', 'On recueille les trajets réels et prépare ensemble le dossier, sans t’exposer. On porte les revendications du bureau et des intervenantes.', 'Essaie d’en toucher un mot.', 'Alors ne dis rien.']
         ],
         demande: 'Des tournées faites avec les vrais temps de trajet',
-        adhesion: ['« Je suis au bureau. Les filles vont croire que je les surveille. »', 'Vous êtes prises dans le même logiciel. Viens à la réunion, elles le verront.', 'C’est possible.', 'Tu n’es pas vraiment des leurs.']
+        adhesion: ['« Je suis au bureau. Les filles vont croire que je les surveille. »', 'Le logiciel impose des contraintes au bureau et aux intervenantes. On peut en parler ensemble, mettre à plat les besoins et décider d’une revendication commune.', 'C’est possible.', 'Tu n’es pas vraiment des leurs.']
     }),
     qui('domicile', 1, 'kadija', 'Kadija', 'Intervenante', true, {
         tours: [1],
         caractere: 'Les clés de la voiture à la main.',
         temps: [
             ['« Je pars à 7 h, je rentre à 19 h, et on me paie six heures. »', 'Où passe le reste de la journée ?', 'C’est le temps partiel.', 'Trouve un deuxième travail.'],
-            ['« Dans la voiture, à attendre entre deux mamies. »', 'Entre deux interventions qui s’enchaînent, la route se paie. Les coupures ont aussi des limites dans la convention.', 'C’est dommage, en effet.', 'Attendre n’est pas travailler, c’est tout.'],
-            ['« On ne se voit jamais entre nous. Qui va réclamer ? »', 'On compare vos feuilles de route et on se donne un rendez-vous au local.', 'Écris à la direction.', 'Chacune voit avec sa fiche de paie.']
+            ['« Dans la voiture, à attendre entre deux mamies. »', 'Distinguons les trajets professionnels entre interventions, les coupures et les temps de disponibilité. Vérifions les feuilles de route et la convention applicable.', 'C’est dommage, en effet.', 'Attendre n’est pas travailler, c’est tout.'],
+            ['« On ne se voit jamais entre nous. Qui va réclamer ? »', 'Comparons vos feuilles de route avec votre accord et organisons une rencontre adaptée aux horaires de chacune. On construit la revendication ensemble.', 'Écris à la direction.', 'Chacune voit avec sa fiche de paie.']
         ],
         demande: 'Le temps entre deux interventions payé',
-        adhesion: ['« Avec ce que je gagne, une cotisation… »', 'Elle suit ton salaire, donc elle est petite quand il est petit, et elle compte autant.', 'Je comprends.', 'Tu as bien de quoi mettre de l’essence.']
+        adhesion: ['« Avec ce que je gagne, une cotisation… »', 'Je comprends que la cotisation pèse dans ton budget. On regarde son calcul selon ta situation, ce qu’elle finance et l’avantage fiscal éventuel ; tu décides.', 'Je comprends.', 'Tu as bien de quoi mettre de l’essence.']
     }),
     qui('domicile', 2, 'solene', 'Solène', 'Intervenante', true, {
         tours: [1, 2],
         caractere: 'Jeune, sur ses gardes.',
         temps: [
             ['« J’ai changé deux pneus cette année. Sur mes sous. »', 'Tu fais combien de kilomètres pour le travail ?', 'Les pneus, ça s’use.', 'Fallait pas prendre un métier à voiture.'],
-            ['« Trois cents par semaine, on m’en rembourse la moitié, je crois. »', 'Les kilomètres du travail se remboursent selon la convention collective. On compare tes trajets avec ton bulletin.', 'Vérifie ta fiche de paie.', 'La moitié, c’est déjà ça.'],
-            ['« Je suis en essai jusqu’au mois prochain. »', 'Rien ne presse : note tout dès maintenant, et on le porte au nom de toutes.', 'On en reparlera.', 'Alors tais-toi jusque-là.']
+            ['« Trois cents par semaine, on m’en rembourse la moitié, je crois. »', 'Comparons les déplacements professionnels, le bulletin et les règles conventionnelles de remboursement. Avec les collègues, on peut vérifier l’étendue du problème.', 'Commence par comparer ton bulletin et tes trajets, puis reviens nous voir.', 'On pourrait demander à la direction de t’expliquer son calcul avant de relever les autres trajets.'],
+            ['« Je suis en essai jusqu’au mois prochain. »', 'Ta période d’essai rend ta crainte compréhensible. On vérifie les droits et délais dès maintenant, préserve les éléments et discute avec toi d’une démarche qui limite l’exposition.', 'On en reparlera.', 'Alors tais-toi jusque-là.']
         ],
         demande: 'Les kilomètres remboursés comme le prévoit la convention',
-        adhesion: ['« Je ne sais même pas ce que c’est, un syndicat. »', 'Des collègues qui se mettent ensemble pour se défendre. Viens voir une réunion, sans rien signer.', 'Je te donnerai un tract.', 'On ne t’a rien appris à l’école ?']
+        adhesion: ['« Je ne sais même pas ce que c’est, un syndicat. »', 'Un syndicat, ce sont des collègues qui construisent des revendications, décident et agissent pour leurs intérêts. Veux-tu découvrir la CGT et en parler, sans engagement imposé ?', 'Je te donnerai un tract.', 'On ne t’a rien appris à l’école ?']
     }),
     qui('domicile', 3, 'ghislaine', 'Ghislaine', 'Intervenante', true, {
         tours: [2],
@@ -139,10 +139,10 @@ export const PERSONNES = [
         temps: [
             ['« Quand un monsieur est hospitalisé, je perds ses heures. »', 'Et ça arrive souvent, ces heures qui sautent ?', 'C’est le métier qui veut ça.', 'Tu n’as qu’à mettre de côté.'],
             ['« Tous les mois. On ne sait jamais ce qu’on va gagner. »', 'Ton contrat fixe une durée de travail : on regarde ce qu’il garantit, et ce qui a été retiré.', 'Demande des heures en plus.', 'Les malades, tu n’y peux rien, nous non plus.'],
-            ['« J’ai tout vu passer. Rien ne change. »', 'Alors raconte-nous ce qui a été essayé : tu sais ce qui ne marche pas, on a besoin de ça.', 'Cette fois sera peut-être la bonne.', 'Avec cet esprit, c’est sûr.']
+            ['« J’ai tout vu passer. Rien ne change. »', 'Ton expérience nous intéresse : qu’avez-vous déjà tenté ? Regardons ce qui n’a pas tenu et les moyens collectifs qu’il faudrait construire cette fois.', 'Cette fois sera peut-être la bonne.', 'Avec cet esprit, c’est sûr.']
         ],
         demande: 'Des heures garanties par le contrat',
-        adhesion: ['« J’ai déjà payé une carte dix ans. Pour rien. »', 'Qu’est-ce qui t’a manqué ? Dis-le à la réunion, tu as une mémoire que personne n’a.', 'Essaie encore.', 'Dix ans, et tu n’as rien fait non plus ?']
+        adhesion: ['« J’ai déjà payé une carte dix ans. Pour rien. »', 'Qu’est-ce qui t’a manqué après l’adhésion ? On doit entendre ce défaut possible. Si tu le souhaites, on fixe une rencontre et on te présente le fonctionnement et le suivi.', 'Essaie encore.', 'Dix ans, et tu n’as rien fait non plus ?']
     })
 ];
 
@@ -152,28 +152,28 @@ export const PARKINGS = {
         nom: 'Hervé', portrait: 'sympa_il2', elle: false, caractere: 'Ambulancier, la main sur la portière.', vers: 'nadege',
         temps: [
             ['« Encore vous ? Moi, j’ai fini. Enfin, normalement. »', 'Normalement ? Tu finis à quelle heure, en vrai ?', 'Bonne soirée alors.', 'Deux minutes, c’est important.'],
-            ['« Demandez à Nadège, aux soins. Elle reste tous les soirs. Mais pas un mot sur moi. »', 'Promis. Et si tu veux en reparler, tu me trouves ici.', 'D’accord, on verra.', 'Tu pourrais venir le dire toi-même.']
+            ['« Demandez à Nadège, aux soins. Elle reste tous les soirs. Mais pas un mot sur moi. »', 'Merci de me l’avoir dit. Je ne mentionnerai pas ton nom sans ton accord ; si tu veux en reparler, convenons d’un moment qui te convient.', 'D’accord, on verra.', 'Tu pourrais venir le dire toi-même.']
         ]
     },
     residence: {
         nom: 'Monique', portrait: 'sympa_elle0', elle: true, caractere: 'Elle cherche ses clés en soupirant.', vers: 'berenice',
         temps: [
             ['« Vous tombez mal, je n’ai plus de jambes. »', 'Grosse matinée ?', 'On ne vous retient pas.', 'Nous aussi on est fatigués.'],
-            ['« Allez voir Bérénice. Elle pleurait dans le couloir tout à l’heure. »', 'Merci de me le dire. Je vais l’écouter, sans la brusquer.', 'On ira quand on pourra.', 'Et vous l’avez laissée comme ça ?']
+            ['« Allez voir Bérénice. Elle pleurait dans le couloir tout à l’heure. »', 'Merci de me l’avoir dit. Je vais voir si elle souhaite parler, prendre au sérieux sa situation et chercher les moyens de l’accompagner.', 'On ira quand on pourra.', 'Et vous l’avez laissée comme ça ?']
         ]
     },
     domicile: {
         nom: 'Aïcha', portrait: 'sympa_elle1', elle: true, caractere: 'Le moteur tourne déjà.', vers: 'solene',
         temps: [
             ['« Soixante kilomètres ce matin. On m’en paiera vingt. »', 'Les quarante autres, c’était entre quelles maisons ?', 'Ça fait beaucoup, oui.', 'Vous n’aviez qu’à compter avant.'],
-            ['« La petite Solène est pire que moi, elle n’ose rien dire. »', 'J’irai la voir, tranquillement. Et vos kilomètres, notez-les.', 'Bon courage à elle.', 'Qu’elle vienne nous voir.']
+            ['« La petite Solène est pire que moi, elle n’ose rien dire. »', 'Je rencontrerai Solène sans te désigner. Si tu souhaites aussi vérifier tes trajets, on peut convenir d’un moment et construire une revendication avec les collègues concernés.', 'Bon courage à elle.', 'Je peux lui transmettre les coordonnées du syndicat si tu penses qu’elle préférera prendre contact elle-même.']
         ]
     }
 };
 
 // Demander à quelqu’un d’entrer à la direction du syndicat, une version par site
 export const DIRECTIONS = {
-    clinique: ['« Moi, à la direction ? Je n’ai jamais fait ça. »', 'Personne ne porte un site sans les autres : une réunion par mois, une formation, et tu parles pour la clinique.', 'Il nous manque surtout un nom.', 'Il faut bien que quelqu’un se dévoue.'],
-    residence: ['« Et je ferais ça quand ? »', 'On regarde ton planning ensemble, et tu commences par une réunion, pour voir.', 'Tu trouveras bien un moment.', 'Sur tes repos, comme tout le monde.'],
-    domicile: ['« Je ne vois déjà jamais les collègues… »', 'Justement : à la direction, tu porteras leur voix, et on t’aidera à les réunir.', 'Tu nous enverras des messages.', 'Ce sera vite fait, ne t’inquiète pas.']
+    clinique: ['« Moi, à la direction ? Je n’ai jamais fait ça. »', 'Personne ne doit porter un site seul. On définit les responsabilités avec les syndiqué·es, on prévoit un binôme, du temps et une formation.', 'Il nous manque surtout un nom.', 'Il faut bien que quelqu’un se dévoue.'],
+    residence: ['« Et je ferais ça quand ? »', 'On regarde ensemble la charge, les horaires et les moyens disponibles. Tu peux découvrir une réunion puis décider de la responsabilité que tu souhaites.', 'Tu trouveras bien un moment.', 'Sur tes repos, comme tout le monde.'],
+    domicile: ['« Je ne vois déjà jamais les collègues… »', 'Tu as besoin de liens réguliers dans les services. On organise des tournées, des relais et un compte rendu aux syndiqué·es, sans tout te faire porter.', 'Tu nous enverras des messages.', 'Ce sera vite fait, ne t’inquiète pas.']
 };

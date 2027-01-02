@@ -59,37 +59,37 @@ export const FREINS = {
     temps: {
         nom: 'le manque de temps',
         devine: '« C’est une question de temps ? »',
-        argument: '« Personne n’a le temps, moi non plus. On n’a pas tous les mêmes horaires, les élu·es ont des heures de délégation. Tu donnes ce que tu peux, quand tu peux. »'
+        argument: '« Les contraintes ne sont pas les mêmes pour tout le monde. On doit adapter les horaires, partager les tâches et utiliser collectivement les moyens syndicaux au lieu d’imposer un seul modèle de militant. »'
     },
     peur: {
         nom: 'la peur des ennuis',
         devine: '« Tu as peur pour ta place ? »',
-        argument: '« La direction n’a pas la liste des syndiqués : tant que tu ne le dis pas, elle ne le sait pas. Et te sanctionner pour ça est interdit. »'
+        argument: '« La discrimination syndicale est interdite. Tu choisis de parler de ton adhésion ou non ; on sécurise tes informations et on réfléchit avec toi aux risques et aux protections. »'
     },
     cout: {
         nom: 'le prix de la cotisation',
         devine: '« C’est le prix de la cotisation ? »',
-        argument: '« C’est 1 % du salaire net. Après crédit d’impôt, pour 1 000 € de salaire, ça revient à environ 3,40 € par mois. Et ça nous rend indépendants. »'
+        argument: '« Je comprends que chaque euro compte. On peut calculer ensemble ta cotisation selon les règles de la CGT, regarder le crédit d’impôt si tu y as droit et t’expliquer à quoi sert cet argent. Tu décides. »'
     },
     image: {
         nom: 'l’image du syndicat qui conteste tout',
         devine: '« C’est l’image de la CGT qui te gêne ? »',
-        argument: '« À la télé, on ne voit que les conflits. Ici, au quotidien, c’est faire respecter la paie, les horaires, la sécurité, et aussi proposer, négocier, gagner du neuf. Juge sur ce qu’on fait. »'
+        argument: '« On conteste ce qui dégrade le travail, et on propose ce qui répond aux besoins des salariés. Le syndicat construit des revendications, négocie, agit et fait vivre les droits conquis. »'
     },
     politique: {
         nom: 'la crainte d’un syndicat politique',
         devine: '« Tu trouves ça trop politique ? »',
-        argument: '« La CGT est indépendante des partis. Ce qu’on revendique chez Korvane, ce sont les syndiqués de Korvane qui le décident. »'
+        argument: '« La CGT est indépendante des partis, y compris lorsqu’elle prend position sur des choix de société. Ses orientations et revendications se construisent démocratiquement dans l’organisation. »'
     },
     greve: {
         nom: 'la peur d’être obligé de faire grève',
         devine: '« C’est la grève qui t’inquiète ? »',
-        argument: '« La carte n’oblige à aucune grève : ça reste ton choix, à chaque fois. Elle te donne surtout une voix pour décider. »'
+        argument: '« La carte te permet de participer aux décisions, pas d’être contraint à faire grève. On cherche à convaincre nos collègues, à construire leur engagement libre. »'
     },
     resignation: {
         nom: 'le sentiment que rien ne changera',
         devine: '« Tu penses que ça ne sert à rien ? »',
-        argument: '« Dans son coin, personne ne fait rien bouger. Les droits qu’on a, des gens les ont gagnés à plusieurs. On commence par du concret, chez nous. »'
+        argument: '« On ne gagne pas à tous les coups. Mais les droits dont on bénéficie ont souvent été conquis collectivement. Regardons ce qu’on veut changer, les collègues concernés et les forces à construire. »'
     },
 
     // Les freins qui suivent sont tirés au sort à chaque partie : « indice » et « hesite »
@@ -98,7 +98,7 @@ export const FREINS = {
         nom: 'le sentiment que la carte n’est pas pour les précaires',
         qui: ['lucas', 'kevin', 'ines'],
         devine: '« C’est à cause de ton contrat ? »',
-        argument: '« On se syndique quel que soit son contrat, et la carte te suit d’une entreprise à l’autre. C’est justement quand on est précaire qu’on a besoin de ne pas être seul. »',
+        argument: '« CDI, CDD, intérim : le statut ne doit pas diviser les salariés. La CGT peut t’accompagner pendant et entre tes missions ; on fait le lien avec l’organisation qui correspond à ta situation. »',
         hesite: ['« Moi, la carte… je ne suis pas sûr d’être concerné. »'],
         indice: ['« Dans six mois je serai peut-être ailleurs. Un syndicat d’ici, pour quelqu’un de passage… »']
     },
@@ -106,14 +106,14 @@ export const FREINS = {
         nom: 'l’idée que la CGT, c’est seulement pour les ouvriers',
         qui: ['claire', 'olivier', 'leila', 'elodie', 'karim', 'thomas'],
         devine: '« Tu penses que ce n’est que pour l’atelier ? »',
-        argument: '« La CGT syndique aussi les techniciens et les cadres, avec son organisation pour eux, l’Ugict. Tu défends ton métier, avec les tiens, et avec les autres. »',
+        argument: '« Les ingénieurs, cadres et techniciens font aussi partie du salariat. L’Ugict-CGT porte leurs enjeux spécifiques avec l’ensemble de la CGT : qualifications, responsabilité, charge et sens du travail. »',
         hesite: ['« Je ne suis pas sûr d’avoir ma place là-dedans. »'],
         indice: ['« Les drapeaux, les parkas… Dans mon poste, les problèmes ne ressemblent pas à ceux de l’atelier. »']
     },
     delegation: {
         nom: 'l’idée que les élu·es suffisent',
         devine: '« Tu comptes sur les autres ? »',
-        argument: '« Les élu·es n’ont que la force qu’on leur donne : les cartes et les voix. Sans toi derrière, à la table, ils pèsent moins. »',
+        argument: '« Les mandats sont des moyens d’action, pas une force à eux seuls. Quand les syndiqués construisent les revendications et que les salariés les portent, les élus ne sont plus isolés. »',
         hesite: ['« Vous faites très bien le travail sans moi. »', '« Je vote pour vous, c’est déjà ça, non ? »'],
         indice: ['« De toute façon, s’il y a un accord, j’en profiterai comme tout le monde. »', '« Vous avez des élus, ils sont là pour ça. Qu’est-ce qu’une carte de plus changerait ? »']
     },
@@ -121,28 +121,28 @@ export const FREINS = {
         nom: 'une mauvaise expérience passée',
         sauf: ['ines', 'lucas'],
         devine: '« Tu as été déçu d’un syndicat ? »',
-        argument: '« Ça arrive, et tu as raison d’en parler. Ici les comptes sont ouverts et les décisions se prennent entre syndiqués : ta voix compte pour corriger ce qui ne va pas. »',
+        argument: '« Si tu as été oublié après ton adhésion, c’est un défaut de notre vie syndicale. On doit accueillir, informer, former et rendre compte. Tu peux mettre cette question en débat. »',
         hesite: ['« J’ai déjà donné. »', '« Les cartes, j’ai connu. »'],
         indice: ['« Dans ma boîte d’avant, on m’a fait signer, puis je n’ai plus jamais revu personne. »', '« Le jour où j’ai eu besoin, le délégué était aux abonnés absents. »']
     },
     competence: {
         nom: 'le sentiment de ne pas être à la hauteur',
         devine: '« Tu as peur de ne pas savoir faire ? »',
-        argument: '« Personne ne naît militant. Tu connais ton travail mieux que quiconque, et la formation syndicale est là pour le reste. »',
+        argument: '« Tu connais ton travail et ce que vivent tes collègues. Les savoir-faire syndicaux, ça s’apprend par la pratique collective et la formation, sans devoir tout maîtriser dès le départ. »',
         hesite: ['« Je ne suis pas la bonne personne pour ça. »'],
         indice: ['« Vous parlez d’accords, d’articles de loi… Moi, dès qu’il faut parler devant trois personnes, je perds mes mots. »', '« Je n’ai jamais rien compris à ces histoires de négociation. Je ferais tache. »']
     },
     engagement: {
         nom: 'la crainte de devoir prendre des responsabilités',
         devine: '« Tu as peur qu’on t’en demande trop ? »',
-        argument: '« La carte ne donne aucun mandat. Chacun choisit sa place : venir aux réunions, donner un avis, ou davantage. Jamais sans ton accord. »',
+        argument: '« Adhérer donne une place dans la décision ; cela ne te désigne pas automatiquement à un mandat. Tu choisis tes responsabilités, à ton rythme, et le collectif t’accompagne. »',
         hesite: ['« Je vois très bien comment ça finit. »'],
         indice: ['« On commence par la carte, et six mois après on se retrouve élu, trésorier et colleur d’affiches. »', '« À l’association du quartier, j’ai dit oui une fois. Depuis, je fais tout. »']
     },
     entourage: {
         nom: 'le regard des proches',
         devine: '« Chez toi, ça passerait mal ? »',
-        argument: '« C’est ta liberté, et ta carte ne regarde que toi. Et si tu veux en parler chez toi, parle de ce qu’on défend : la paie, les horaires, la santé. »',
+        argument: '« Ton adhésion est un choix personnel. Tu peux en parler chez toi à partir de ce que tu vis au travail, mais tu n’as pas à te justifier auprès de qui que ce soit. »',
         hesite: ['« C’est plus compliqué que ça pour moi. »'],
         indice: ['« À la maison, dès qu’on dit “syndicat”, ça finit en dispute à table. »', '« Mon père répète que ceux qui se font remarquer le paient toujours. Je n’ai pas envie de l’entendre. »']
     },
@@ -150,7 +150,7 @@ export const FREINS = {
         nom: 'la crainte pour son évolution',
         sauf: ['lucas', 'kevin'],
         devine: '« Tu penses à ta promotion ? »',
-        argument: '« La loi interdit à l’employeur de tenir compte de l’activité syndicale pour l’avancement ou le salaire. Et si ça arrivait, on a les moyens de le faire constater, ensemble. »',
+        argument: '« La discrimination liée à l’activité syndicale est interdite. On ne peut pas te promettre qu’elle n’arrivera jamais ; on peut identifier les risques et construire avec toi les moyens de les faire constater et cesser. »',
         hesite: ['« Ce n’est pas le bon moment pour moi. »'],
         indice: ['« On m’a parlé d’un poste de chef d’équipe l’an prochain. Alors les étiquettes… »', '« Mon entretien annuel est dans un mois. Je préfère ne pas me faire remarquer. »']
     },
@@ -159,7 +159,7 @@ export const FREINS = {
     concurrence: {
         nom: 'l’hésitation entre les syndicats',
         devine: '« Tu hésites avec un autre syndicat ? »',
-        argument: '« D’abord, se syndiquer, peu importe où : à plusieurs on pèse, tu n’es plus dans ton coin, on fait respecter les droits et on en gagne. »',
+        argument: '« Se syndiquer, c’est passer de l’isolement à une organisation collective des salariés. La CGT lie l’amélioration de nos conditions de vie et de travail à la transformation de la société. »',
         hesite: ['« Il n’y a pas que vous, hein. »'],
         indice: ['« Les autres aussi m’ont donné un tract. Ils disent tous qu’ils défendent les salariés. Comment je sais ? »', '« Syndicat ou syndicat, c’est pareil, non ? Vous dites tous la même chose. »']
     },
@@ -167,56 +167,56 @@ export const FREINS = {
         nom: 'l’envie de se débrouiller seul',
         sauf: ['lucas'],
         devine: '« Tu préfères régler ça seul ? »',
-        argument: '« Seul devant le chef, il peut te dire non et passer à autre chose. Les augmentations pour tout le monde et les droits durables, ça se gagne à plusieurs. »',
+        argument: '« Une solution individuelle peut être utile. Mais si l’on veut des droits durables pour tous les collègues, il faut construire des revendications et une force collective qui ne dépendent pas du bon vouloir du chef. »',
         hesite: ['« Je préfère faire à ma façon. »'],
         indice: ['« Jusqu’ici, quand je veux quelque chose, je vais voir le chef, on s’arrange entre nous. »', '« J’ai toujours su me défendre. Les affaires des autres, c’est les affaires des autres. »']
     },
     jamais: {
         nom: 'le fait qu’on ne lui ait jamais demandé',
         devine: '« On ne t’a jamais demandé ? »',
-        argument: '« C’est vrai, et c’est à nous de le faire. Alors je te le demande : tu veux en être ? »',
+        argument: '« Tu as raison : c’est à nous de proposer clairement l’adhésion. Est-ce que tu veux rejoindre la CGT, participer aux décisions et construire avec nous ce qu’on revendique ? »',
         hesite: ['« Ah. Je ne m’attendais pas à ça. »'],
         indice: ['« La carte ? En vrai, personne ne m’a jamais posé la question. »', '« Je pensais que vous choisissiez vos gens. On ne m’a jamais rien proposé. »']
     },
     absents: {
         nom: 'le sentiment qu’on ne voit jamais la CGT',
         devine: '« Tu ne nous vois pas assez ? »',
-        argument: '« Tu as raison de le dire. Avec toi, la CGT sera aussi dans ton service. »',
+        argument: '« Si on ne vient jamais dans ton service, c’est à nous de changer. On fixe une date pour revenir, on écoute les collègues et on réfléchit avec vous à une implantation durable. »',
         hesite: ['« Faudrait déjà qu’on se croise. »'],
         indice: ['« Votre syndicat, dans mon coin, on ne le voit jamais. »', '« La CGT, chez nous, c’est une vieille affiche sur un panneau. Personne ne passe. »']
     },
     connaitre: {
         nom: 'l’envie de connaître avant de s’engager',
         devine: '« Tu veux d’abord voir qui on est ? »',
-        argument: '« Normal. Viens à une réunion, pose tes questions. Tu décides après. »',
+        argument: '« Tu veux comprendre avant de décider, et c’est légitime. Je peux te présenter notre activité, les statuts, la cotisation, la formation et les décisions du syndicat. »',
         hesite: ['« Je ne signe rien comme ça. »'],
         indice: ['« Je veux savoir où je mets les pieds. Je ne vous connais pas. »', '« La CGT, j’en entends parler. Mais dedans, ça marche comment ? Qui fait quoi, qui décide ? »']
     },
     soutien: {
         nom: 'l’idée qu’aider sans carte suffit',
         devine: '« Tu aides déjà, ça te suffit ? »',
-        argument: '« Merci, ça compte vraiment. Avec la carte, tu ne fais plus seulement que suivre : tu décides. »',
+        argument: '« Merci de soutenir l’action. En adhérant, tu ne seras plus seulement un soutien : tu pourras prendre part aux décisions, proposer des revendications et développer la force du collectif. »',
         hesite: ['« Je vous donne déjà un coup de main, non ? »'],
         indice: ['« Quand il y a une manif, je viens. Quand il y a un loto, je prends des tickets. La carte, pour quoi faire de plus ? »', '« La pétition, je l’ai signée. La collecte, j’ai mis ma pièce. Je soutiens, à ma façon. »']
     },
     irrealiste: {
         nom: 'l’impression que les revendications sont impossibles',
         devine: '« Ça te paraît impossible ? »',
-        argument: '« La Sécu, les congés payés : il a fallu les conquérir, à plusieurs. Et notre cahier part de vos besoins. »',
+        argument: '« Beaucoup de droits qui semblaient impossibles ont été conquis par les luttes. Partons de vos besoins et de la richesse produite, examinons les moyens d’agir et construisons une revendication à plusieurs. »',
         hesite: ['« Faut pas rêver, hein. »'],
         indice: ['« Tout ce que vous demandez, la boîte ne le donnera jamais. »', '« Des augmentations, des embauches… Avec les chiffres qu’on nous montre, c’est croire au Père Noël. »']
     },
     loin: {
         nom: 'le sentiment que la CGT est loin de ses préoccupations',
         devine: '« On ne parle pas de ta vie à toi ? »',
-        argument: '« Raconte-moi ta semaine. Nos revendications doivent partir de là. »',
+        argument: '« Raconte-moi ta semaine. On part du travail réel, pas d’une liste préparée sans les salariés. Ce que tu vis peut devenir une revendication, même si on doit d’abord traiter une situation individuelle. »',
         hesite: ['« Tout ça, ça me paraît loin. »'],
         indice: ['« Les grandes annonces à la télé, d’accord. Mais ce qui me prend la tête, à moi, personne n’en parle. »', '« Vos sujets, ce ne sont pas les miens. »']
     },
     plustard: {
         nom: 'l’envie de remettre à plus tard',
         devine: '« Tu préfères attendre ? »',
-        argument: '« C’est toi qui choisis, on peut attendre. Mais qu’est-ce qui te manque pour décider ? »',
+        argument: '« Prends le temps dont tu as besoin. Qu’est-ce qui te manque pour prendre ta décision ? Avec ton accord, on peut convenir d’un moment pour en reparler. »',
         hesite: ['« Oui, peut-être… un de ces jours. »'],
         indice: ['« Je suis d’accord avec vous, hein. Mais plus tard. »', '« Reparle-m’en après l’été. Là, je ne le sens pas encore. »']
     },
@@ -224,7 +224,7 @@ export const FREINS = {
         nom: 'l’idée qu’en CDI on ne risque rien',
         sauf: ['lucas', 'kevin', 'ines'],
         devine: '« Tu te sens à l’abri ? »',
-        argument: '« Le CDI protège, c’est vrai. Mais il ne te garantit ni augmentation ni bonnes conditions de travail. »',
+        argument: '« Le CDI ne règle pas à lui seul les questions de rémunération, de charge de travail, de santé ou d’avenir de l’emploi. Les droits se défendent et se développent collectivement, tous statuts confondus. »',
         hesite: ['« Moi, ça va, je n’ai pas à me plaindre. »'],
         indice: ['« Je suis en CDI, je fais mon boulot, je ne risque rien. Le syndicat, c’est quand on est en danger. »', '« J’ai un CDI. Les soucis, c’est plutôt pour les contrats courts, non ? »']
     }
@@ -270,12 +270,12 @@ export const FORMATIONS = {
 export const PROLOGUE = [
     {
         titre: 'Korvane Industries, Valmerande',
-        texte: 'Rémi est opérateur à l’atelier de montage depuis huit ans. Il aime son métier : des pompes qui sortent de ses mains et qui tourneront des années.\n\nKorvane emploie 500 personnes. Il y a un an, un groupe financier a racheté l’entreprise. Depuis, un mot revient à toutes les réunions : « compétitivité ».',
+        texte: 'Rémi est opérateur à l’atelier de montage depuis huit ans. Il aime son métier : fabriquer des pompes solides, avec des collègues qui connaissent leur travail.\n\nKorvane emploie 500 personnes. Depuis son rachat par un groupe financier, les objectifs de production augmentent sans que les moyens suivent. À chaque réunion revient le même mot : « compétitivité ». Rémi commence à se demander qui bénéficie de ces efforts.',
         suivant: 'Et puis ?'
     },
     {
         titre: 'Ce que Rémi a vu',
-        texte: 'Il n’a rien cherché. C’était là, sous ses yeux.',
+        texte: 'Les mêmes difficultés reviennent à chaque prise de poste. Chacun en parle dans son coin, mais personne n’a encore mis les situations bout à bout.',
         lignes: [
             { nom: 'La paie', texte: 'des heures supplémentaires faites, et pas payées.' },
             { nom: 'La pause', texte: 'sautée les jours de rush, même après six heures de travail.' },
@@ -287,18 +287,18 @@ export const PROLOGUE = [
     },
     {
         titre: 'Seul devant le chef',
-        texte: 'Rémi va voir son responsable, sa fiche de paie à la main. La réponse tient en une phrase : « Si ça ne te plaît pas, il y en a qui attendent ta place. »\n\nCe soir-là, Rémi comprend une chose : seul, on peut avoir raison et perdre quand même.',
+        texte: 'Rémi va voir son responsable, sa fiche de paie à la main. « Je vais vérifier », lui répond-on. Quelques semaines plus tard, rien n’a changé.\n\nÀ la pause, il découvre que ses collègues ont le même problème. Seul, on peut avoir raison et ne rien obtenir. À plusieurs, on pourrait peser autrement.',
         suivant: 'Où aller ?'
     },
     {
         titre: 'La porte de l’union locale',
-        texte: 'Rémi pousse la porte de l’union locale CGT. Josiane, une camarade, l’écoute une heure avant de parler.\n\n« Un droit qu’on ne fait pas vivre à plusieurs reste sur le papier. Ici, personne ne se battra à ta place. Mais tu ne te battras plus seul. »\n\nRémi prend sa carte.',
+        texte: 'Rémi pousse la porte de l’union locale CGT. Josiane lui demande ce qui se passe, ce qu’il voudrait changer et si d’autres collègues vivent la même chose.\n\n« On va regarder tes droits ensemble. La CGT, ce n’est pas quelqu’un qui se bat à ta place : ce sont les salariés qui s’organisent pour décider et agir. Tu veux en faire partie ? »\n\nRémi prend sa carte.',
         sousTexte: 'Syndiqués à la CGT chez Korvane : 1. Tout reste à construire.',
         suivant: 'Et maintenant ?'
     },
     {
         titre: 'Découvrir la CGT',
-        texte: 'La semaine suivante, Josiane inscrit Rémi à la première formation. Deux heures pour comprendre d’où vient la richesse que son travail produit, qui la garde, et pourquoi on se syndique. La suite s’appelle un parcours.',
+        texte: 'Josiane propose à Rémi une première formation. Elle lui explique comment la richesse est produite, comment elle se répartit et pourquoi les travailleurs s’organisent. Il découvre la CGT, son histoire, son projet de transformation sociale et un parcours de formation à poursuivre.',
         lignes: [
             { nom: '1. Découvrir', texte: 'la CGT : pour tou·tes les salarié·es.' },
             { nom: '2. S’impliquer', texte: 'dans la CGT : pour chaque syndiqué·e, dès l’adhésion.' },
@@ -310,13 +310,13 @@ export const PROLOGUE = [
     },
     {
         titre: 'La méthode, selon Josiane',
-        texte: 'Avant qu’il reparte, Josiane lui donne trois repères.',
+        texte: 'Avant son retour à l’atelier, Josiane lui propose trois repères : écouter les collègues, les renseigner sur ce qu’ils vivent, puis proposer de s’organiser et d’adhérer. À lui d’en faire une démarche collective.',
         lignes: [
-            { nom: '1. Écouter', texte: '« Toi, s’il y a une chose que tu voudrais changer au travail ? » Partir de ce que vit la personne. La seule experte de son travail, c’est elle.' },
-            { nom: '2. Renseigner', texte: 'Dire ce que prévoit le droit, sur son problème à elle. Et montrer qu’elle n’est pas seule à le vivre.' },
-            { nom: '3. Proposer', texte: 'Proposer vraiment l’adhésion. Si ça hésite, demander pourquoi, sans deviner à sa place. Puis répondre à ça, pas à autre chose.' }
+            { nom: '1. Écouter', texte: '« Toi, s’il y a une chose que tu voudrais changer au travail ? » Partir du travail réel, des besoins et de l’expérience des collègues : personne ne connaît mieux leur travail qu’eux.' },
+            { nom: '2. Renseigner', texte: 'Vérifier les droits concernés, expliquer avec des mots simples et rechercher les causes communes. Un droit doit être défendu, et d’autres restent à conquérir.' },
+            { nom: '3. Proposer', texte: 'Proposer explicitement l’adhésion : expliquer ce que permet la carte, écouter les hésitations sans les deviner, respecter la décision et convenir d’un suivi avec l’accord de la personne.' }
         ],
-        sousTexte: '« On ne vient pas faire à la place des gens : on s’organise avec eux. Et on ne force jamais. »',
+        sousTexte: '« On apporte une aide quand elle est nécessaire, mais on construit avec les salariés, pas à leur place. On convainc sans jamais contraindre. »',
         suivant: 'Retourner à l’atelier'
     }
 ];
@@ -400,38 +400,38 @@ export const NIVEAUX = [
     {
         titre: 'L’atelier',
         heure: 'Petit matin',
-        texte: 'Le lendemain, à la prise de poste. Personne ne se syndique tout seul dans son coin : va voir tes collègues un par un. Écoute, explique ce que dit le droit, puis propose d’agir et de prendre la carte.',
+        texte: 'À la prise de poste, va à la rencontre des collègues. Écoute ce qu’ils vivent, vérifie les droits qui les concernent et identifie les besoins communs. Propose d’agir ensemble et d’adhérer ; prépare dès maintenant la suite pour accueillir les nouveaux syndiqués.',
         repere: 'Le syndicat est la base de toute la CGT : ce sont les syndiqué·es qui y décident.'
     },
     {
         titre: 'La section syndicale',
         heure: 'Matin',
-        texte: 'Rémi n’est plus [seul|seule] : à la pause, l’atelier parle. À plusieurs, on crée la section, on propose la carte et on construit les revendications. Plus vous êtes de syndiqué·es, plus vous ferez de voix aux élections du CSE et plus vous saurez mobiliser. Créer la section débloque aussi une nouvelle compétence : la caisse de grève. Et plus vous grossissez, plus d’autres compétences s’ouvrent.',
+        texte: 'Rémi n’est plus [seul|seule] : à la pause, les collègues commencent à relier leurs difficultés. Construisez la section et les revendications, proposez l’adhésion, accueillez et formez. Dans le jeu, votre implantation, la vie syndicale et vos résultats électoraux ouvrent de nouvelles possibilités, dont la caisse de grève.',
         repere: 'Depuis la loi du 27 décembre 1968, la section syndicale a sa place reconnue dans l’entreprise. Les délégués du personnel, nés en 1936, sont aujourd’hui fondus dans le CSE.'
     },
     {
         titre: 'Toute l’entreprise',
         heure: 'Après-midi',
-        texte: 'Le bruit a fait le tour de l’usine. Logistique, bureaux, intérim, sous-traitance : tant qu’un service reste à l’écart, la direction s’en sert. L’assemblée générale décide des actions.',
+        texte: 'Le bruit a fait le tour de l’usine. Production, logistique, bureaux, intérim et sous-traitance : chacun travaille à sa façon, mais les droits doivent concerner tous les salariés. L’assemblée construit et décide des suites, en associant les personnes concernées.',
         repere: '1936 : les grèves de juin arrachent les congés payés et la semaine de 40 heures.'
     },
     {
         titre: 'La ville',
         heure: 'Fin de journée',
-        texte: 'Ce que Korvane fait, d’autres le font ailleurs dans Valmerande. Sors de la boîte : union locale, union départementale, intersyndicale, puis la manifestation jusqu’à la place de la Mairie.',
+        texte: 'Les difficultés de Korvane se retrouvent ailleurs dans Valmerande. L’union locale rassemble les métiers, l’union départementale coordonne les solidarités. Construisez avec eux les revendications communes, les convergences et les mobilisations.',
         repere: 'La CGT est née à Limoges en 1895. La charte d’Amiens (1906) affirme l’indépendance du syndicat à l’égard des partis.'
     },
     {
         titre: 'Le bras de fer',
         heure: 'Nuit',
-        texte: 'La direction, qui ne voulait rien entendre, ouvre la NAO, la négociation annuelle obligatoire. Le nombre de syndiqué·es, les voix aux élections et la mobilisation pèsent sur la table. Jusqu’où aller ? C’est l’assemblée générale qui tranche.',
-        repere: 'La grève est un droit reconnu par la Constitution. Dans le privé, elle ne demande pas de préavis ; les revendications doivent être connues de l’employeur.'
+        texte: 'La négociation s’ouvre. On ne vient pas avec une revendication improvisée : les syndiqué·es ont construit un mandat, des priorités et les suites possibles. Implantation, audience, mobilisation et solidarité pèsent sur les discussions. La délégation rend compte et le collectif décide de la suite.',
+        repere: 'La grève est un droit constitutionnel. Dans le privé ordinaire, il n’y a pas de préavis général ; les revendications professionnelles doivent être connues de l’employeur. Vérifier les règles spécifiques, notamment dans certains services publics.'
     }
 ];
 
 export const REPERES = [
     ['1895', 'Fondation de la CGT au congrès de Limoges.'],
-    ['1906', 'Charte d’Amiens : le syndicalisme défend les intérêts immédiats et vise la transformation sociale, en toute indépendance.'],
+    ['1906', 'Charte d’Amiens : indépendance syndicale et double besogne, défendre les intérêts immédiats des travailleurs et préparer leur émancipation par la transformation sociale.'],
     ['1936', 'Réunification de la CGT, grèves de juin, accords de Matignon : congés payés, 40 heures, délégués du personnel.'],
     ['1945', 'Création de la Sécurité sociale.'],
     ['1968', 'La section syndicale d’entreprise est reconnue par la loi.'],
@@ -440,11 +440,11 @@ export const REPERES = [
 
 export const ORGANISATION = [
     ['Section syndicale', 'Les syndiqué·es d’un lieu de travail.'],
-    ['Syndicat', 'La base de la CGT : il réunit les syndiqué·es et ses sections ; c’est là que se décide l’action.'],
-    ['Union locale (UL)', 'Rassemble les syndicats d’une localité : aide, permanences, solidarité.'],
-    ['Union départementale (UD)', 'Coordonne et soutient à l’échelle du département.'],
-    ['Fédération', 'Rassemble les syndicats d’une même profession ou branche.'],
-    ['Confédération', 'La CGT dans son ensemble, au service de tous les salarié·es.']
+    ['Syndicat', 'Organisation de base de la CGT : les syndiqué·es y sont auteurs, acteurs et décideurs de leurs revendications, de leurs actions et de leur vie syndicale.'],
+    ['Union locale (UL)', 'Rassemble les syndicats sur un territoire, développe la CGT et la solidarité interprofessionnelle, favorise la formation et les convergences, accompagne les salariés et les syndicats.'],
+    ['Union départementale (UD)', 'Coordonne la CGT dans le département et soutient la vie des unions locales et des syndicats, le développement, la formation et les mobilisations interprofessionnelles.'],
+    ['Fédération', 'Rassemble les syndicats selon le champ professionnel statutaire : revendications professionnelles, conventions et accords, développement et solidarité.'],
+    ['Confédération', 'Rassemble les organisations de la CGT autour de ses orientations, de ses revendications et de son projet de transformation sociale, pour l’ensemble du salariat.']
 ];
 
 // Article L4121-2 du Code du travail : les neuf principes généraux de prévention
@@ -464,11 +464,11 @@ export const PRINCIPES = [
 export const DANGERS = [
     { id: 'presse', nom: 'La presse n° 3', x: -40, z: 76, principe: 8,
       constat: 'Le carter de protection a été démonté pour gagner quelques secondes par pièce.',
-      bon: 'Remonter le carter : la protection collective passe d’abord',
+      bon: 'Remettre une protection collective conforme et traiter le risque avant reprise du poste concerné',
       faux: ['Distribuer des gants aux opérateurs', 'Afficher « Attention aux mains »'] },
     { id: 'soudure', nom: 'La cabine de soudure', x: -17, z: 74.5, principe: 3,
       constat: 'L’aspiration est en panne. Les fumées restent dans la cabine.',
-      bon: 'Réparer l’aspiration : traiter les fumées là où elles naissent',
+      bon: 'Faire réparer et vérifier l’aspiration : traiter le risque à la source avant de poursuivre dans des conditions dangereuses',
       faux: ['Donner des masques en papier', 'Ouvrir la porte quand il fait beau'] },
     { id: 'chariots', nom: 'L’allée des chariots', x: 32, z: 80.5, principe: 1,
       constat: 'Piétons et chariot élévateur se croisent au milieu de l’entrepôt.',
@@ -499,37 +499,37 @@ export const DEMANDES = [
     { id: 'planning', texte: '« Mon planning de la semaine prochaine a changé hier soir. Ils ont le droit ? »',
       oui: 'Vérifier ensemble l’accord et le délai de prévenance, puis l’écrire à la direction', non: 'Répondre que c’est comme ça partout',
       relance: ['« Et si le chef refuse de revenir dessus ? »', 'Y retourner à deux, l’accord sous le bras, et saisir les élu·es', 'Dire qu’on ne pourra rien faire de plus'],
-      suite: 'Le délai de prévenance est rappelé par écrit. Le planning est revu.' },
+      suite: 'Le délai applicable est rappelé par écrit. Le planning est revu cette fois ; le syndicat prévoit de suivre les prochains changements.' },
     { id: 'paie', texte: '« Il manque des heures sur ma fiche de paie. Tu peux regarder avec moi ? »',
       oui: 'Comparer avec les relevés d’heures et demander la régularisation', non: 'Envoyer voir les ressources humaines, sans accompagnement',
       relance: ['« Et si la direction dit que c’est moi qui me trompe ? »', 'Garder les relevés et demander une réponse écrite ; il reste le conseil de prud’hommes', 'Conseiller de laisser tomber'],
-      suite: 'Les heures sont retrouvées. Ça se raconte à la pause.' },
+      suite: 'Les heures sont régularisées dans ce scénario. La personne propose de vérifier si des collègues ont vécu la même chose.' },
     { id: 'reunion', texte: '« On ne se voit jamais entre syndiqué·es. On pourrait se réunir ? »',
       oui: 'Fixer une date et préparer l’ordre du jour ensemble', non: 'Remettre à après les actions',
-      suite: 'La réunion a lieu. Chacun·e repart en sachant où on en est.', infos: 90 },
+      suite: 'Les syndiqué·es se réunissent, fixent les suites et une répartition des tâches. Le compte rendu revient aussi à celles et ceux qui n’ont pas pu venir.', infos: 90 },
     { id: 'formation', texte: '« J’aimerais comprendre mes droits. Il y a une formation ? »',
       oui: 'Déposer une demande pour « S’impliquer dans la CGT »', non: 'Conseiller de chercher sur internet',
-      suite: 'La demande est déposée. Un·e syndiqué·e de plus formé·e.', formation: 'impliquer' },
+      suite: 'La demande est déposée. Un suivi est prévu pour préparer la formation, vérifier qu’elle a lieu et partager ce qui sera appris.', formation: 'impliquer' },
     { id: 'collegue', texte: '« Quelqu’un de mon service est à bout. Tu peux passer ? »',
       oui: 'Y aller à deux, écouter, et alerter les élu·es si besoin', non: 'Dire que ce n’est pas le rôle du syndicat',
       relance: ['« Et si la personne ne veut pas qu’on en parle ? »', 'Respecter, rester à ses côtés, et ne rien faire sans son accord', 'En parler au chef quand même'],
       suite: 'La personne n’est plus seule. Son service l’a vu.', gens: 2 },
     { id: 'cotisation', texte: '« Ma cotisation, elle sert à quoi exactement ? »',
       oui: 'Montrer comment elle se répartit et ce qu’elle finance ici', non: 'Dire que c’est compliqué',
-      suite: 'C’est clair : la cotisation, c’est l’indépendance du syndicat.' },
+      suite: 'La personne comprend le financement de la CGT et la répartition des cotisations. Elle sait comment participer au contrôle de leur utilisation.' },
     { id: 'parole', texte: '« Je voudrais dire un mot à la prochaine assemblée, mais je n’ose pas. »',
       oui: 'Préparer son intervention avec la personne', non: 'Proposer de parler à sa place',
       relance: ['« Et si on me coupe au milieu ? »', 'La présidence de séance garantit la parole : chacun est écouté jusqu’au bout', 'Lui dire de parler plus fort que les autres'],
-      suite: 'La voix tremble un peu, puis la salle applaudit.' },
+      suite: 'La camarade prend la parole à son rythme. La salle écoute et d’autres proposent de contribuer à leur tour.' },
     { id: 'tract', texte: '« Dans les tracts, on ne parle jamais de notre service. »',
       oui: 'Proposer d’en écrire un passage ensemble', non: 'Répondre que le bureau s’en occupe',
-      suite: 'Le prochain tract parle de son service. Il est lu.' },
+      suite: 'Le tract reprend les préoccupations du service avec ses salarié·es ; la tournée permet de recueillir leurs réactions et de poursuivre le débat.' },
     { id: 'f-decouvrir', texte: '« Quelqu’un de mon équipe n’est pas syndiqué mais voudrait comprendre la CGT. Il y a quelque chose ? »',
       oui: 'Proposer « Découvrir la CGT » et y aller ensemble', non: 'Dire qu’on en parlera quand la carte sera prise',
       suite: 'Deux heures autour d’une table, et beaucoup de questions.', formation: 'decouvrir' },
     { id: 'f-participer', texte: '« J’ai suivi “S’impliquer”. J’aimerais prendre des responsabilités, c’est quoi la suite ? »',
       oui: 'Inscrire à « Participer à la vie de la CGT »', non: 'Répondre que le bureau est au complet',
-      suite: 'La demande est déposée. La relève se prépare.', formation: 'participer' },
+      suite: 'La demande est déposée ; un accompagnement est prévu pour que le nouveau camarade acquière ses propres savoir-faire.', formation: 'participer' },
     { id: 'f-mandat', texte: '« Je viens d’être élu·e au CSE et je ne sais pas par où commencer. Il y a une formation ? »',
       oui: 'Demander la formation au mandat', non: 'Conseiller de regarder faire les autres',
       suite: 'La demande est déposée. Au prochain CSE, les questions seront préparées.', formation: 'mandat' }
@@ -541,31 +541,31 @@ export const PRENOMS = ['Aline', 'Farid', 'Julie', 'Marc', 'Sonia', 'Yannick', '
 // La relance : la bonne réponse ne suffit pas toujours, la personne revient avec une question
 export const RELANCES = {
     ...AUTRES_RELANCES,
-    temps: ['Et les réunions, c’est le soir ? Moi, le soir, je ne peux pas.', 'On les cale là où les gens peuvent : à la pause, au changement d’équipe. Et un mot suffit quand tu ne viens pas.', 'Une fois de temps en temps, tu peux bien faire un effort.', 'Ne t’inquiète pas, tu n’auras jamais à venir.'],
-    peur: ['Et si quelqu’un le dit au chef ?', 'Entre syndiqués, on ne donne pas les noms. Et toute mesure contre toi pour ça est interdite : on monterait le dossier ensemble.', 'Personne n’osera, crois-moi.', 'Tant pis, il faut avoir du courage.'],
-    cout: ['Et si un mois je suis juste ?', 'On en parle avec la trésorerie, sans gêne : la cotisation suit ton salaire, et une partie revient en crédit d’impôt.', 'C’est le prix de quelques cafés, tu trouveras bien.', 'Tu paieras quand tu y penseras.'],
-    image: ['Et quand la CGT dit non à tout, au national, tu défends ?', 'On peut en débattre, et tu as le droit de ne pas être d’accord. Ici, juge sur ce qu’on propose : le cahier.', 'La CGT a toujours raison.', 'Le national, on s’en fiche complètement.'],
-    politique: ['Et on ne va pas me dire pour qui voter ?', 'Non. Ton vote est à toi. La carte engage à défendre les salariés, pas un parti.', 'On te donnera quelques conseils.', 'Tu verras vite qu’il n’y a qu’un bon choix.'],
-    greve: ['Et si les autres débrayent et pas moi, on me regardera de travers ?', 'Chacun décide selon ce qu’il peut. On ne juge pas une fiche de paie, et il y a d’autres façons d’aider.', 'Franchement, un peu.', 'On n’aura sûrement jamais besoin de débrayer.'],
-    resignation: ['Et si on perd, encore ?', 'Alors on aura appris, et on repartira plus nombreux. Commençons par une chose précise qu’on peut obtenir ici.', 'Avec moi, on ne perdra pas.', 'Si tu penses comme ça, c’est sûr qu’on perdra.'],
-    precaire: ['Et si mon contrat s’arrête le mois prochain ?', 'Ta carte continue. On te met en lien avec l’union locale, et on regarde ce que tu peux faire valoir avant de partir.', 'Avec la carte, tu seras embauché.', 'Alors attends d’être en CDI.'],
-    cadre: ['Et à l’atelier, on ne va pas me prendre pour quelqu’un de la direction ?', 'On part de ton travail et du leur : charge, horaires, reconnaissance. Les intérêts se rejoignent plus qu’on ne croit.', 'Tu n’auras qu’à te faire discret.', 'Oui, au début, mais ça passe.'],
-    delegation: ['Concrètement, ma carte, elle change quoi à la table ?', 'La direction compte les cartes et les voix : elle ne traite pas pareil une section nombreuse. Et tu dis ce qu’on y porte.', 'Rien tout de suite, c’est pour le principe.', 'Elle paie surtout les affiches.'],
-    experience: ['Et si ça recommence, qu’on m’oublie une fois la carte prise ?', 'Tu le dis à la réunion des syndiqués : c’est à nous de rendre des comptes. Et on se fixe tout de suite un point dans un mois.', 'Moi, je ne t’oublierai jamais.', 'Ici c’est différent, point.'],
-    competence: ['Et si on me pose une question et que je ne sais pas ?', 'Tu réponds « je me renseigne ». On cherche ensemble, et la formation est là. Personne ne sait tout.', 'Tu dis quelque chose au hasard, ça passera.', 'On ne te demandera jamais rien.'],
-    engagement: ['Et quand le bureau cherchera du monde, on viendra me voir ?', 'Peut-être qu’on te le proposera. Tu dis oui ou non, et un non ne change rien à ta place.', 'Une petite responsabilité, ça ne se refuse pas.', 'Jamais, on a tout le monde qu’il faut.'],
-    entourage: ['Et si chez moi ils l’apprennent quand même ?', 'Tu pourras raconter ce que vous avez obtenu à plusieurs : ça parle plus qu’un sigle. Et le choix reste le tien.', 'Tu n’as qu’à mentir.', 'Ils finiront bien par se taire.'],
-    carriere: ['Et si la promotion passe quand même à quelqu’un d’autre ?', 'On demandera les critères et on comparera. Une différence liée à la carte, c’est de la discrimination, et ça se prouve à plusieurs.', 'Ça n’arrivera pas, je te le garantis.', 'Une promotion, ce n’est pas si important.'],
-    concurrence: ['Et pourquoi la CGT, alors ?', 'Prends ce qui te coince au boulot : on part de là, tu décides avec nous, on propose, on négocie, et on se mobilise si on le choisit.', 'Les autres signent tout ce qu’on leur met sous le nez.', 'Parce que nous, c’est le syndicalisme de classe et de masse.'],
-    individuel: ['Moi, mon chef m’a déjà accordé des choses.', 'Tant mieux. Et le jour où il change, ou dit non ? Un accord écrit engage l’employeur, pour toi aussi : un chef ne le retire pas d’un mot.', 'Il t’a bien eu, alors.', 'Continue comme ça, alors.'],
-    jamais: ['Et pourquoi maintenant ?', 'Parce qu’il y a du concret en cours, et qu’il nous manque ton avis.', 'Il nous faut des cotisations.', 'Signe d’abord, on verra après.'],
-    absents: ['Et après aujourd’hui, vous reviendrez ?', 'On fixe le jour ensemble. Et si je manque, tu me demandes des comptes.', 'On est débordé·es, tu sais.', 'Tout est sur le panneau, tu n’as qu’à le lire.'],
-    connaitre: ['Et chez vous, qui décide ?', 'Les syndiqué·es : on s’informe, chacun dit librement ce qu’il pense, et c’est nous qui décidons.', 'Le national décide, nous on applique.', 'Les élu·es s’en occupent, ils savent.'],
-    soutien: ['Et avec la carte, ça change quoi ?', 'Tu as ta voix dans les décisions, tu peux te former, et ta cotisation garde le syndicat indépendant.', 'C’est surtout symbolique.', 'Sans la carte, ton coup de main ne vaut rien.'],
-    irrealiste: ['Et s’ils disent que les caisses sont vides ?', 'On fait demander les chiffres au CSE, on les regarde, et on décide ensemble de ce qu’on porte.', 'Ils mentent toujours, de toute façon.', 'Alors on demandera moins dès le départ.'],
-    loin: ['Et si mon souci ne concerne que moi ?', 'On demande autour de toi. Et même si ça ne touche que toi, on t’accompagne.', 'Il y a plus grave, tu sais.', 'Attends le prochain congrès, on en parlera.'],
-    plustard: ['Et après, vous allez me relancer ?', 'Oui, à la date que tu choisis. Et la réponse restera la tienne.', 'C’est maintenant ou jamais.', 'Non, fais signe un de ces jours.'],
-    titulaire: ['Alors ma carte, elle servirait à qui ?', 'À toi et à toute l’équipe, précaires compris.', 'Aux autres. Fais un geste pour eux.', 'Tu verras bien au prochain plan de suppressions de postes.']
+    temps: ['Et les réunions, c’est le soir ? Moi, le soir, je ne peux pas.', 'Choisissons avec les syndiqué·es des horaires et formats adaptés aux contraintes : relève, pause, compte rendu, binômes. Tu ne dois pas sacrifier ta vie pour avoir une voix.', 'Les réunions du soir sont plus simples pour la majorité ; on pourrait te transmettre un compte rendu.', 'Tu peux prendre ta carte et ne jamais venir, les autres s’en occuperont.'],
+    peur: ['Et si quelqu’un le dit au chef ?', 'Si cela se produit, on t’écoute, on protège les informations et on examine ensemble les faits et les démarches possibles. Les discriminations syndicales sont interdites.', 'Je pense que le chef ne prendra pas le risque de te sanctionner.', 'On peut être plus visible pour montrer que l’on assume tous notre adhésion.'],
+    cout: ['Et si un mois je suis juste ?', 'On regarde sans gêne la cotisation, les modalités statutaires, le calendrier des prélèvements et le crédit d’impôt éventuel. Les difficultés financières ne diminuent pas ta place.', 'Je peux te montrer le montant annuel après avantage fiscal.', 'On pourra toujours s’arranger sur les versements plus tard.'],
+    image: ['Et quand la CGT dit non à tout, au national, tu défends ?', 'On peut en débattre sans suivre aveuglément une position. Regarde aussi les propositions et les revendications, à tous les niveaux de la CGT.', 'Je préfère te présenter l’argumentaire national avant que tu te fasses un avis.', 'Concentrons-nous seulement sur ce qui se décide à Korvane.'],
+    politique: ['Et on ne va pas me dire pour qui voter ?', 'Non, ton vote t’appartient. La CGT défend les intérêts des salariés en toute indépendance ; tu participes aux débats sans adhérer à un parti.', 'Tu recevras les prises de position de la CGT et tu verras les choix proposés.', 'Je peux t’expliquer mon propre choix avant qu’on reprenne la discussion.'],
+    greve: ['Et si les autres débrayent et pas moi, on me regardera de travers ?', 'Chacun décide librement, selon sa situation. On débat de l’action et de la solidarité, notamment des pertes de salaire, sans mettre à l’écart les non-grévistes.', 'Je peux essayer de l’expliquer aux autres si tu me préviens avant.', 'On privilégiera la négociation, tu ne devrais pas avoir à choisir souvent.'],
+    resignation: ['Et si on perd, encore ?', 'On fera le bilan avec les collègues : ce qui a été obtenu, ce qui bloque et ce qu’il reste à construire. On ne peut pas garantir la victoire, mais on peut renforcer notre capacité d’agir.', 'Je pense que cette fois nous avons suffisamment de soutien pour gagner.', 'On doit d’abord rassembler les collègues qui croient à la démarche.'],
+    precaire: ['Et si mon contrat s’arrête le mois prochain ?', 'On prépare le relais avec le syndicat ou l’UL qui correspond à ta situation et on regarde ce que tu peux faire valoir avant la fin de ta mission.', 'On consacrera le premier dossier à essayer d’obtenir ton embauche.', 'On peut se revoir lorsque tu connaîtras le renouvellement de ta mission.'],
+    cadre: ['Et à l’atelier, on ne va pas me prendre pour quelqu’un de la direction ?', 'On part des qualifications, de la charge, du sens et des conditions du travail. Les enjeux propres aux cadres peuvent être portés avec ceux de tout le salariat.', 'On pourrait te proposer d’abord des rencontres entre cadres seulement.', 'Il vaut mieux attendre que les collègues de l’atelier te connaissent.'],
+    delegation: ['Concrètement, ma carte, elle change quoi à la table ?', 'Ce sont les syndiqués qui construisent le mandat et les revendications, qui rendent visible la force collective et qui suivent les suites. Ce n’est pas une carte brandie devant le patron.', 'Elle montre surtout ton soutien aux élus déjà en place.', 'Elle finance le matériel dont se servent les élus.'],
+    experience: ['Et si ça recommence, qu’on m’oublie une fois la carte prise ?', 'Tu le dis à la réunion des syndiqués : c’est à nous de rendre des comptes. Et on se fixe tout de suite un point dans un mois.', 'Je serai ton interlocuteur personnel, tu pourras m’appeler directement.', 'On peut te donner toutes nos coordonnées dès maintenant, ça devrait suffire.'],
+    competence: ['Et si on me pose une question et que je ne sais pas ?', 'Tu peux répondre que tu dois vérifier. Personne n’a à tout savoir : on cherche avec le collectif et on utilise la formation pour gagner en autonomie.', 'On te donnera un argumentaire à mémoriser pour les questions fréquentes.', 'Tu pourras renvoyer toutes les questions vers un élu.'],
+    engagement: ['Et quand le bureau cherchera du monde, on viendra me voir ?', 'On pourra te proposer une responsabilité, libre à toi d’accepter. Tu peux être accompagné et te former ; un refus ne retire rien à tes droits comme syndiqué.', 'On pourrait commencer avec une petite responsabilité pour voir si tu y prends goût.', 'On n’a pas besoin de nouvelles responsabilités pour l’instant, tu seras tranquille.'],
+    entourage: ['Et si chez moi ils l’apprennent quand même ?', 'Tu choisis ce que tu souhaites partager et quand. Si la situation est difficile, on peut réfléchir ensemble à ce qui te protège sans te mettre davantage en difficulté.', 'Tu pourrais éviter d’en parler à la maison le plus longtemps possible.', 'On peut leur donner un tract pour qu’ils comprennent ton choix.'],
+    carriere: ['Et si la promotion passe quand même à quelqu’un d’autre ?', 'On examinera les critères et les éléments de comparaison, avec ton accord et les personnes compétentes. On ne présume pas le motif d’une décision, on établit les faits.', 'Le chef connaît le droit, il ne devrait pas prendre ce risque.', 'On pourra discuter de ta promotion après ton adhésion.'],
+    concurrence: ['Et pourquoi la CGT, alors ?', 'La CGT part du travail et des besoins, construit des revendications avec les syndiqués, négocie et agit. Elle cherche aussi à transformer les rapports sociaux. Compare les pratiques et choisis librement.', 'Regarde les résultats des derniers accords, tu verras pourquoi notre méthode vaut mieux.', 'Je pourrais t’expliquer en premier notre conception du syndicalisme de classe et de masse.'],
+    individuel: ['Moi, mon chef m’a déjà accordé des choses.', 'Tant mieux si tu as pu obtenir quelque chose. Mais lorsque les règles et les garanties sont écrites et collectives, leur application ne repose pas sur une simple faveur personnelle.', 'Tu devrais profiter tant que la relation avec ton chef est bonne.', 'Tu peux continuer à négocier avec lui et nous appeler si cela ne suffit plus.'],
+    jamais: ['Et pourquoi maintenant ?', 'Parce que tu as autant de raisons et de légitimité que les autres d’être acteur de l’organisation. Si tu veux, je t’explique ce que permet l’adhésion.', 'On souhaite atteindre un objectif d’adhésions ce mois-ci.', 'On pourra reprendre la discussion après avoir complété ton bulletin.'],
+    absents: ['Et après aujourd’hui, vous reviendrez ?', 'On fixe une date ensemble, on identifie des collègues volontaires et on s’engage à rendre compte. Si on ne peut pas tenir le rendez-vous, on te prévient.', 'Nous pouvons augmenter la fréquence des publications sur le panneau.', 'On te donnera les coordonnées de l’élu qui suit votre secteur.'],
+    connaitre: ['Et chez vous, qui décide ?', 'Les syndiqués débattent et choisissent leurs orientations et responsabilités. Les élus et mandatés portent les décisions et rendent compte.', 'Les orientations nationales donnent les priorités, on les décline localement.', 'Le bureau et les élus ont l’expérience des décisions à prendre.'],
+    soutien: ['Et avec la carte, ça change quoi ?', 'Tu peux proposer et décider des revendications, être informé, te former et choisir ton implication. La cotisation rend possible l’activité indépendante de la CGT.', 'Une adhésion de plus représente un soutien visible pour nos campagnes.', 'On commence par demander l’adhésion à celles et ceux qui participent déjà aux actions.'],
+    irrealiste: ['Et s’ils disent que les caisses sont vides ?', 'On utilise les informations disponibles au CSE, on vérifie les chiffres et on part des besoins. Ensuite, le collectif décide de la revendication et de la manière de la porter.', 'On peut dénoncer le discours de la direction sans attendre les données.', 'On devrait d’emblée ajuster la revendication aux moyens que la direction annonce.'],
+    loin: ['Et si mon souci ne concerne que moi ?', 'On t’accompagne sur ce problème même s’il est individuel. Avec ton accord, on regarde si ses causes concernent aussi d’autres salariés, sans divulguer tes informations.', 'On pourrait le mettre sur la liste des sujets à traiter quand les urgences seront passées.', 'Apporte ton problème à la prochaine réunion, on verra à ce moment-là.'],
+    plustard: ['Et après, vous allez me relancer ?', 'Seulement si tu souhaites qu’on en reparle : on convient d’une date, tu poses tes questions et tu restes libre de ta décision.', 'Une adhésion dès aujourd’hui permettrait de participer à la prochaine réunion.', 'Je te laisse mon numéro, ce sera à toi de reprendre contact.'],
+    titulaire: ['Alors ma carte, elle servirait à qui ?', 'À toi comme aux autres : les salariés ont des intérêts communs, quels que soient leurs contrats. Tes décisions et revendications comptent aussi.', 'C’est un moyen de soutenir surtout celles et ceux dont le contrat est précaire.', 'Une carte peut servir de protection si la direction annonce un jour un plan social.']
 };
 
 // Le plan de l'entreprise. « x, z » : où aller dans le monde ; « plan » : sa case sur la carte dessinée
@@ -611,7 +611,7 @@ export const zoneDe = (p) => { const z = serviceDe(p); return z && !ouvert(z) ? 
 // Ce que les syndiqué·es proposent en assemblée. « zone » : d'où vient l'idée
 const IDEES = [
     { id: 'permanence', zone: 'nuit', titre: 'Une permanence à la prise de poste de nuit',
-      pitch: '« Qu’on nous voie, à nos heures, et à date fixe. »', fait: 'La permanence tient sa première soirée. La nuit n’est plus oubliée.', effet: { confiance: 4 }, infos: true },
+      pitch: '« Qu’on nous voie, à nos heures, et à date fixe. »', fait: 'La permanence commence à la relève ; des collègues de nuit proposent à leur tour d’assurer le lien avec le syndicat.', effet: { confiance: 4 }, infos: true },
     { id: 'journal', zone: 'montage', titre: 'Un journal du syndicat, écrit par les syndiqué·es',
       pitch: '« Chaque service raconte ce qu’il vit, avec ses mots. »', fait: 'Le premier numéro circule d’un poste à l’autre. On s’y reconnaît.', effet: { confiance: 3, opinion: 3 }, infos: true },
     { id: 'questionnaire', zone: 'bureaux', titre: 'Un questionnaire sur la charge de travail',
@@ -619,23 +619,23 @@ const IDEES = [
     { id: 'egalite', zone: 'logistique', titre: 'Un collectif pour l’égalité entre les femmes et les hommes',
       pitch: '« Salaires, promotions, vestiaires : on regarde poste par poste. »', fait: 'Le collectif compare les situations et prépare des demandes précises.', effet: { confiance: 4, opinion: 3 } },
     { id: 'accueil', zone: 'maintenance', titre: 'Accueillir chaque nouvel·le syndiqué·e et proposer une formation',
-      pitch: '« Une carte et puis plus rien, c’est comme ça qu’on perd du monde. »', fait: 'Chaque nouveau a un parrain ou une marraine, et une date de formation.', effet: { confiance: 3 }, cartes: 2, forme: true },
+      pitch: '« Une carte et puis plus rien, c’est comme ça qu’on perd du monde. »', fait: 'Chaque nouvel·le syndiqué·e connaît un contact, la prochaine réunion et les possibilités de formation. Le collectif suit les renouvellements.', effet: { confiance: 3 }, cartes: 2, forme: true },
     { id: 'repas', zone: 'nettoyage', titre: 'Un repas partagé ouvert à tous les métiers du site',
       pitch: '« Se parler avant d’avoir un problème. »', fait: 'Des gens qui se croisaient sans se voir restent à table. La caisse de solidarité se remplit.', effet: { confiance: 4, caisse: 300 } },
     { id: 'isole', zone: 'gardiennage', titre: 'Recenser les situations de travail isolé',
       pitch: '« Si je tombe à trois heures du matin, qui le sait ? »', fait: 'La liste est portée au CSE. La direction doit répondre.', effet: { confiance: 3, opinion: 2, pression: -2 } },
     { id: 'comptes', zone: 'montage', titre: 'Présenter les comptes et à quoi sert la cotisation',
-      pitch: '« C’est notre argent : on veut le voir et en décider. »', fait: 'Les comptes sont lus et discutés. La confiance se voit.', effet: { confiance: 4, caisse: 150 }, cartes: 2 }
+      pitch: '« C’est notre argent : on veut le voir et en décider. »', fait: 'Les comptes et leur utilisation sont présentés, discutés et approuvés selon les règles du syndicat. Les syndiqué·es fixent les priorités.', effet: { confiance: 4, caisse: 150 }, cartes: 2 }
 ];
 export const PROPOSITIONS = IDEES.filter((p) => ouvert(p.zone));
 
 // La messagerie : l’union locale accompagne les premiers pas, l’union départementale prend aussi
 // sa part quand le syndicat existe. « adherents » compte Rémi
 export const COURRIERS = [
-    { id: 'premier', de: 'Union locale CGT', objet: 'Bravo pour ton premier syndiqué !', quand: (p) => p.adherents >= 2,
-        texte: 'Une carte de plus : tu n’es plus seul·e.\n\nUn·e syndiqué·e n’est pas un client. C’est quelqu’un qui propose, agit et décide avec toi : associe-le dès maintenant.\n\nLa porte de l’union locale est ouverte.' },
+    { id: 'premier', de: 'Union locale CGT', objet: 'Une première adhésion : le début d’un collectif', quand: (p) => p.adherents >= 2,
+        texte: 'Une première adhésion, c’est une voix de plus dans l’organisation.\n\nAccueille ton ou ta camarade, propose une formation, invite à décider des revendications et identifiez ensemble les prochains collègues à rencontrer. La porte de l’union locale est ouverte.' },
     { id: 'cinq', de: 'Union locale CGT', objet: 'Cinq : vous êtes une équipe', quand: (p) => p.adherents >= 5,
-        texte: 'Réunissez-vous et partagez-vous les tâches : personne ne doit tout porter.\n\nSi ce n’est pas fait, créez la section. Et pensez à la formation syndicale.' },
+        texte: 'Réunissez les syndiqué·es pour identifier vos forces, vos besoins et les services où vous n’êtes pas encore. Répartissez les premières responsabilités et proposez la formation à chacun·e.' },
     { id: 'dix', de: 'Union locale CGT', objet: 'Dix : regardez où vous n’êtes pas', quand: (p) => p.adherents >= 10,
         texte: 'Ouvrez le plan : dans quels services n’avez-vous encore personne ? C’est là qu’il faut aller.\n\nPour les élections du CSE, il faudra des candidat·es partout.' },
     { id: 'vingt', de: 'Union locale CGT', objet: 'Et si vous créiez votre syndicat ?', quand: (p) => p.adherents >= 20 && !p.faits.syndicat,

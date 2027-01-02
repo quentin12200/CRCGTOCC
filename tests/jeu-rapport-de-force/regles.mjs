@@ -607,7 +607,7 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     p.interne = 30;
     p.adherents = 2;
     p.avancer(0.1);
-    verifier(p.courriers.length === 1 && p.courriers[0].de === 'Union locale CGT' && p.courriers[0].objet.startsWith('Bravo') && !p.courriers[0].lu, 'le premier syndiqué : l’union locale félicite');
+    verifier(p.courriers.length === 1 && p.courriers[0].de === 'Union locale CGT' && p.courriers[0].objet.startsWith('Une première adhésion') && !p.courriers[0].lu, 'le premier syndiqué : l’union locale félicite');
     for (const n of [5, 10, 20]) { p.adherents = n; p.avancer(0.1); }
     verifier(p.courriers.map((c) => c.id).join() === 'premier,cinq,dix,vingt' && p.courriers[3].texte.includes('assemblée'), 'à 5, 10 et 20, un message ; à 20, le syndicat se décide en assemblée');
     p.faits.syndicat = true;
@@ -837,7 +837,7 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     l.accueillir(l.personne('karim'), false);
     const rate = l.sceneCarte(l.personne('karim')).suite(['plaider']).suite(['deviner']);
     verifier(!l.personne('karim').adherent && rate.titre === 'Pas encore' && rate.lignes.some((x) => x.nom === 'Ce qui a fermé'), 'répondre sans demander n’aboutit pas');
-    verifier(rate.lignes.some((x) => x.nom === 'La démarche' && /écouter/i.test(x.texte)), 'une conversation qui se ferme rappelle l’approche à adopter');
+    verifier(rate.lignes.some((x) => x.nom === 'La démarche' && /question ouverte/i.test(x.texte)), 'une conversation qui se ferme rappelle l’approche à adopter');
 
     // Le frein tiré au sort pour cette partie est celui dont on parle
     const m = new Partie(7);
@@ -848,7 +848,7 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     autre = autre.suite(['demander']);
     const entendu = autre.texte, bonne = autre.choix.find((c) => c.id === 'juste');
     autre = autre.suite(['juste']);
-    verifier(hesitation === FREINS.engagement.hesite[0] && entendu === FREINS.engagement.indice[0] && bonne.label.includes('aucun mandat') && autre.texte.includes('bureau'), 'un frein tiré au sort amène ses mots, sa réponse et sa question d’après');
+    verifier(hesitation === FREINS.engagement.hesite[0] && entendu === FREINS.engagement.indice[0] && bonne.label.includes('à ton rythme') && autre.texte.includes('bureau'), 'un frein tiré au sort amène ses mots, sa réponse et sa question d’après');
 
     // Toute la troupe : chacun·e a sa scène, et toute conversation mène quelque part
     const troupe = PERSONNES;

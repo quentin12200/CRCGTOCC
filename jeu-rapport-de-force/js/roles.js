@@ -49,19 +49,19 @@ export const PROLOGUES = {
     sarah: [
         {
             titre: USINE.titre,
-            texte: 'Sarah est opératrice à l’atelier de montage depuis huit mois. Elle apprend encore le métier, et ne connaît guère que son équipe.\n\nKorvane emploie 500 personnes. Il y a un an, un groupe financier a racheté l’entreprise. Depuis, un mot revient à toutes les réunions : « compétitivité ».',
+            texte: 'Sarah est opératrice à l’atelier de montage depuis huit mois. Elle apprend le métier et voit ses collègues transmettre leurs gestes tout en courant après les objectifs.\n\nKorvane emploie 500 personnes. Depuis son rachat par un groupe financier, chacun doit produire davantage. On appelle cela la « compétitivité ».',
             suivant: 'Et puis ?'
         },
-        { titre: 'Ce que Sarah a vu', texte: VU.texte, lignes: VU.lignes, sousTexte: VU.sousTexte, suivant: 'Ça ne peut pas durer' },
+        { titre: 'Ce que Sarah a vu', texte: 'Sarah n’a pas cherché les problèmes. Les horaires changent, les collègues s’épuisent, et plusieurs contrats restent précaires. Elle se demande pourquoi chacun devrait se débrouiller seul.', lignes: VU.lignes, sousTexte: VU.sousTexte, suivant: 'Ça ne peut pas durer' },
         {
             titre: 'Un samedi matin',
-            texte: 'Au marché, quelqu’un lui tend un tract de l’union locale CGT. Sarah s’arrête, et raconte. Josiane, une camarade, l’écoute une heure avant de parler.\n\n« Tu n’as pas à tout savoir tout de suite. La formation est là pour ça, et nous aussi. »\n\nSarah prend sa carte.',
+            texte: 'Au marché, Sarah s’arrête devant un tract de l’union locale CGT. Josiane l’écoute et lui propose de revoir avec elle ce qui se passe au travail.\n\n« Tu connais ton poste et tes collègues. Tu n’as pas à tout savoir : on apprend ensemble, sur le terrain et par la formation. Est-ce que tu veux construire ça avec nous ? »\n\nSarah prend sa carte.',
             sousTexte: 'Syndiqué·es à la CGT chez Korvane : 1. Sarah n’a encore suivi aucune formation.',
             suivant: 'Et le lundi ?'
         },
         {
             titre: 'La question de Lucas',
-            texte: 'À la pause, Lucas lui demande : « Et la CGT, ça sert à quoi ? » Sarah ne sait pas trop quoi répondre.\n\nLes précaires lui parlent volontiers : elle est des leurs. Pour les convaincre, il lui reste à apprendre.',
+            texte: 'À la pause, Lucas lui demande : « La CGT, pour un intérimaire comme moi, ça change quoi ? » Sarah hésite.\n\nElle connaît la précarité et ses effets. Plutôt que de lui réciter une réponse, elle lui demande ce qu’il voudrait changer. Elle pourra ensuite chercher avec lui et proposer l’adhésion.',
             lignes: FORMATIONS,
             sousTexte: '« Une carte, c’est le début. On ne laisse personne se débrouiller seul avec. »',
             suivant: 'Et dans l’atelier, on fait comment ?'
@@ -70,23 +70,23 @@ export const PROLOGUES = {
     corinne: [
         {
             titre: USINE.titre,
-            texte: 'Corinne travaille à l’atelier de montage depuis quinze ans. Tout le monde la connaît.\n\nKorvane emploie 500 personnes. Il y a un an, un groupe financier a racheté l’entreprise. Depuis, un mot revient à toutes les réunions : « compétitivité ».',
+            texte: 'Corinne travaille à l’atelier de montage depuis quinze ans. Ses collègues lui font confiance.\n\nKorvane emploie 500 personnes. Depuis son rachat par un groupe financier, les objectifs montent et les moyens se réduisent. La direction parle de « compétitivité » ; Corinne voit surtout ce que cela coûte au travail.',
             suivant: 'Et puis ?'
         },
         {
             titre: 'Élue sans étiquette',
-            texte: 'Aux dernières élections du CSE, des collègues l’ont poussée : « Toi, tu sais parler. » Corinne a été élue au second tour, sans étiquette syndicale.\n\nDepuis, elle a des heures de délégation, et la direction lui donne des informations.',
+            texte: 'Aux dernières élections du CSE, des collègues l’ont poussée à se présenter : « Toi, tu connais le boulot. » Corinne a été élue au second tour, sans étiquette syndicale.\n\nElle découvre les heures de délégation et les informations du CSE, mais cherche encore comment associer les collègues à son mandat.',
             suivant: 'Et en réunion ?'
         },
-        { titre: 'Ce que Corinne a vu', texte: VU.texte, lignes: VU.lignes, sousTexte: VU.sousTexte, suivant: 'Elle le dit à la direction' },
+        { titre: 'Ce que Corinne a vu', texte: 'Corinne constate que les moyens du mandat ne suffisent pas à eux seuls : les salariés ont besoin de s’organiser pour faire entendre leurs revendications.', lignes: VU.lignes, sousTexte: VU.sousTexte, suivant: 'Elle le dit à la direction' },
         {
             titre: 'Seule à la table',
-            texte: 'En réunion, Corinne pose ses questions. La direction prend note, et rien ne bouge.\n\nÀ l’atelier, on lui dit : « Toi qui es élue, tu vas t’en occuper, hein ? »',
+            texte: 'Corinne apporte au CSE les difficultés signalées par ses collègues. La direction promet d’examiner les questions. Au poste, on l’interpelle : « Toi qui es élue, tu vas t’en occuper ? »\n\nElle se demande comment passer d’un mandat qui repose sur elle à une force qui repose sur les salariés.',
             suivant: 'Où aller ?'
         },
         {
             titre: 'La porte de l’union locale',
-            texte: 'Corinne pousse la porte de l’union locale CGT. Josiane, une camarade, l’écoute une heure avant de parler.\n\n« Un mandat sans personne derrière, ça ne pèse pas lourd. Ici, tu ne seras plus seule. »\n\nCorinne prend sa carte.',
+            texte: 'À l’union locale, Josiane écoute Corinne raconter son mandat.\n\n« Les moyens du CSE sont utiles, mais ils ne remplacent pas un syndicat. Organiser les collègues, leur proposer la carte et construire avec eux les revendications, c’est ce qui donnera de la force à ton mandat. Tu veux qu’on le fasse ensemble ? »\n\nCorinne prend sa carte.',
             lignes: FORMATIONS,
             sousTexte: 'Syndiqué·es à la CGT chez Korvane : 1. Tout reste à construire.',
             suivant: 'Et dans l’atelier, on fait comment ?'
@@ -173,9 +173,9 @@ export const ROLE_REGLES = {
         p.suffit = true;
         this.changer({ confiance: 4 });
         this.echos[p.zone] = Math.min(5, (this.echos[p.zone] || 0) + 1);
-        this.noterErreur('Un mandat ne remplace pas les collègues : on agit avec eux.', 'decider');
+        this.noterErreur('Un mandat est un moyen d’action : l’élu accompagne et rend compte ; les syndiqué·es et salariés construisent aussi la revendication.', 'decider');
         this.annoncer('🗣 Ça se raconte : « Pas besoin de la carte, l’élue s’en charge. »', 'patron');
-        return this.apresDemande(this.info('Réglé pour cette fois', 'La personne compte sur l’élue. La convaincre de s’engager sera plus long.'),
+        return this.apresDemande(this.info('Réglé pour cette fois', 'La demande avance, mais la personne continue à compter sur l’élue seule. Il reste à construire une démarche avec les collègues.'),
             p, fil, demande, '« Laisse, je m’en occupe. »', '« Merci. Avec toi, pas besoin de s’en mêler. »', ouverture);
     },
 
@@ -183,7 +183,7 @@ export const ROLE_REGLES = {
         this.jour += 1;
         p.ecoute = true;
         this.changer({ confiance: 2 });
-        return this.apresDemande(this.info('À plusieurs', 'Deux collègues que ça touche iront avec vous. Ce qui se fait à plusieurs reste acquis.'),
+        return this.apresDemande(this.info('À plusieurs', 'Deux collègues concernés souhaitent venir et décider de la suite. Ils acquièrent des savoir-faire qu’ils pourront transmettre.'),
             p, fil, demande, '« On y va ensemble, avec les autres que ça touche. »', '« Bon. J’en parle à deux qui sont dans le même cas. »', ouverture);
     }
 };

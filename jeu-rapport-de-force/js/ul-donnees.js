@@ -34,12 +34,12 @@ export const ENTREPRISES = [
 export const INTRO = [
     {
         titre: 'De l’autre côté du bureau',
-        texte: 'Il y a un an, Rémi poussait la porte de l’union locale pour demander de l’aide. Depuis, le syndicat CGT Korvane existe.\n\nSur proposition de son syndicat, le congrès l’a élu à la commission exécutive de l’union locale.',
+        texte: 'Il y a un an, Rémi venait demander de l’aide à l’union locale. Les salariés de Korvane ont depuis créé leur syndicat CGT et commencé à se répartir les responsabilités.\n\nSur proposition de son syndicat, le congrès l’a élu à la commission exécutive de l’union locale. Sa nouvelle responsabilité : aider d’autres collectifs à grandir, sans les remplacer.',
         suivant: 'Et l’union locale, c’est quoi ?'
     },
     {
         titre: 'L’union locale',
-        texte: 'Elle réunit les syndicats CGT d’un même territoire, quel que soit le métier. Ici, à Valmerande : environ 10 000 habitants, quinze syndicats, et des entreprises où la CGT n’est pas.',
+        texte: 'L’union locale réunit les syndicats CGT du même territoire, tous métiers confondus. À Valmerande : environ 10 000 habitants, quinze syndicats et des lieux de travail où la CGT reste à construire. Elle organise la solidarité, le développement syndical, la formation et la convergence des revendications.',
         lignes: [
             { nom: 'Martine', texte: 'la secrétaire générale.' },
             { nom: 'Josiane', texte: 'à la permanence, pour qui pousse la porte.' },
@@ -61,10 +61,10 @@ export const DEMANDES = [
         titre: 'Un débrayage demain à 5 heures',
         texte: '« Les plannings tombent la veille pour le lendemain. On débraie demain à l’embauche. C’est notre premier. Vous pouvez venir ? »',
         choix: [
-            { id: 'faire', label: 'Rémi et un camarade prennent le piquet en main', detail: 'La banderole, la prise de parole, la discussion avec le chef.', cout: 1, rapport: 3, adherents: 1,
-                suite: 'Le piquet a tenu : c’est l’union locale qui a parlé au micro et au patron.' },
-            { id: 'accompagner', label: 'Le préparer avec eux ce soir', detail: 'Qui prend la parole, qui accueille, quelles demandes porter. Puis y être à leurs côtés.', cout: 2, autonomie: 1, rapport: 2, adherents: 4,
-                suite: 'Karine a parlé devant le dépôt. Ils ont tenu leur assemblée eux-mêmes et noté des adhésions.' }
+            { id: 'faire', label: 'Prendre en charge l’essentiel du piquet pour cette première mobilisation', detail: 'La banderole, la prise de parole, la discussion avec le chef.', cout: 1, rapport: 3, adherents: 1,
+                suite: 'Le premier piquet a tenu avec l’appui de l’UL. Les salariés ont toutefois peu pris la parole : il faudra préparer avec eux l’étape suivante.' },
+            { id: 'accompagner', label: 'Préparer avec le syndicat son premier débrayage et y être à ses côtés', detail: 'Qui prend la parole, qui accueille, quelles demandes porter. Puis y être à leurs côtés.', cout: 2, autonomie: 1, rapport: 2, adherents: 4,
+                suite: 'Karine a parlé devant le dépôt. Les salariés ont animé leur assemblée, décidé des suites et commencé à accueillir de nouveaux syndiqués.' }
         ],
         report: { adherents: -2, rapport: -3, suite: 'Ils ont débrayé seuls, peu nombreux. Karine n’a pas rappelé.' }
     },
@@ -73,10 +73,10 @@ export const DEMANDES = [
         titre: 'Des élections au CSE dans deux mois',
         texte: '« La direction vient d’annoncer les élections. On n’a jamais fait de liste. Je ne sais même pas par où commencer. »',
         choix: [
-            { id: 'faire', label: 'Rédiger leur liste et leur profession de foi', detail: 'Ce sera prêt demain matin.', cout: 1, adherents: 1,
-                suite: 'La liste est partie. Sonia la trouve très bien ; ses collègues ne l’ont pas vue avant.' },
-            { id: 'accompagner', label: 'Deux soirs avec elles', detail: 'Les revendications, les candidates, la part de femmes et d’hommes sur la liste, l’alternance.', cout: 2, autonomie: 1, adherents: 3, rapport: 1,
-                suite: 'Elles sont cinq à avoir écrit la liste. Deux nouvelles cartes aux Tilleuls.' }
+            { id: 'faire', label: 'Préparer rapidement un projet de liste et de profession de foi au local', detail: 'Ce sera prêt demain matin.', cout: 1, adherents: 1,
+                suite: 'Le projet est produit dans les délais. Sonia le trouve bien, mais les collègues ne se l’approprient pas encore.' },
+            { id: 'accompagner', label: 'Accompagner la construction de la liste et de la profession de foi', detail: 'Le mandat, les revendications, les candidatures, les règles de représentation femmes-hommes et la campagne dans les services.', cout: 2, autonomie: 1, adherents: 3, rapport: 1,
+                suite: 'Cinq collègues ont construit les documents et les défendent ensemble. Deux nouvelles cartes aux Tilleuls.' }
         ],
         report: { rapport: -2, suite: 'Sonia a déposé une liste incomplète, seule, la veille de la date limite.' }
     },
@@ -85,10 +85,10 @@ export const DEMANDES = [
         titre: 'Des heures supplémentaires jamais payées',
         texte: '« J’ai fait des semaines de 44 heures, ma fiche de paie dit 35. Il n’y a pas de syndicat chez nous. »\n\nJosiane a sorti la chaise et posé deux cafés.',
         choix: [
-            { id: 'faire', label: 'Écrire pour lui le courrier à l’employeur', detail: 'En recommandé, dès ce soir.', cout: 1,
-                suite: 'Le courrier est parti. Yanis remercie et repart. On n’a pas parlé de ses collègues.' },
-            { id: 'accompagner', label: 'Reprendre ses relevés avec lui', detail: 'Compter les heures ensemble, et lui demander qui d’autre est concerné.', cout: 2, implanter: { quaivert: 1 }, adherents: 1,
-                suite: 'Yanis a pris sa carte. Il dit qu’ils sont au moins six dans son cas.' }
+            { id: 'faire', label: 'Préparer le courrier à l’employeur pour ne pas laisser Yanis sans réponse', detail: 'En recommandé, dès ce soir.', cout: 1,
+                suite: 'Le courrier avance dans les délais. Yanis remercie l’UL ; aucun relais n’a encore été construit dans l’entreprise.' },
+            { id: 'accompagner', label: 'Examiner ensemble les relevés, les droits et les possibilités d’organisation', detail: 'Compter les heures ensemble, et lui demander qui d’autre est concerné.', cout: 2, implanter: { quaivert: 1 }, adherents: 1,
+                suite: 'Yanis a pris sa carte, identifié six collègues concernés et convenu avec l’UL d’un premier échange collectif.' }
         ],
         report: { rapport: -1, suite: 'Yanis a attendu, puis il est parti. Il n’est pas revenu.' }
     },
@@ -97,10 +97,10 @@ export const DEMANDES = [
         titre: 'Plus personne pour la trésorerie',
         texte: '« Notre trésorière a muté cet été. Les cotisations ne sont plus reversées et personne n’ose toucher au fichier. »',
         choix: [
-            { id: 'faire', label: 'Reprendre leur trésorerie pour l’instant', detail: 'Une soirée, et les comptes sont à jour.', cout: 1,
-                suite: 'Les cotisations sont à jour. Au Belvédère, on sait que l’UL s’en occupe.' },
-            { id: 'accompagner', label: 'Former deux d’entre eux', detail: 'Le fichier, les reversements, la part de la cotisation qui revient à chaque structure.', cout: 2, autonomie: 1, adherents: 2,
-                suite: 'Deux enseignants tiennent la trésorerie à deux. Didier souffle.' }
+            { id: 'faire', label: 'Remettre temporairement les comptes à jour pour éviter un blocage financier', detail: 'Une soirée, et les comptes sont à jour.', cout: 1,
+                suite: 'Les comptes sont à jour pour cette fois. Le lycée dépend encore de l’UL pour la prochaine échéance.' },
+            { id: 'accompagner', label: 'Accompagner deux camarades à reprendre ensemble la trésorerie', detail: 'Le fichier, les reversements, la part de la cotisation qui revient à chaque structure.', cout: 2, autonomie: 1, adherents: 2,
+                suite: 'Deux enseignants ont appris la procédure et tiennent la trésorerie en binôme ; le suivi reste possible si une difficulté survient.' }
         ],
         report: { adherents: -3, rapport: -1, suite: 'Des syndiqué·es du Belvédère pensent avoir été oublié·es.' }
     },
@@ -112,10 +112,10 @@ export const DEMANDES = [
         titre: 'La direction nous convoque',
         texte: '« Depuis le piquet, ils veulent nous recevoir jeudi. C’est vous qui avez parlé la dernière fois… vous venez à notre place ? »',
         choix: [
-            { id: 'faire', label: 'Rémi y va et porte leurs demandes', cout: 1, rapport: 2,
-                suite: 'La direction a écouté Rémi poliment. Karine attend de savoir quand il revient.' },
-            { id: 'accompagner', label: 'Préparer l’entrevue avec eux', detail: 'Qui dit quoi, ce qu’on accepte, comment rendre compte aux collègues.', cout: 2, autonomie: 1, adherents: 3, rapport: 3,
-                suite: 'Ils y sont allés à trois, ont obtenu les plannings une semaine à l’avance et l’ont annoncé eux-mêmes.' }
+            { id: 'faire', label: 'Se déplacer à l’entretien pour porter le dossier en urgence', cout: 1, rapport: 2,
+                suite: 'La direction a entendu le dossier. Karine attend le compte rendu et ne sait pas encore comment préparer la suite avec ses collègues.' },
+            { id: 'accompagner', label: 'Préparer avec le syndicat le mandat et accompagner la délégation', detail: 'Qui dit quoi, ce qu’on accepte, comment rendre compte aux collègues.', cout: 2, autonomie: 1, adherents: 3, rapport: 3,
+                suite: 'Ils ont négocié à trois et obtenu des plannings annoncés une semaine à l’avance dans ce scénario. Ils font le compte rendu aux collègues et suivent l’application.' }
         ],
         report: { adherents: -3, rapport: -2, suite: 'Personne n’est allé à l’entrevue. La direction dit que le sujet est clos.' }
     },
@@ -124,10 +124,10 @@ export const DEMANDES = [
         titre: 'Les urgences ferment la nuit',
         texte: '« Ils veulent fermer les urgences la nuit. On veut manifester samedi en quinze. L’hôpital, c’est toute la ville. »',
         choix: [
-            { id: 'faire', label: 'L’UL prépare le tract et le trajet', detail: 'Rapide : on a l’habitude.', cout: 1, rapport: 3, adherents: 1,
-                suite: 'La manifestation a eu lieu : surtout des hospitaliers et quelques drapeaux de l’UL.' },
-            { id: 'accompagner', label: 'Réunir les syndicats pour la construire ensemble', detail: 'Chacun prend une tâche, et les habitants sont invités.', cout: 2, autonomie: 1, rapport: 9, adherents: 5,
-                suite: 'Cheminots, territoriaux, retraité·es, lycée : la rue principale était pleine.' }
+            { id: 'faire', label: 'Centraliser la préparation pour gagner du temps', detail: 'Rapide : on a l’habitude.', cout: 1, rapport: 3, adherents: 1,
+                suite: 'Le tract est sorti et la manifestation a eu lieu. L’essentiel des participants vient de l’hôpital : la mobilisation de toute la ville reste à construire.' },
+            { id: 'accompagner', label: 'Construire avec les syndicats une mobilisation interprofessionnelle', detail: 'Chacun prend une tâche, et les habitants sont invités.', cout: 2, autonomie: 1, rapport: 9, adherents: 5,
+                suite: 'Les cheminots, territoriaux, retraités et enseignants ont participé à la préparation. La mobilisation a pris de l’ampleur et le collectif fixe une prochaine rencontre.' }
         ],
         report: { rapport: -5, suite: 'La manifestation de l’hôpital est passée inaperçue. On demande où était la CGT.' }
     },
@@ -137,10 +137,10 @@ export const DEMANDES = [
         titre: 'Et la campagne ?',
         texte: '« La liste est déposée. Mais les collègues me demandent ce qu’il y a dedans, et je ne sais pas quoi répondre. »',
         choix: [
-            { id: 'faire', label: 'Aller tracter pour elles à la sortie', cout: 1, rapport: 1, adherents: 1,
-                suite: 'Rémi a distribué les tracts. À la clinique, on demande qui c’est.' },
-            { id: 'accompagner', label: 'Reprendre la liste avec elle et ses colistières', detail: 'Pour qu’elles sachent la défendre.', cout: 2, autonomie: 1, adherents: 3, rapport: 2,
-                suite: 'Les candidates ont fait elles-mêmes le tour des services.' }
+            { id: 'faire', label: 'Renforcer la distribution avec des militants de l’UL', cout: 1, rapport: 1, adherents: 1,
+                suite: 'Rémi a distribué les tracts. Ils circulent, mais les personnels identifient encore mal les candidates et leurs revendications.' },
+            { id: 'accompagner', label: 'Préparer avec le syndicat des tournées dans les services', detail: 'Pour qu’elles sachent la défendre.', cout: 2, autonomie: 1, adherents: 3, rapport: 2,
+                suite: 'Les candidates ont rencontré les équipes de jour et de nuit, recueilli des réactions et organisé un retour aux syndiqué·es.' }
         ],
         report: { adherents: -1, rapport: -2, suite: 'La campagne des Tilleuls s’est faite sans nous.' }
     },
@@ -150,10 +150,10 @@ export const DEMANDES = [
         titre: 'On veut faire campagne',
         texte: '« On a la liste. On voudrait aller dans chaque service, mais on a peur des questions. Vous nous entraînez ? »',
         choix: [
-            { id: 'faire', label: 'Leur donner des tracts tout prêts', cout: 1, adherents: 1,
-                suite: 'Les tracts sont restés en salle de pause.' },
-            { id: 'accompagner', label: 'S’entraîner ensemble aux questions', detail: 'Le temps, la peur, le prix : écouter avant de répondre.', cout: 2, autonomie: 1, adherents: 5, rapport: 3,
-                suite: 'Elles ont fait tous les services, de jour comme de nuit.' }
+            { id: 'faire', label: 'Transmettre le matériel de campagne déjà disponible', cout: 1, adherents: 1,
+                suite: 'Le matériel est prêt et disponible, mais faute de tournées prévues il est peu distribué.' },
+            { id: 'accompagner', label: 'Préparer des mises en situation et des tournées avec les candidates', detail: 'Le temps, la peur, le prix : écouter avant de répondre.', cout: 2, autonomie: 1, adherents: 5, rapport: 3,
+                suite: 'Elles ont parcouru les services de jour et de nuit, identifié les hésitations et prévu un suivi des collègues rencontrés.' }
         ],
         report: { rapport: -1, suite: 'Elles ont fait campagne comme elles ont pu.' }
     },
@@ -163,10 +163,10 @@ export const DEMANDES = [
         titre: 'Ils sont revenus à trois',
         texte: '« J’ai amené Léa et Moussa. On veut faire quelque chose, mais sans se griller. »',
         choix: [
-            { id: 'faire', label: 'Tracter devant l’entrepôt à leur place', cout: 1, rapport: 1,
-                suite: 'Le tract a circulé. Léa et Moussa attendent de voir.' },
-            { id: 'accompagner', label: 'Une première réunion, avec eux', detail: 'Leurs revendications, leurs droits, qui contacter, comment se protéger.', cout: 2, implanter: { quaivert: 2 }, adherents: 2, rapport: 3,
-                suite: 'Une section CGT existe chez Quaivert. Ils préparent leur demande d’élections.' }
+            { id: 'faire', label: 'Organiser rapidement une diffusion extérieure', cout: 1, rapport: 1,
+                suite: 'Le tract a circulé. Léa et Moussa l’ont lu, sans encore prendre part à la construction du syndicat.' },
+            { id: 'accompagner', label: 'Préparer une première rencontre avec les salariés concernés', detail: 'Leurs revendications, leurs droits, qui contacter, comment se protéger.', cout: 2, implanter: { quaivert: 2 }, adherents: 2, rapport: 3,
+                suite: 'Une section CGT existe chez Quaivert dans ce scénario. Les syndiqué·es se répartissent les responsabilités et préparent leur demande d’élections.' }
         ],
         report: { adherents: -1, rapport: -2, implanter: { quaivert: 0 }, suite: 'Sans réunion, les trois de Quaivert ont laissé tomber.' }
     },
@@ -175,10 +175,10 @@ export const DEMANDES = [
         titre: 'Convoquée lundi, sans élu·es',
         texte: '« J’ai une lettre pour un entretien préalable. Chez Maurel il n’y a pas de CSE, personne pour m’accompagner. »',
         choix: [
-            { id: 'faire', label: 'Josiane, conseillère du salarié, l’accompagne', detail: 'Sans élu·es dans l’entreprise, c’est possible avec la liste arrêtée par l’administration.', cout: 1, rapport: 1,
-                suite: 'Josiane était à l’entretien. Nathalie garde son poste, et s’en retourne.' },
-            { id: 'accompagner', label: 'L’accompagner, puis revoir avec elle ce qui se passe chez Maurel', detail: 'Elle n’est sans doute pas la seule.', cout: 2, implanter: { maurel: 1 }, adherents: 1, rapport: 1,
-                suite: 'Nathalie garde son poste et prend sa carte. Des collègues veulent la rencontrer.' }
+            { id: 'faire', label: 'Assurer l’accompagnement urgent par une conseillère du salarié habilitée', detail: 'Vérifier les conditions et le courrier de convocation ; en l’absence de représentants du personnel, orienter vers la liste administrative applicable.', cout: 1, rapport: 1,
+                suite: 'Nathalie a bénéficié d’un accompagnement et conserve son poste dans ce scénario. Elle n’a pas encore évoqué les autres salariés ni la suite syndicale.' },
+            { id: 'accompagner', label: 'Assurer l’accompagnement et proposer un suivi syndical à Nathalie', detail: 'Elle n’est sans doute pas la seule.', cout: 2, implanter: { maurel: 1 }, adherents: 1, rapport: 1,
+                suite: 'Nathalie conserve son poste et prend sa carte. Avec son accord, l’UL prévoit de rencontrer les collègues intéressés et de les organiser.' }
         ],
         report: { rapport: -3, suite: 'Nathalie est allée seule à son entretien.' }
     },
@@ -189,10 +189,10 @@ export const DEMANDES = [
         titre: 'Toi qui es à l’UL…',
         texte: '« La négociation annuelle arrive. Toi qui es à l’union locale maintenant, tu nous écris le tract ? Tu fais ça mieux que nous. »',
         choix: [
-            { id: 'faire', label: 'L’écrire ce soir', detail: 'Tu connais la maison.', cout: 1, rapport: 1,
-                suite: 'Le tract est bon. À Korvane, on attend le prochain.' },
-            { id: 'accompagner', label: 'Les laisser écrire, et relire avec eux', detail: 'Partir de ce que les services font remonter.', cout: 2, autonomie: 1, adherents: 4, rapport: 2,
-                suite: 'Le tract a les mots des services. Trois collègues l’ont écrit, ils le distribuent eux-mêmes.' }
+            { id: 'faire', label: 'Rédiger un document prêt à diffuser pour tenir le délai', detail: 'Tu connais la maison.', cout: 1, rapport: 1,
+                suite: 'Le document est prêt. Faute de débat en amont, les militants de Korvane attendent de nouveau l’aide de l’UL.' },
+            { id: 'accompagner', label: 'Accompagner le syndicat pour produire son propre tract', detail: 'Partir de ce que les services font remonter.', cout: 2, autonomie: 1, adherents: 4, rapport: 2,
+                suite: 'Les collègues des services reconnaissent leurs demandes. Trois syndiqués ont préparé le tract, le distribuent et recueillent les réactions.' }
         ],
         report: { adherents: -2, rapport: -1, suite: 'À Korvane, la négociation a commencé sans tract.' }
     },
@@ -201,10 +201,10 @@ export const DEMANDES = [
         titre: 'Deux pour un étage entier',
         texte: '« La nuit on est deux pour quarante résidents. On est épuisées. On a besoin que quelqu’un parle à la direction. »',
         choix: [
-            { id: 'faire', label: 'Écrire à la direction au nom de l’UL', cout: 1, rapport: 2,
-                suite: 'La direction a répondu à l’UL qu’elle « étudie la question ».' },
-            { id: 'accompagner', label: 'Construire avec elles leurs revendications', detail: 'Réunir les collègues, noter les faits, choisir qui porte quoi.', cout: 2, autonomie: 2, adherents: 6, rapport: 3,
-                suite: 'Elles ont écrit leur cahier revendicatif et l’ont remis à quinze.' }
+            { id: 'faire', label: 'Intervenir immédiatement par écrit en appui du dossier', cout: 1, rapport: 2,
+                suite: 'La réponse est arrivée : la direction étudie la question. Les salariés ne disposent pas encore d’un cadre collectif pour décider de la suite.' },
+            { id: 'accompagner', label: 'Construire avec les équipes le cahier revendicatif et la délégation', detail: 'Réunir les collègues, noter les faits, choisir qui porte quoi.', cout: 2, autonomie: 2, adherents: 6, rapport: 3,
+                suite: 'Quinze collègues ont remis leur cahier revendicatif. Elles ont fixé une date pour rendre compte des réponses et décider de la suite.' }
         ],
         report: { adherents: -2, rapport: -2, suite: 'Rachida parle d’arrêter : « de toute façon, on est seules ».' }
     },
@@ -223,10 +223,10 @@ export const DEMANDES = [
         titre: 'Une proposition dérisoire',
         texte: '« À la NAO, ils proposent presque rien. Je suis seule autour de la table et je dois répondre vendredi. »',
         choix: [
-            { id: 'faire', label: 'Rédiger la réponse pour elle', cout: 1, rapport: 1,
-                suite: 'La réponse était solide. Julie l’a lue seule devant la direction.' },
-            { id: 'accompagner', label: 'Consulter les collègues avec elle', detail: 'Un questionnaire, un point à la sortie, puis une délégation.', cout: 2, autonomie: 1, adherents: 5, rapport: 3,
-                suite: 'Julie n’est plus seule : quatre collègues l’ont suivie à la table.' }
+            { id: 'faire', label: 'Aider Julie à préparer une réponse écrite dans les délais', cout: 1, rapport: 1,
+                suite: 'La réponse est structurée et présentée à temps ; Julie reste néanmoins seule dans la négociation.' },
+            { id: 'accompagner', label: 'Préparer avec le syndicat un mandat de négociation et une délégation', detail: 'Un questionnaire, un point à la sortie, puis une délégation.', cout: 2, autonomie: 1, adherents: 5, rapport: 3,
+                suite: 'Quatre collègues accompagnent Julie. Ils portent le mandat ensemble et préparent un retour aux syndiqué·es.' }
         ],
         report: { rapport: -2, suite: 'Julie a signé parce qu’elle ne savait pas quoi faire d’autre.' }
     },
@@ -236,10 +236,10 @@ export const DEMANDES = [
         titre: 'Les cotisations, encore',
         texte: '« C’est la fin du trimestre. Tu repasses faire les comptes ? »',
         choix: [
-            { id: 'faire', label: 'Les refaire', cout: 1,
-                suite: 'C’est fait. Jusqu’au trimestre prochain.' },
-            { id: 'accompagner', label: 'Cette fois, former quelqu’un du lycée', cout: 2, autonomie: 1, adherents: 2,
-                suite: 'Une surveillante reprend la trésorerie.' }
+            { id: 'faire', label: 'Régulariser provisoirement les comptes', cout: 1,
+                suite: 'Les comptes sont faits, mais personne au lycée ne maîtrise encore la procédure.' },
+            { id: 'accompagner', label: 'Accompagner une camarade du lycée et préparer un binôme', cout: 2, autonomie: 1, adherents: 2,
+                suite: 'Une surveillante reprend la trésorerie ; elle transmettra la méthode à un deuxième camarade avec le soutien ponctuel de l’UL.' }
         ],
         report: { adherents: -3, rapport: -1, suite: 'Le Belvédère n’a toujours personne pour les comptes.' }
     },
@@ -249,10 +249,10 @@ export const DEMANDES = [
         titre: 'Ils veulent des élections',
         texte: '« On est sept maintenant. On a plus de onze salariés depuis des années : on peut demander un CSE, non ? »',
         choix: [
-            { id: 'faire', label: 'Envoyer la demande d’élections à leur place', cout: 1, rapport: 1,
-                suite: 'La demande est partie au nom de l’UL. Chez Maurel, on attend.' },
-            { id: 'accompagner', label: 'La préparer avec eux, et parler de la liste', cout: 2, implanter: { maurel: 2 }, adherents: 4, rapport: 3,
-                suite: 'La CGT est chez Maurel. La demande d’élections porte leurs noms.' }
+            { id: 'faire', label: 'Préparer le courrier de demande d’élections au nom de l’UL', cout: 1, rapport: 1,
+                suite: 'Le courrier est parti. Les salariés attendent toujours le calendrier et n’ont pas encore préparé leur campagne.' },
+            { id: 'accompagner', label: 'Préparer avec les syndiqué·es la demande et le plan de campagne', cout: 2, implanter: { maurel: 2 }, adherents: 4, rapport: 3,
+                suite: 'La CGT est implantée chez Maurel. Les syndiqués connaissent les démarches à suivre et commencent à construire la campagne.' }
         ],
         report: { rapport: -2, suite: 'Chez Maurel, l’élan retombe.' }
     },
@@ -263,10 +263,10 @@ export const DEMANDES = [
         titre: 'Les nouvelles cartes de l’année',
         texte: '« Des syndiqué·es sont arrivé·es dans plusieurs bases et n’ont encore eu aucune formation. On fait quoi ? »',
         choix: [
-            { id: 'faire', label: 'Les inscrire à la prochaine session de l’union départementale', cout: 1, adherents: 2,
-                suite: 'Les inscriptions sont envoyées. La session est dans quelques mois.' },
-            { id: 'accompagner', label: 'Monter ici une journée « Découvrir la CGT »', detail: 'Avec des camarades de plusieurs syndicats pour l’animer.', cout: 2, adherents: 8, rapport: 5,
-                suite: 'La journée a fait se rencontrer des gens qui ne se connaissaient pas. Ils ont échangé leurs numéros.' }
+            { id: 'faire', label: 'Inscrire les camarades à la prochaine session départementale disponible', cout: 1, adherents: 2,
+                suite: 'Les inscriptions sont envoyées, mais la formation ne commence que dans quelques mois. Il reste à organiser le suivi des nouvelles cartes.' },
+            { id: 'accompagner', label: 'Construire une session de proximité avec les syndicats et la formation départementale', detail: 'Avec des camarades de plusieurs syndicats pour l’animer.', cout: 2, adherents: 8, rapport: 5,
+                suite: 'Les syndiqués ont rencontré des camarades d’autres métiers et identifié des suites dans leurs syndicats.' }
         ],
         report: { adherents: -4, rapport: -1, suite: 'Des nouvelles cartes n’ont pas été renouvelées.' }
     },
@@ -275,10 +275,10 @@ export const DEMANDES = [
         titre: 'Le bureau du quartier haut va fermer',
         texte: '« Ils ferment le bureau des Hauts-Prés. Pour les anciens du quartier, c’est le dernier service public. »',
         choix: [
-            { id: 'faire', label: 'Lancer une pétition au nom de l’UL', cout: 1, rapport: 2,
-                suite: 'La pétition a recueilli des signatures. Elle est à la mairie.' },
-            { id: 'accompagner', label: 'Préparer avec eux une réunion publique', detail: 'Postiers et habitants autour de la même table.', cout: 2, autonomie: 1, adherents: 3, rapport: 6,
-                suite: 'La salle était pleine. Un collectif d’habitants se réunit avec les postiers.' }
+            { id: 'faire', label: 'Lancer une pétition pour donner rapidement de la visibilité', cout: 1, rapport: 2,
+                suite: 'La pétition est remise à la mairie. Il reste à construire un cadre où les habitants et les postiers puissent décider des suites.' },
+            { id: 'accompagner', label: 'Construire une réunion publique avec les acteurs concernés', detail: 'Postiers et habitants autour de la même table.', cout: 2, autonomie: 1, adherents: 3, rapport: 6,
+                suite: 'Les postiers et les habitants ont adopté des revendications communes et organisé la prochaine réunion du collectif.' }
         ],
         report: { rapport: -3, suite: 'Le bureau des Hauts-Prés a fermé sans bruit.' }
     },
@@ -287,10 +287,10 @@ export const DEMANDES = [
         titre: 'Préparer le congrès',
         texte: '« Le congrès approche : le bilan de l’année, l’orientation, et des candidatures pour la commission exécutive, proposées par les syndicats. Comment on s’y prend ? »',
         choix: [
-            { id: 'faire', label: 'Écrire le bilan à deux, au local', cout: 1,
-                suite: 'Le document est prêt. Les syndicats le découvriront au congrès.' },
-            { id: 'accompagner', label: 'Passer voir les syndicats un par un', detail: 'Ce qu’ils ont vécu, ce qu’ils attendent, qui veut s’engager.', cout: 2, rapport: 3,
-                suite: 'Le bilan est parti de ce que les syndicats ont dit. Des candidatures arrivent.' }
+            { id: 'faire', label: 'Préparer un projet de bilan avec les responsables disponibles', cout: 1,
+                suite: 'Le document est prêt pour le congrès. Faute de rencontres préalables, plusieurs syndicats le découvrent le jour même.' },
+            { id: 'accompagner', label: 'Préparer le congrès en rencontrant les syndicats', detail: 'Ce qu’ils ont vécu, ce qu’ils attendent, qui veut s’engager.', cout: 2, rapport: 3,
+                suite: 'Le bilan reflète l’activité réelle des syndicats. Des propositions d’orientation et de nouvelles candidatures arrivent.' }
         ],
         report: { rapport: -2, suite: 'Le congrès se prépare à la dernière minute.' }
     },
@@ -300,10 +300,10 @@ export const DEMANDES = [
         titre: '« Et maintenant ? »',
         texte: '« La direction “étudie”. Les collègues me demandent ce que fait le syndicat. Vous pouvez la relancer ? »',
         choix: [
-            { id: 'faire', label: 'Relancer la direction', cout: 1, rapport: 1,
-                suite: 'Une relance de plus est partie.' },
-            { id: 'accompagner', label: 'Réunir les collègues avec elle', cout: 2, autonomie: 2, adherents: 4, rapport: 3,
-                suite: 'Elles ont décidé ensemble d’aller voir la direction à douze.' }
+            { id: 'faire', label: 'Relancer la direction avant la prochaine échéance', cout: 1, rapport: 1,
+                suite: 'Une relance écrite est partie. Les collègues ne sont pas encore associés au choix de la suite.' },
+            { id: 'accompagner', label: 'Organiser le point d’étape avec les collègues et leur délégation', cout: 2, autonomie: 2, adherents: 4, rapport: 3,
+                suite: 'Elles ont examiné les réponses de la direction, décidé à douze de construire une nouvelle démarche et préparé un compte rendu.' }
         ],
         report: { adherents: -2, rapport: -2, suite: 'Aux Glycines, on n’y croit plus.' }
     },
@@ -312,10 +312,10 @@ export const DEMANDES = [
         titre: 'Personne chez Phonéa',
         texte: '« Au centre d’appels, pas une carte, et deux personnes sont passées me voir ce mois-ci. On tente quelque chose ? »',
         choix: [
-            { id: 'faire', label: 'Aller tracter à la sortie', cout: 1, implanter: { phonea: 1 }, rapport: 1,
-                suite: 'Des tracts pris, deux numéros notés chez Phonéa.' },
-            { id: 'accompagner', label: 'Y aller avec des camarades de plusieurs syndicats', detail: 'Et proposer aux deux personnes de revenir avec leurs collègues.', cout: 2, implanter: { phonea: 2 }, adherents: 3, rapport: 4,
-                suite: 'Cinq salarié·es de Phonéa se sont retrouvé·es au local. La CGT y a désormais des visages.' }
+            { id: 'faire', label: 'Distribuer un tract de contact à la sortie du centre', cout: 1, implanter: { phonea: 1 }, rapport: 1,
+                suite: 'Des tracts ont été distribués et deux personnes intéressées ont laissé un contact. Il faut convenir d’une suite avec leur accord.' },
+            { id: 'accompagner', label: 'Construire une tournée interprofessionnelle et une rencontre avec les salariés', detail: 'Et proposer aux deux personnes de revenir avec leurs collègues.', cout: 2, implanter: { phonea: 2 }, adherents: 3, rapport: 4,
+                suite: 'Cinq salariés de Phonéa se retrouvent à l’UL. Ils commencent à identifier leurs revendications, les collègues à rencontrer et la possibilité de se syndiquer.' }
         ],
         report: { suite: 'Phonéa attendra.' }
     }
@@ -326,8 +326,8 @@ export const DEMANDES = [
 DEMANDES.push(...SITUATIONS.filter((x) => x.lieu === 'ul').map((x) => ({
     id: x.id, semaine: x.semaine, qui: x.qui, de: x.de, titre: x.titre, permanence: true, situation: true,
     choix: [
-        { id: 'bien', cout: 0, rapport: 2, adherents: 1, suite: `${x.qui} a agi avec l’union locale, et prend sa carte.` },
-        { id: 'moyen', cout: 0, suite: `${x.qui} avance, sans s’engager pour le moment.` },
+        { id: 'bien', cout: 0, rapport: 2, adherents: 1, suite: `${x.qui} a été accompagné·e et choisit de prendre sa carte. L’UL prépare un accueil et un suivi.` },
+        { id: 'moyen', cout: 0, suite: `${x.qui} avance dans ses démarches et souhaite réfléchir. On convient d’un suivi si la personne le souhaite.` },
         { id: 'mal', cout: 0, rapport: -2, suite: `${x.qui} est reparti·e avec son problème.` }
     ],
     report: { rapport: -1, suite: `${x.qui} n’est pas revenu·e.` }

@@ -12,7 +12,7 @@ export const EXEMPLES = {
         decor: 'sante',
         titre: 'Santé : une clinique',
         entreprise: 'Santéval', ville: 'Brumont', produit: 'des soins', sujet: 'fatigue',
-        histoire: 'Santéval est une clinique privée de Brumont. Il y a un an, un groupe financier l’a rachetée. Depuis, les lits se remplissent plus vite que les plannings, et un mot revient à toutes les réunions : « efficience ».',
+        histoire: 'Santéval est une clinique privée de Brumont, rachetée il y a un an par un groupe financier. Les équipes doivent accueillir plus de patients avec des effectifs serrés. On parle d’« efficience » ; les salariés interrogent le sens des soins et les choix de financement.',
         services: {
             montage: s('Urgences', 'Urgences', '« On ouvre des lits en plus, sans personne en plus. On ne prend même plus le temps de s’asseoir. »'),
             maintenance: s('Services techniques', 'Technique', '« Une panne la nuit, et c’est mon téléphone qui sonne. On ne sait plus qui est d’astreinte. »'),
@@ -39,7 +39,7 @@ export const EXEMPLES = {
         decor: 'commerce',
         titre: 'Commerce : un grand magasin',
         entreprise: 'Distrival', ville: 'Valroche', produit: 'la vente', sujet: 'horaires',
-        histoire: 'Distrival est le grand magasin de la zone de Valroche. Il y a un an, une enseigne nationale l’a racheté. Depuis, les plannings changent d’une semaine à l’autre, et un mot revient à toutes les réunions : « flexibilité ».',
+        histoire: 'Distrival est le grand magasin de Valroche, racheté par une enseigne nationale. On exige des objectifs de vente plus élevés avec des horaires instables. La direction parle de « flexibilité » ; les salariés se demandent pourquoi leurs vies devraient s’adapter à chaque variation de chiffre d’affaires.',
         services: {
             montage: s('Caisses', 'Caisses', '« Mon planning arrive le jeudi pour le lundi. Je ne peux plus rien prévoir. »'),
             maintenance: s('Entretien et technique', 'Technique', '« On répare avec des bouts de ficelle, et on nous appelle à toute heure. »'),
@@ -66,7 +66,7 @@ export const EXEMPLES = {
         decor: 'transports',
         titre: 'Transports : une société de cars',
         entreprise: 'Autocars Sorbier', ville: 'Pontaride', produit: 'du transport', sujet: 'horaires',
-        histoire: 'Autocars Sorbier assure les cars scolaires et les lignes autour de Pontaride. Il y a un an, un grand groupe de transport l’a racheté. Depuis, les journées sont coupées en morceaux, et un mot revient à toutes les réunions : « productivité ».',
+        histoire: 'Autocars Sorbier assure les lignes et les cars scolaires autour de Pontaride. Depuis le rachat par un groupe de transport, les journées se fragmentent et les amplitudes pèsent sur les conducteurs. La direction parle de « productivité » ; les salariés parlent, eux, de sécurité, de rémunération et de temps de vie.',
         services: {
             montage: s('Conducteurs de ligne', 'Conducteurs', '« Je pars à six heures, je finis à vingt heures, et on ne me paie pas le milieu. »'),
             maintenance: s('Mécanique', 'Mécanique', '« On fait rouler des cars fatigués avec des pièces qui n’arrivent pas. »'),

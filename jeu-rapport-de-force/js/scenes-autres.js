@@ -6,7 +6,7 @@ const P = (dis) => ({ id: 'proposer', dis });
 const X = { id: 'partir', dis: 'Je te laisse, on en reparle.' };
 
 // Met une conversation au format : les sorties « proposer » et « partir » partout
-export function scene({ debut, repart, recit, agir, propose, ...reste }) {
+export function scene({ debut, repart, recit, agir, propose, adhesion, ...reste }) {
     const [p1, p2, p3, p4] = propose;
     return {
         ensuite: 'recit',
@@ -16,7 +16,7 @@ export function scene({ debut, repart, recit, agir, propose, ...reste }) {
             repart: [repart, P(p2), X],
             recit: [...recit, P(p3), X],
             agir: [...agir, P(p4), X],
-            fin: [P('Alors, à plusieurs. Tu en es ?'), X]
+            fin: [P(adhesion || 'Alors, à plusieurs. Tu en es ?'), X]
         }
     };
 }
@@ -24,6 +24,7 @@ export function scene({ debut, repart, recit, agir, propose, ...reste }) {
 export const AUTRES_SCENES = {
     // ---------- L'atelier ----------
     elodie: scene({
+        adhesion: 'On construit ensemble la revendication sur l’égalité salariale. Tu veux rejoindre la CGT pour la décider et la suivre avec les autres ?',
         elle: true, pause: 4,
         lieu: 'Au contrôle, le pied à coulisse à la main',
         caractere: 'Méticuleuse',
@@ -44,10 +45,10 @@ export const AUTRES_SCENES = {
             { id: 'depuis', mot: 'deux', dis: 'Deux cents euros, depuis combien de temps ?', o: 1, note: 'Prendre la mesure avec elle.', rep: '« Six ans. Je n’ose pas faire le calcul. Et la fille du {controle|contrôle} a le même doute. »', vers: 'agir' },
             { id: 'droit', dis: 'À travail égal ou de valeur égale, femmes et hommes doivent être payés pareil. C’est la loi.', o: 1, marque: 'explique', note: 'Le droit, sur son cas précis.', rep: '« La loi. Donc je ne suis pas une envieuse. La fille du {controle|contrôle} non plus. »', vers: 'agir' },
             { id: 'chef', mot: 'lui', dis: 'Va voir le chef et exige la même chose que lui.', o: -1, note: 'L’envoyer seule réclamer.', rep: '« Toute seule ? Pour qu’on me dise que je suis jalouse ? »', vers: 'agir' },
-            { id: 'discret', dis: 'Ça reste entre nous. Tu veux qu’on regarde ça comment ?', o: 1, note: 'La laisser maîtresse de ce qu’elle dit.', rep: '« Discrètement. Avec des éléments qui tiennent. »', vers: 'agir' }
+            { id: 'discret', dis: 'Ça reste entre nous. Tu veux qu’on regarde ça comment ?', o: 1, note: 'Lui laisser le choix de ce qu’elle partage et avec qui.', rep: '« Discrètement. Avec des éléments qui tiennent. »', vers: 'agir' }
         ],
         agir: [
-            { id: 'aider', dis: 'On réunit ce qui permet de comparer les deux postes, ligne par ligne.', o: 1, marque: 'aide', note: 'Bâtir la preuve avec elle.', rep: '« Ça, je sais faire. Mesurer, comparer. »', vers: 'fin' },
+            { id: 'aider', dis: 'On réunit ce qui permet de comparer les deux postes, ligne par ligne.', o: 1, marque: 'aide', note: 'Réunir avec elle les éléments utiles et vérifier ce qu’ils montrent, sans l’exposer.', rep: '« Ça, je sais faire. Mesurer, comparer. »', vers: 'fin' },
             { id: 'autres', mot: 'controle', dis: 'Et si vous compariez à deux, avec elle ?', o: 1, note: 'Son doute est partagé.', rep: '« À deux, on aurait moins l’air de se plaindre. »', vers: 'fin' },
             { id: 'patience', dis: 'Attends l’entretien annuel, ça viendra.', o: -1, note: 'Lui dire d’attendre, après six ans.', rep: '« J’ai attendu six fois. »', vers: 'fin' }
         ],
@@ -55,17 +56,19 @@ export const AUTRES_SCENES = {
         carte: {
             indice: '« Le {cinq|5}, le loyer part. Le 10, la voiture. Après, je fais les courses à l’{euro|euro près}. »',
             justes: [
-                { id: 'juste', dis: 'C’est 1 % du salaire net, et une partie revient en crédit d’impôt. On le calcule sur ta paie.' },
+                { id: 'juste', dis: 'On peut calculer ensemble ta cotisation à partir de ta situation et regarder le crédit d’impôt si tu y as droit. Elle finance l’organisation dont tu décides.' },
                 { id: 'calcul', mot: 'euro', dis: 'On fait le compte à l’euro près, avec ta fiche : tu décideras sur le vrai chiffre.', note: 'Répondre avec sa précision à elle.' }
             ],
             fausses: [
                 { id: 'faux1', mot: 'cinq', dis: 'Avec l’augmentation, tu ne sentiras pas la cotisation.' },
-                { id: 'faux2', dis: 'La carte n’oblige à aucune grève.' }
+                { id: 'faux2', dis: 'Adhérer te permet de débattre et de décider ; participer à une grève reste ton choix.' }
             ]
         }
     }),
 
     lucas: scene({
+
+        adhesion: 'Tu souhaites prendre ta carte et t’organiser avec les intérimaires et les embauchés, à ton rythme, pour défendre vos droits et l’emploi stable ?',
         pause: 3,
         lieu: 'Au vestiaire, un vendredi, le sac sur l’épaule',
         caractere: 'Détaché',
@@ -90,24 +93,26 @@ export const AUTRES_SCENES = {
         ],
         agir: [
             { id: 'aider', dis: 'On fait le point sur tes missions à la permanence de l’union locale. Je t’y emmène.', o: 1, marque: 'aide', note: 'L’accompagner là où l’on saura.', rep: '« Tu viendrais avec moi ? J’ai gardé tous les contrats. »', vers: 'fin' },
-            { id: 'autres', mot: 'neuf', dis: 'Vous êtes neuf : et si on les voyait ensemble ?', o: 1, note: 'Seul, il est remplaçable ; à neuf, non.', rep: '« Ensemble, ils ne peuvent pas tous nous oublier un vendredi. »', vers: 'fin' },
-            { id: 'promesse', dis: 'Avec nous, ton contrat est assuré.', o: -2, note: 'Promettre ce que personne ne peut garantir.', rep: '« Ça, on me l’a déjà dit à l’agence. »', vers: 'fin' }
+            { id: 'autres', mot: 'neuf', dis: 'Vous êtes neuf : et si on les voyait ensemble ?', o: 1, note: 'L’organisation collective des intérimaires renforce la solidarité sans garantir contre toute représaille.', rep: '« Ensemble, ils ne peuvent pas tous nous oublier un vendredi. »', vers: 'fin' },
+            { id: 'promesse', dis: 'Avec nous, ton contrat est assuré.', o: -2, note: 'Une promesse de résultat sans vérification ni force collective peut briser la confiance.', rep: '« Ça, on me l’a déjà dit à l’agence. »', vers: 'fin' }
         ],
-        propose: ['Rejoins le mouvement, on est là.', 'Viens au moins à la réunion.', 'Tu viendrais avec d’autres intérimaires ?', 'Tu en parles aux neuf, et vous venez ?'],
+        propose: ['Rejoins le mouvement, on est là.', 'Je te propose de venir à la prochaine réunion, on pourra en reparler.', 'Tu viendrais avec d’autres intérimaires ?', 'Tu en parles aux neuf, et vous venez ?'],
         carte: {
             indice: '« Ma mission se {renouvelle|renouvelle vendredi}. Tu vois ce que je veux {dire|dire}. »',
             justes: [
-                { id: 'juste', dis: 'La direction n’a pas la liste des syndiqués : tant que tu ne le dis pas, elle ne le sait pas.' },
+                { id: 'juste', dis: 'L’adhésion est confidentielle. On peut réfléchir ensemble aux précautions nécessaires ; personne ne doit être discriminé pour son activité syndicale.' },
                 { id: 'silence', mot: 'renouvelle', dis: 'Personne n’a à le savoir avant vendredi, ni après, sans ton accord.', note: 'Entendre l’échéance qui lui fait peur.' }
             ],
             fausses: [
                 { id: 'faux1', mot: 'dire', dis: 'Bah, ils te renouvellent toujours.' },
-                { id: 'faux2', dis: 'La cotisation est toute petite pour un intérimaire.' }
+                { id: 'faux2', dis: 'On peut regarder ensemble la cotisation adaptée à ta situation et ce qu’elle finance. Une dépense, même petite, compte quand le contrat est précaire.' }
             ]
         }
     }),
 
     nadia: scene({
+
+        adhesion: 'Tu veux adhérer et construire avec nous un collectif capable de défendre la santé de tous à la cabine, avec des horaires de réunion adaptés ?',
         elle: true, pause: 4,
         lieu: 'Devant la cabine de peinture, le masque autour du cou',
         caractere: 'Excédée',
@@ -120,27 +125,27 @@ export const AUTRES_SCENES = {
         chef: {
             dit: '👔 Le chef d’atelier passe devant la cabine.',
             choix: [
-                { id: 'discret', dis: 'Elle sèche vite, cette peinture ?', o: 1, note: 'Ne pas l’exposer devant le chef.' },
-                { id: 'rdv', dis: '(Plus bas) On reprend à la relève ?', o: 1, note: 'Choisir un moment à l’abri.' },
-                { id: 'fort', dis: 'Tiens, justement, demandez-lui pour les cartouches !', o: -2, note: 'La mettre en avant sans son accord.' }
+                { id: 'discret', dis: 'Elle sèche vite, cette peinture ?', o: 1, note: 'Protéger la confidentialité de l’échange : vérifier le moment et le lieu avec la personne.' },
+                { id: 'rdv', dis: '(Plus bas) On reprend à la relève ?', o: 1, note: 'Convenir d’un moment où la personne peut s’exprimer sans être exposée.' },
+                { id: 'fort', dis: 'Tiens, justement, demandez-lui pour les cartouches !', o: -2, note: 'L’exposer au risque sans lui avoir laissé le choix affaiblit la confiance.' }
             ]
         },
         debut: [
             { id: 'ecouter', mot: 'cabine', dis: 'Qu’est-ce qui se passe, dans la cabine ?', o: 1, marque: 'ecoute', note: 'Partir de son poste.', rep: '« Les {cartouches|cartouches} de mon masque. “On verra avec la prochaine commande.” Ça fait sept semaines. »', vers: 'recit' },
             { id: 'sante', mot: 'tete', dis: 'Souvent, ces maux de tête ?', o: 1, marque: 'ecoute', note: 'S’inquiéter de sa santé d’abord.', rep: '« Tous les soirs. Depuis que mes {cartouches|cartouches} sont mortes. Sept semaines. »', vers: 'recit' },
             { id: 'cachet', dis: 'Prends un cachet, ça va passer.', o: -1, note: 'Soigner le symptôme, ignorer la cause.', rep: '« Un cachet. Voilà. »', vers: 'repart' },
-            { id: 'ca_va', dis: 'Tu n’as pas bonne mine. Raconte.', o: 0, marque: 'ecoute', note: 'Inviter sans forcer.', rep: '« Mon masque. Les {cartouches|cartouches}. Ça fait sept semaines que je demande. »', vers: 'recit' }
+            { id: 'ca_va', dis: 'Tu n’as pas bonne mine. Raconte.', o: 0, marque: 'ecoute', note: 'Proposer une suite concrète et respecter la liberté de la personne.', rep: '« Mon masque. Les {cartouches|cartouches}. Ça fait sept semaines que je demande. »', vers: 'recit' }
         ],
-        repart: { id: 'ecouter', dis: 'Pardon, c’était idiot. D’où ça vient, ce mal de tête ?', o: 1, marque: 'ecoute', note: 'Reconnaître sa maladresse.', rep: '« De mes {cartouches|cartouches} périmées. »', vers: 'recit' },
+        repart: { id: 'ecouter', dis: 'Pardon, c’était idiot. D’où ça vient, ce mal de tête ?', o: 1, marque: 'ecoute', note: 'Reconnaître son erreur et revenir aux besoins exprimés rétablit la confiance.', rep: '« De mes {cartouches|cartouches} périmées. »', vers: 'recit' },
         recit: [
             { id: 'dates', mot: 'cartouches', dis: 'Tes demandes, tu en as gardé une trace ?', o: 1, note: 'Valoriser ce qu’elle a déjà fait.', rep: '« Chaque date, écrite sur le {mur|mur de la cabine}. »', vers: 'agir' },
             { id: 'droit', dis: 'Les protections sont fournies et remplacées par l’employeur, sans que ça te coûte un centime.', o: 1, marque: 'explique', note: 'Un droit net, sur son problème.', rep: '« Et moi qui pensais les acheter moi-même… J’ai noté mes demandes sur le {mur|mur}. »', vers: 'agir' },
-            { id: 'acheter', dis: 'Achète-les, tu te feras rembourser.', o: -2, note: 'Faire payer à la salariée ce que doit l’employeur.', rep: '« Avec quel argent ? Et de quel droit ? »', vers: 'agir' },
+            { id: 'acheter', dis: 'Achète-les, tu te feras rembourser.', o: -2, note: 'L’employeur doit assurer la prévention ; ne pas transférer cette responsabilité sur la salariée.', rep: '« Avec quel argent ? Et de quel droit ? »', vers: 'agir' },
             { id: 'autre', dis: 'L’après-midi, comment fait ta collègue ?', o: 1, note: 'Voir qui d’autre respire ça.', rep: '« Elle prend mon masque de rechange. Tu imagines. »', vers: 'agir' }
         ],
         agir: [
-            { id: 'aider', dis: 'On photographie tes dates et on écrit la demande ensemble.', o: 1, marque: 'aide', note: 'Faire d’un mur une preuve écrite.', rep: '« Là, ils ne pourront plus dire “on n’a pas été prévenus”. »', vers: 'fin' },
-            { id: 'relais', mot: 'mur', dis: 'Ce mur, ta collègue et toi pouvez le signer à deux ?', o: 1, note: 'Deux noms pèsent plus qu’un.', rep: '« Elle le signera des deux mains. »', vers: 'fin' },
+            { id: 'aider', dis: 'On photographie tes dates et on écrit la demande ensemble.', o: 1, marque: 'aide', note: 'Transformer les faits constatés en éléments datés, conservés de façon sûre.', rep: '« Là, ils ne pourront plus dire “on n’a pas été prévenus”. »', vers: 'fin' },
+            { id: 'relais', mot: 'mur', dis: 'Ce mur, ta collègue et toi pouvez le signer à deux ?', o: 1, note: 'Identifier avec leur accord les personnes concernées et organiser une revendication commune.', rep: '« Elle le signera des deux mains. »', vers: 'fin' },
             { id: 'arret', dis: 'Arrête de peindre, tout de suite, et ne discute pas.', o: -1, note: 'Décider à sa place.', rep: '« Et c’est moi qui affronte le chef, après ? »', vers: 'fin' }
         ],
         propose: ['Viens à la réunion santé.', 'Alors passe à la réunion.', 'Tu viendrais le dire avec ta collègue ?', 'Vous portez ça à deux, avec nous ?'],
@@ -152,12 +157,14 @@ export const AUTRES_SCENES = {
             ],
             fausses: [
                 { id: 'faux1', mot: 'pere', dis: 'Ton père peut bien rester une heure seul.' },
-                { id: 'faux2', dis: 'La CGT est indépendante des partis.' }
+                { id: 'faux2', dis: 'La CGT est indépendante des partis et construit ses orientations dans le débat de ses organisations.' }
             ]
         }
     }),
 
     jeanmarc: scene({
+
+        adhesion: 'Tu as connu une mobilisation qui a laissé des traces. Tu veux prendre ta carte pour construire la solidarité autrement cette fois, avec nous ?',
         pause: 4,
         lieu: 'Derrière les palettes, le moteur coupé',
         caractere: 'Résigné',
@@ -178,7 +185,7 @@ export const AUTRES_SCENES = {
             { id: 'lui', mot: 'seul', dis: 'Seul comment ? Qu’est-ce que vous auriez voulu faire ?', o: 1, note: 'Aller jusqu’à ce qui le ronge.', rep: '« Être à côté de lui. On a baissé la tête. Depuis, j’en ai {honte|honte}. »', vers: 'agir' },
             { id: 'droit', dis: 'La grève est un droit : personne ne peut être sanctionné pour l’avoir exercé, sauf faute lourde.', o: 1, marque: 'explique', note: 'Le droit qui aurait pu protéger.', rep: '« S’il avait su ça… J’ai encore {honte|honte}. »', vers: 'agir' },
             { id: 'passe', mot: 'debraye', dis: 'C’est vieux, tout ça. Aujourd’hui c’est différent.', o: -1, note: 'Balayer son histoire.', rep: '« Les chefs ont changé. Les palettes, non. »', vers: 'agir' },
-            { id: 'silence', dis: '… (Attendre qu’il continue.)', o: 1, note: 'Le silence laisse venir.', rep: '« Les anciens s’en souviennent tous. Personne n’en parle. »', vers: 'agir' }
+            { id: 'silence', dis: '… (Attendre qu’il continue.)', o: 1, note: 'Laisser du temps au collègue pour formuler ce qu’il vit, sans remplir tous les silences.', rep: '« Les anciens s’en souviennent tous. Personne n’en parle. »', vers: 'agir' }
         ],
         agir: [
             { id: 'aider', dis: 'Je m’engage : cette fois, personne ne reste seul. On l’écrira dans nos décisions.', o: 1, marque: 'aide', note: 'Un engagement qui répond à sa blessure.', rep: '« Écrit et voté ? Alors ça compte. »', vers: 'fin' },
@@ -190,7 +197,7 @@ export const AUTRES_SCENES = {
             indice: '« J’en ai vu passer, des {petitions|pétitions}. Elles ont toutes fini dans le même {tiroir|tiroir}. »',
             justes: [
                 { id: 'juste', dis: 'Dans son coin, personne ne fait rien bouger. On commence par du concret, chez nous.' },
-                { id: 'tiroir', mot: 'tiroir', dis: 'Une pétition se range. Des syndiqués reviennent demander où elle en est, jusqu’à la réponse.', note: 'Montrer ce qui change : on ne lâche plus.' }
+                { id: 'tiroir', mot: 'tiroir', dis: 'Une pétition se range. Des syndiqués reviennent demander où elle en est, jusqu’à la réponse.', note: 'Reconnaître les expériences passées, construire le suivi et rendre des comptes.' }
             ],
             fausses: [
                 { id: 'faux1', mot: 'petitions', dis: 'Cette fois on en fera une plus grosse.' },
@@ -200,6 +207,8 @@ export const AUTRES_SCENES = {
     }),
 
     ines: scene({
+
+        adhesion: 'Tu as toute ta place ici. Est-ce que tu veux rejoindre la CGT, décider de la suite avec nous et te former quand tu le pourras ?',
         elle: true, pause: 4,
         lieu: 'Au vestiaire, les yeux encore rouges',
         caractere: 'Sur la retenue',
@@ -212,7 +221,7 @@ export const AUTRES_SCENES = {
         debut: [
             { id: 'ecouter', mot: 'lente', dis: 'Qui dit que tu es lente ?', o: 1, marque: 'ecoute', note: 'Relever la phrase qui blesse.', rep: '« Mon {tuteur|tuteur}. Il m’appelle “la stagiaire” et refait mes pièces devant tout le monde en soupirant. »', vers: 'recit' },
             { id: 'temps', mot: 'finir', dis: 'Ça peut attendre deux minutes. Ça va, toi ?', o: 1, marque: 'ecoute', note: 'La faire passer avant la pièce.', rep: '« Pas trop. C’est mon {tuteur|tuteur}… »', vers: 'recit' },
-            { id: 'tous', dis: 'C’est comme ça pour tous les apprentis, ça forme.', o: -2, note: 'Une humiliation ne forme personne.', rep: '« Ah. Alors c’est normal. »', vers: 'repart' },
+            { id: 'tous', dis: 'C’est comme ça pour tous les apprentis, ça forme.', o: -2, note: 'Une formation au métier exige le respect ; l’humiliation n’est pas une méthode pédagogique.', rep: '« Ah. Alors c’est normal. »', vers: 'repart' },
             { id: 'aide', dis: 'Si tu veux parler, ça reste entre nous.', o: 0, marque: 'ecoute', note: 'Garantir la discrétion.', rep: '« Entre nous ? C’est mon {tuteur|tuteur}. »', vers: 'recit' }
         ],
         repart: { id: 'ecouter', dis: 'Non, ce n’est pas normal. J’ai mal parlé. Qu’est-ce qu’il te fait ?', o: 1, marque: 'ecoute', note: 'Dire clairement que ce n’est pas normal.', rep: '« Mon {tuteur|tuteur} m’humilie devant les autres. »', vers: 'recit' },
@@ -220,29 +229,30 @@ export const AUTRES_SCENES = {
             { id: 'comment', mot: 'tuteur', dis: 'Depuis quand ? Et comment tu te sens après ?', o: 1, note: 'Prendre au sérieux ce qu’elle vit.', rep: '« Depuis septembre. Hier j’ai {pleure|pleuré} ici. Il me reste un an à tenir. »', vers: 'agir' },
             { id: 'droit', dis: 'Le harcèlement moral est interdit, pour les apprenties comme pour les autres. L’employeur doit le faire cesser.', o: 1, marque: 'explique', note: 'Nommer ce qui est interdit.', rep: '« Je croyais qu’apprendre, c’était aussi encaisser ça. J’en ai {pleure|pleuré}. »', vers: 'agir' },
             { id: 'repondre', dis: 'La prochaine fois, réponds-lui devant tout le monde.', o: -2, note: 'La mettre en première ligne face à son tuteur.', rep: '« Et mon diplôme ? »', vers: 'agir' },
-            { id: 'seule', dis: 'Tu en as parlé à quelqu’un ?', o: 1, note: 'Rompre l’isolement.', rep: '« Ni à l’école, ni à mes parents. »', vers: 'agir' }
+            { id: 'seule', dis: 'Tu en as parlé à quelqu’un ?', o: 1, note: 'Accompagner individuellement et construire un collectif qui ne laisse personne seul.', rep: '« Ni à l’école, ni à mes parents. »', vers: 'agir' }
         ],
         agir: [
             { id: 'aider', dis: 'On date les faits ensemble, et je t’accompagne voir une élue. Seulement quand tu veux.', o: 1, marque: 'aide', note: 'Avancer à son rythme, avec elle.', rep: '« Quand je veux… D’accord. »', vers: 'fin' },
-            { id: 'temoins', mot: 'pleure', dis: 'Des collègues ont vu ces scènes : tu n’es pas seule à pouvoir en parler.', o: 1, note: 'Les témoins comptent.', rep: '« La soudeuse d’à côté a tout vu. »', vers: 'fin' },
+            { id: 'temoins', mot: 'pleure', dis: 'Des collègues ont vu ces scènes : tu n’es pas seule à pouvoir en parler.', o: 1, note: 'Identifier les éléments utiles avec l’accord de la personne et protéger les témoins.', rep: '« La soudeuse d’à côté a tout vu. »', vers: 'fin' },
             { id: 'moi', dis: 'Je vais lui dire deux mots, à ton tuteur.', o: -1, note: 'Agir sans elle, c’est l’exposer.', rep: '« Non ! C’est moi qui paierai. »', vers: 'fin' }
         ],
         propose: ['Viens avec nous, tu seras protégée.', 'Passe à la réunion, si tu veux.', 'Tu viendrais, avec quelqu’un de confiance ?', 'Si tu n’es plus seule avec lui, tu en es ?'],
         carte: {
             indice: '« Ce mois-ci, j’ai demandé à mes {parents|parents} de quoi payer le {bus|bus}. »',
             justes: [
-                { id: 'juste', dis: 'C’est 1 % du salaire net : sur une paie d’apprentie, quelques euros par mois.' },
+                { id: 'juste', dis: 'On ne va pas minimiser ce que représentent quelques euros pour toi : regardons la cotisation applicable et ce à quoi elle sert, puis tu décideras.' },
                 { id: 'bus', mot: 'bus', dis: 'On regarde avec la trésorerie ce que ça fait sur ta paie. Le bus passe d’abord.', note: 'Partir de son vrai budget.' }
             ],
             fausses: [
                 { id: 'faux1', mot: 'parents', dis: 'Demande-leur aussi pour la cotisation.' },
-                { id: 'faux2', dis: 'La carte n’oblige à aucune grève.' }
+                { id: 'faux2', dis: 'Adhérer te permet de débattre et de décider ; participer à une grève reste ton choix.' }
             ]
         }
     }),
 
     // ---------- La cour : les services autour ----------
     fatou: scene({
+        adhesion: 'Que vous changiez d’employeur ou non, vous avez des droits. Fatou, tu veux rejoindre la CGT et organiser avec nous les collègues du nettoyage ?',
         elle: true, pause: 3,
         lieu: 'Dans le couloir qu’elle lave, à six heures',
         caractere: 'Sans une minute',
@@ -268,9 +278,9 @@ export const AUTRES_SCENES = {
         agir: [
             { id: 'aider', dis: 'Apporte-le : on le lit ligne par ligne à l’union locale.', o: 1, marque: 'aide', note: 'Lire avec elle.', rep: '« Je le ramène demain. »', vers: 'fin' },
             { id: 'equipe', mot: 'neuf', dis: 'Neuf ans que tu es là : tu connais tout le monde. On se voit avec l’équipe ?', o: 1, note: 'S’appuyer sur ce qu’elle sait.', rep: '« Tout le monde, même les poubelles des chefs. »', vers: 'fin' },
-            { id: 'patron', dis: 'Laisse, on écrira à ton patron à ta place.', o: -1, note: 'Faire sans elle.', rep: '« Et c’est moi qu’il convoque. »', vers: 'fin' }
+            { id: 'patron', dis: 'Laisse, on écrira à ton patron à ta place.', o: -1, note: 'Tu prends sa place au lieu de construire la démarche avec elle.', rep: '« Et c’est moi qu’il convoque. »', vers: 'fin' }
         ],
-        propose: ['Viens à la réunion.', 'Viens quand même un soir.', 'Tu viendrais avec les quatre ?', 'Les quatre, vous venez ?'],
+        propose: ['On se réunit bientôt, je te propose d’y venir pour en parler.', 'Viens quand même un soir.', 'Tu viendrais avec les quatre ?', 'Les quatre, vous venez ?'],
         carte: {
             indice: '« Dans le {nettoyage|nettoyage}, on change de chef, de société, de tenue, et c’est toujours {pareil|pareil}. »',
             justes: [
@@ -279,12 +289,14 @@ export const AUTRES_SCENES = {
             ],
             fausses: [
                 { id: 'faux1', mot: 'pareil', dis: 'Cette société-là est mieux, tu verras.' },
-                { id: 'faux2', dis: 'La CGT est indépendante des partis.' }
+                { id: 'faux2', dis: 'La CGT est indépendante des partis et construit ses orientations dans le débat de ses organisations.' }
             ]
         }
     }),
 
     thomas: scene({
+
+        adhesion: 'Vous êtes plusieurs à faire tourner les machines. Tu veux rejoindre la CGT pour construire avec la maintenance une revendication sur les astreintes ?',
         pause: 4,
         lieu: 'À la maintenance, devant un café froid',
         caractere: 'Épuisé',
@@ -298,8 +310,8 @@ export const AUTRES_SCENES = {
             dit: '📱 Son téléphone vibre : le chef de production. « Encore lui. »',
             choix: [
                 { id: 'note', dis: 'Note l’heure avant de répondre.', o: 1, note: 'Faire de chaque appel une preuve.' },
-                { id: 'attends', dis: 'Réponds, je t’attends.', o: 1, note: 'Lui laisser faire son travail.' },
-                { id: 'coupe', dis: 'Raccroche-lui au nez, qu’il apprenne.', o: -2, note: 'Le pousser à la faute.' }
+                { id: 'attends', dis: 'Réponds, je t’attends.', o: 1, note: 'Respecter le travail du collègue et proposer un autre moment d’échange.' },
+                { id: 'coupe', dis: 'Raccroche-lui au nez, qu’il apprenne.', o: -2, note: 'Ne pas placer le collègue en difficulté au travail ; convenir d’un moment où il peut parler.' }
             ]
         },
         debut: [
@@ -320,7 +332,7 @@ export const AUTRES_SCENES = {
             { id: 'trois', mot: 'astreinte', dis: 'Une astreinte écrite, les trois la demanderaient ?', o: 1, note: 'Sans eux trois, les machines s’arrêtent.', rep: '« À trois, ils seraient obligés de nous écouter. »', vers: 'fin' },
             { id: 'seul', dis: 'Refuse tout seul la prochaine fois, pour l’exemple.', o: -2, note: 'L’exposer seul.', rep: '« Pour l’exemple. Et c’est qui, l’exemple ? »', vers: 'fin' }
         ],
-        propose: ['Viens à la réunion.', 'Passe à la réunion, on en cause.', 'Vous viendriez à trois ?', 'La maintenance, vous en êtes ?'],
+        propose: ['On se réunit bientôt, je te propose d’y venir pour en parler.', 'Passe à la réunion, on en cause.', 'Vous viendriez à trois ?', 'La maintenance, vous en êtes ?'],
         carte: {
             indice: '« Tout se décide au {siege|siège}, par des gens qui ne savent même pas nos {prenoms|prénoms}. »',
             justes: [
@@ -335,6 +347,8 @@ export const AUTRES_SCENES = {
     }),
 
     aurelie: scene({
+
+        adhesion: 'Tu veux prendre ta carte et participer avec les autres du magasin à nos décisions sur les moyens de travail et la santé ?',
         elle: true, pause: 4,
         lieu: 'Au magasin, à côté du transpalette en panne',
         caractere: 'Terre à terre',
@@ -377,6 +391,8 @@ export const AUTRES_SCENES = {
     }),
 
     said: scene({
+
+        adhesion: 'Tu n’as pas à exposer ton adhésion. Si tu le souhaites, on réfléchit à un cadre discret pour que tu rejoignes la CGT et participes à la suite.',
         pause: 3,
         lieu: 'À la guérite, sous la caméra',
         caractere: 'Inquiet',
@@ -396,9 +412,9 @@ export const AUTRES_SCENES = {
         },
         debut: [
             { id: 'ecouter', mot: 'regarde', dis: 'On te demande de regarder quoi ?', o: 1, marque: 'ecoute', note: 'Entendre ce qui le travaille.', rep: '« La semaine dernière : “{noter|noter} qui traîne avec toi” à la pause. J’ai dit oui. »', vers: 'recit' },
-            { id: 'ailleurs', mot: 'cameras', dis: 'Pas ici, alors. On marche jusqu’au portail ?', o: 1, marque: 'ecoute', note: 'Le mettre à l’abri d’abord.', rep: '« … Merci. On m’a demandé de {noter|noter} mes collègues. »', vers: 'recit' },
+            { id: 'ailleurs', mot: 'cameras', dis: 'Pas ici, alors. On marche jusqu’au portail ?', o: 1, marque: 'ecoute', note: 'La sécurité et la confidentialité précèdent la démarche de syndicalisation.', rep: '« … Merci. On m’a demandé de {noter|noter} mes collègues. »', vers: 'recit' },
             { id: 'vite', dis: 'Juste une signature et je file.', o: -2, note: 'Lui demander le plus risqué d’emblée.', rep: '« Devant la caméra ? Tu es [fou|folle]. »', vers: 'repart' },
-            { id: 'quand', dis: 'Quand est-ce qu’on peut parler tranquillement ?', o: 0, note: 'Lui laisser choisir.', rep: '« Je ne sais pas. Je ne sais plus à qui parler. »', vers: 'repart' }
+            { id: 'quand', dis: 'Quand est-ce qu’on peut parler tranquillement ?', o: 0, note: 'Respecter sa décision : on l’accompagne sans agir à sa place.', rep: '« Je ne sais pas. Je ne sais plus à qui parler. »', vers: 'repart' }
         ],
         repart: { id: 'ecouter', dis: 'Prends ton temps. Qu’est-ce qui te pèse ?', o: 1, marque: 'ecoute', note: 'Laisser venir.', rep: '« On m’a demandé de {noter|noter} qui parle avec qui. »', vers: 'recit' },
         recit: [
@@ -408,9 +424,9 @@ export const AUTRES_SCENES = {
             { id: 'croire', dis: 'Tu as bien fait de me le dire.', o: 1, note: 'Remercier sa confiance.', rep: '« Je ne l’avais dit à personne. »', vers: 'agir' }
         ],
         agir: [
-            { id: 'aider', dis: 'On note la demande, sa date et ses mots exacts, et tu gardes ça en lieu sûr.', o: 1, marque: 'aide', note: 'Le protéger par une trace.', rep: '« S’ils recommencent, j’aurai de quoi répondre. »', vers: 'fin' },
+            { id: 'aider', dis: 'On note la demande, sa date et ses mots exacts, et tu gardes ça en lieu sûr.', o: 1, marque: 'aide', note: 'Conserver les éléments utiles avec son accord et dans un cadre sécurisé.', rep: '« S’ils recommencent, j’aurai de quoi répondre. »', vers: 'fin' },
             { id: 'nuit', mot: 'nuit', dis: 'Ton collègue de nuit et toi, vous ne seriez plus seuls face à ça.', o: 1, note: 'Deux refus valent mieux qu’un.', rep: '« On s’est croisés sans oser en parler. »', vers: 'fin' },
-            { id: 'affiche', dis: 'On fait un tract qui raconte ce qu’ils t’ont demandé !', o: -2, note: 'Publier son histoire, c’est le désigner.', rep: '« Ils sauront que c’est moi ! »', vers: 'fin' }
+            { id: 'affiche', dis: 'On fait un tract qui raconte ce qu’ils t’ont demandé !', o: -2, note: 'Diffuser des informations identifiantes sans accord peut mettre la personne en difficulté.', rep: '« Ils sauront que c’est moi ! »', vers: 'fin' }
         ],
         propose: ['Rejoins-nous ouvertement.', 'Viens quand tu voudras.', 'Tu viendrais avec ton collègue de nuit ?', 'À deux, avec nous ?'],
         carte: {
@@ -428,6 +444,7 @@ export const AUTRES_SCENES = {
 
     // ---------- La logistique ----------
     marc: scene({
+        adhesion: 'On organise aussi les collègues qui sont sur la route. Tu veux prendre ta carte et construire vos revendications sur le repos et les temps de travail ?',
         pause: 3,
         lieu: 'Au quai, le moteur qui tourne',
         caractere: 'Pressé',
@@ -455,13 +472,13 @@ export const AUTRES_SCENES = {
         recit: [
             { id: 'danger', mot: 'feu', dis: 'À un feu ? Tu t’es fait peur ?', o: 1, note: 'Prendre le danger au sérieux.', rep: '« Très. Je n’ai rien dit : je ne veux pas perdre la {tournee|tournée}. »', vers: 'agir' },
             { id: 'droit', dis: 'Entre deux journées, il faut en principe onze heures de repos d’affilée.', o: 1, marque: 'explique', note: 'Un repère simple : onze heures.', rep: '« Neuf heures de coupure, ce n’était donc pas normal. Sans perdre ma {tournee|tournée} ? »', vers: 'agir' },
-            { id: 'cafe', dis: 'Prends un bon café avant de partir.', o: -2, note: 'Un café ne remplace pas une nuit.', rep: '« J’en suis au cinquième. »', vers: 'agir' },
+            { id: 'cafe', dis: 'Prends un bon café avant de partir.', o: -2, note: 'Une solution individuelle ne traite pas la fatigue créée par les horaires de travail.', rep: '« J’en suis au cinquième. »', vers: 'agir' },
             { id: 'collegues', dis: 'Les autres chauffeurs, ils tiennent comment ?', o: 1, note: 'Voir qu’ils sont plusieurs.', rep: '« Les quatre ont leur histoire de feu rouge. »', vers: 'agir' }
         ],
         agir: [
             { id: 'aider', dis: 'On reprend tes heures de départ et de retour du dernier mois.', o: 1, marque: 'aide', note: 'Les heures parlent d’elles-mêmes.', rep: '« Elles sont dans le camion, je te les envoie. »', vers: 'fin' },
-            { id: 'quatre', mot: 'tournee', dis: 'Si les quatre le demandent, ils ne peuvent pas retirer quatre tournées.', o: 1, note: 'Le nombre protège.', rep: '« Quatre camions à quai, ça se verrait. »', vers: 'fin' },
-            { id: 'refuse', dis: 'Refuse de partir demain matin, point.', o: -1, note: 'Le laisser seul avec le risque.', rep: '« Et c’est toi qui paies mon loyer ? »', vers: 'fin' }
+            { id: 'quatre', mot: 'tournee', dis: 'Si les quatre le demandent, ils ne peuvent pas retirer quatre tournées.', o: 1, note: 'La solidarité et l’organisation renforcent le collectif ; elles ne rendent pas les salariés invulnérables.', rep: '« Quatre camions à quai, ça se verrait. »', vers: 'fin' },
+            { id: 'refuse', dis: 'Refuse de partir demain matin, point.', o: -1, note: 'Accompagner le salarié et intervenir sur les causes du risque, au-delà de son seul poste.', rep: '« Et c’est toi qui paies mon loyer ? »', vers: 'fin' }
         ],
         propose: ['Rejoins-nous, on est nombreux.', 'Je t’appelle, tu viens ?', 'Les chauffeurs viendraient ?', 'À quatre, vous en êtes ?'],
         carte: {
@@ -472,12 +489,14 @@ export const AUTRES_SCENES = {
             ],
             fausses: [
                 { id: 'faux1', mot: 'midi', dis: 'Fais un effort, c’est qu’une fois.' },
-                { id: 'faux2', dis: 'La cotisation est déductible.' }
+                { id: 'faux2', dis: 'On peut regarder les règles de cotisation et de crédit d’impôt, si tu es concerné.' }
             ]
         }
     }),
 
     julie: scene({
+
+        adhesion: 'Vous avez fait les heures, vous avez les faits. Tu veux adhérer pour construire la revendication avec les préparateurs et la défendre avec nous ?',
         elle: true, pause: 4,
         lieu: 'Entre deux chariots de colis',
         caractere: 'Débordée',
@@ -517,17 +536,19 @@ export const AUTRES_SCENES = {
         carte: {
             indice: '« Tout ce qui se {preleve|prélève chaque mois}, j’ai arrêté. Même la salle de {sport|sport}. »',
             justes: [
-                { id: 'juste', dis: 'C’est 1 % du salaire net, et une partie revient en crédit d’impôt.' },
+                { id: 'juste', dis: 'Regardons ensemble combien représenterait ta cotisation selon les règles de la CGT, à quoi elle sert et le crédit d’impôt éventuel.' },
                 { id: 'compte', mot: 'preleve', dis: 'On pose le chiffre exact, crédit d’impôt compris, et tu le mets à côté des heures qu’on te doit.', note: 'Lui donner de quoi compter.' }
             ],
             fausses: [
                 { id: 'faux1', mot: 'sport', dis: 'Une carte, c’est plus utile que le sport.' },
-                { id: 'faux2', dis: 'La carte n’oblige à aucune grève.' }
+                { id: 'faux2', dis: 'Adhérer te permet de débattre et de décider ; participer à une grève reste ton choix.' }
             ]
         }
     }),
 
     kevin: scene({
+
+        adhesion: 'Tu veux adhérer pour que les intérimaires soient pleinement associés aux revendications et aux décisions du collectif ?',
         pause: 4,
         lieu: 'À l’arrêt de bus, devant l’entrepôt',
         caractere: 'Amer',
@@ -540,7 +561,7 @@ export const AUTRES_SCENES = {
         debut: [
             { id: 'ecouter', mot: 'prime', dis: 'La prime de décembre ? Tu ne l’as pas eue ?', o: 1, marque: 'ecoute', note: 'Vérifier ce qu’on croit savoir.', rep: '« Mêmes colis, mêmes samedis. Eux oui, moi non. “Toi, c’est avec ton {renvoi|agence}.” »', vers: 'recit' },
             { id: 'agence', mot: 'agence', dis: 'Et l’agence, elle dit quoi ?', o: 1, marque: 'ecoute', note: 'Suivre son fil.', rep: '« Que c’est avec Korvane. Chacun me {renvoi|renvoie} à l’autre. »', vers: 'recit' },
-            { id: 'equipe', dis: 'Pour moi, tu es de l’équipe. Raconte.', o: 0, marque: 'ecoute', note: 'Le compter parmi les collègues.', rep: '« Pas pour la paie. Ils se {renvoi|renvoient} ma prime. »', vers: 'recit' },
+            { id: 'equipe', dis: 'Pour moi, tu es de l’équipe. Raconte.', o: 0, marque: 'ecoute', note: 'Organiser tous les salariés, y compris les intérimaires et les contrats courts.', rep: '« Pas pour la paie. Ils se {renvoi|renvoient} ma prime. »', vers: 'recit' },
             { id: 'embauche', dis: 'Fais-toi embaucher, et tu l’auras.', o: -2, note: 'Comme si cela dépendait de lui.', rep: '« Merci, je n’y avais pas pensé. »', vers: 'repart' }
         ],
         repart: { id: 'ecouter', dis: 'C’était maladroit. Qu’est-ce qu’on t’a répondu pour la prime ?', o: 1, marque: 'ecoute', note: 'Revenir au fait précis.', rep: '« On me {renvoi|renvoie} de l’un à l’autre. »', vers: 'recit' },
@@ -548,18 +569,18 @@ export const AUTRES_SCENES = {
             { id: 'balle', mot: 'renvoi', dis: 'Ils se renvoient la balle : tu as ça par écrit ?', o: 1, note: 'Chercher la preuve du renvoi.', rep: '« Un SMS de l’agence. On est {six|six} à l’avoir reçu. »', vers: 'agir' },
             { id: 'droit', dis: 'À poste égal, un intérimaire a droit à la même rémunération que les embauchés, primes comprises.', o: 1, marque: 'explique', note: 'Le droit tranche le renvoi de balle.', rep: '« Primes comprises ? On est {six|six}, et aucun ne l’a eue. »', vers: 'agir' },
             { id: 'bebe', dis: 'Et cette prime, elle devait servir à quoi ?', o: 1, note: 'Ce que l’argent veut dire chez lui.', rep: '« On attend un enfant au printemps. »', vers: 'agir' },
-            { id: 'embauches', dis: 'Les embauchés, eux, se sont battus pour l’avoir.', o: -2, note: 'Opposer embauchés et intérimaires.', rep: '« Donc c’est chacun chez soi. »', vers: 'agir' }
+            { id: 'embauches', dis: 'Les embauchés, eux, se sont battus pour l’avoir.', o: -2, note: 'Opposer les statuts divise le salariat. Construire l’égalité des droits renforce le collectif.', rep: '« Donc c’est chacun chez soi. »', vers: 'agir' }
         ],
         agir: [
             { id: 'aider', dis: 'On écrit à l’agence et à Korvane ensemble, pour qu’ils ne puissent plus se renvoyer.', o: 1, marque: 'aide', note: 'Fermer la porte au renvoi de balle.', rep: '« Les deux destinataires sur la même lettre. Pas bête. »', vers: 'fin' },
-            { id: 'six', mot: 'six', dis: 'Et si la lettre partait à six noms ?', o: 1, note: 'À six, on ne « non-rappelle » pas si facilement.', rep: '« Je leur en parle ce soir. »', vers: 'fin' },
-            { id: 'attendre', dis: 'Attends la fin de ta mission pour réclamer.', o: -1, note: 'Renvoyer à plus tard, c’est renvoyer à jamais.', rep: '« Après, je serai où ? »', vers: 'fin' }
+            { id: 'six', mot: 'six', dis: 'Et si la lettre partait à six noms ?', o: 1, note: 'Organiser les intérimaires réduit l’isolement, tout en anticipant les risques de représailles.', rep: '« Je leur en parle ce soir. »', vers: 'fin' },
+            { id: 'attendre', dis: 'Attends la fin de ta mission pour réclamer.', o: -1, note: 'Ne pas laisser le salarié attendre sans date : fixer une suite et préserver les échéances.', rep: '« Après, je serai où ? »', vers: 'fin' }
         ],
         propose: ['Viens manifester avec nous.', 'Passe à la réunion.', 'Les six viendraient ?', 'À six, avec les embauchés ?'],
         carte: {
             indice: '« L’an {dernier|dernier}, un gars de mon agence a posé une question en réunion. On ne l’a plus {revu|revu}. »',
             justes: [
-                { id: 'juste', dis: 'La direction n’a pas la liste des syndiqués : tant que tu ne le dis pas, elle ne le sait pas.' },
+                { id: 'juste', dis: 'L’adhésion est confidentielle. On peut réfléchir ensemble aux précautions nécessaires ; personne ne doit être discriminé pour son activité syndicale.' },
                 { id: 'seul', mot: 'revu', dis: 'Il était seul, et tout le monde l’a vu. Ta carte, personne ne la voit, et tu ne seras pas seul.', note: 'Partir de ce qu’il a vu arriver.' }
             ],
             fausses: [
@@ -571,6 +592,7 @@ export const AUTRES_SCENES = {
 
     // ---------- Les bureaux ----------
     claire: scene({
+        adhesion: 'Tu veux rejoindre la CGT pour construire avec les collègues des bureaux et de l’atelier des revendications sur la charge, la santé et la déconnexion ?',
         elle: true, pause: 4,
         lieu: 'Dans une salle de réunion vide',
         caractere: 'Réservée',
@@ -595,15 +617,15 @@ export const AUTRES_SCENES = {
         ],
         agir: [
             { id: 'aider', dis: 'On conserve les messages avec leurs heures, et tu vois le médecin du travail.', o: 1, marque: 'aide', note: 'Protéger sa santé et garder la preuve.', rep: '« Je n’aurais pas pensé au médecin du travail. »', vers: 'fin' },
-            { id: 'nego', mot: 'telephone', dis: 'Le droit à la déconnexion se négocie : et si les bureaux le portaient ?', o: 1, note: 'De son cas à une revendication.', rep: '« Plusieurs s’en plaignent à voix basse. »', vers: 'fin' },
+            { id: 'nego', mot: 'telephone', dis: 'Le droit à la déconnexion se négocie : et si les bureaux le portaient ?', o: 1, note: 'Relier les situations vécues aux revendications collectives, sans effacer les besoins spécifiques des bureaux.', rep: '« Plusieurs s’en plaignent à voix basse. »', vers: 'fin' },
             { id: 'public', dis: 'On affiche ses messages à la cantine !', o: -2, note: 'L’exposer sans son accord.', rep: '« Surtout pas ! »', vers: 'fin' }
         ],
-        propose: ['Rejoins le mouvement.', 'Viens à la réunion.', 'Tu viendrais avec d’autres des bureaux ?', 'Les bureaux avec nous ?'],
+        propose: ['Rejoins le mouvement.', 'On se réunit bientôt, je te propose d’y venir pour en parler.', 'Tu viendrais avec d’autres des bureaux ?', 'Les bureaux avec nous ?'],
         carte: {
             indice: '« Je n’ai pas envie qu’on parle en mon {nom|nom} à la {tele|télé} un soir d’élection. »',
             justes: [
                 { id: 'juste', dis: 'La CGT est indépendante des partis. Ce qu’on revendique ici, ce sont les syndiqués d’ici qui le décident.' },
-                { id: 'voix', mot: 'nom', dis: 'En ton nom, c’est avec toi : avec la carte, tu votes ce qu’on dit chez Korvane.', note: 'La carte lui donne la parole, elle ne la lui prend pas.' }
+                { id: 'voix', mot: 'nom', dis: 'En ton nom, c’est avec toi : avec la carte, tu votes ce qu’on dit chez Korvane.', note: 'Adhérer donne une place dans les décisions du syndicat sans effacer sa liberté individuelle.' }
             ],
             fausses: [
                 { id: 'faux1', mot: 'tele', dis: 'Ne regarde pas la télé, c’est plus simple.' },
@@ -613,6 +635,8 @@ export const AUTRES_SCENES = {
     }),
 
     olivier: scene({
+
+        adhesion: 'Ton expérience des comptes peut faire avancer les revendications, sans t’exposer. Tu veux prendre ta carte et participer aux décisions du syndicat ?',
         pause: 3,
         lieu: 'À la cantine, à une table à l’écart',
         caractere: 'Prudent',
@@ -624,7 +648,7 @@ export const AUTRES_SCENES = {
         sonnerie: { dit: 'Son responsable s’assoit à la table voisine. Olivier prend son plateau.', proposer: 'On en parle hors d’ici, avec un élu ?', partir: 'Bon appétit.' },
         debut: [
             { id: 'ecouter', mot: 'lise', dis: 'Pourquoi ? Qu’est-ce que ça te fait, de les lire ?', o: 1, marque: 'ecoute', note: 'Écouter l’homme, pas les chiffres.', rep: '« Je vois ce qui remonte au groupe, et j’entends ce qu’on vous répond : “pas de {marge|marge}”. »', vers: 'recit' },
-            { id: 'fuite', mot: 'chiffres', dis: 'Tu peux me les passer ? Personne ne saura.', o: -2, note: 'Ne jamais demander à un salarié de sortir des documents.', rep: '« Certainement pas. J’ai signé une clause. »', vers: 'repart' },
+            { id: 'fuite', mot: 'chiffres', dis: 'Tu peux me les passer ? Personne ne saura.', o: -2, note: 'Utiliser les voies d’information du CSE et ne pas demander de documents que la personne n’est pas autorisée à communiquer.', rep: '« Certainement pas. J’ai signé une clause. »', vers: 'repart' },
             { id: 'rien', dis: 'Je ne te demande aucun chiffre. Comment tu vas, toi ?', o: 1, marque: 'ecoute', note: 'Le rassurer d’entrée.', rep: '« Mal à l’aise. J’entends “pas de {marge|marge}”, et je me tais. »', vers: 'recit' },
             { id: 'compta', dis: 'Ça doit être tendu à la compta, les annonces.', o: 0, marque: 'ecoute', note: 'Ouvrir sans rien exiger.', rep: '« On baisse tous les yeux quand on annonce qu’il n’y a pas de {marge|marge}. »', vers: 'recit' }
         ],
@@ -655,6 +679,8 @@ export const AUTRES_SCENES = {
     }),
 
     leila: scene({
+
+        adhesion: 'Tu veux adhérer et participer aux décisions du syndicat sur l’égalité et le respect au travail, sans précipiter une démarche que tu ne souhaites pas ?',
         elle: true, pause: 4,
         lieu: 'Sur le trottoir, à la pause',
         caractere: 'À bout',
@@ -673,7 +699,7 @@ export const AUTRES_SCENES = {
         repart: { id: 'ecouter', dis: 'Je te crois. J’ai eu tort. Qu’est-ce qui s’est passé ?', o: 1, marque: 'ecoute', note: 'Dire « je te crois ».', rep: '« J’ai {repondu|répondu} une fois. Une seule. »', vers: 'recit' },
         recit: [
             { id: 'puni', mot: 'repondu', dis: 'Et quand tu as répondu, qu’est-ce qui s’est passé ?', o: 1, note: 'Faire apparaître la sanction.', rep: '« On m’a retiré mon plus gros compte. Deux filles de l’{accueil|accueil} évitent son couloir. »', vers: 'agir' },
-            { id: 'droit', dis: 'Les agissements sexistes et le harcèlement sexuel sont interdits. L’employeur doit y mettre fin, et les témoins sont protégés.', o: 1, marque: 'explique', note: 'Le droit, témoins compris.', rep: '« Les filles de l’{accueil|accueil} seraient protégées aussi ? »', vers: 'agir' },
+            { id: 'droit', dis: 'Les agissements sexistes et le harcèlement sexuel sont interdits. L’employeur doit y mettre fin, et les témoins sont protégés.', o: 1, marque: 'explique', note: 'Expliquer les droits après avoir écouté et organiser une démarche qui protège aussi les témoins.', rep: '« Les filles de l’{accueil|accueil} seraient protégées aussi ? »', vers: 'agir' },
             { id: 'moi', dis: 'Laisse, je vais lui parler, moi.', o: -2, note: 'Prendre sa place : c’est à elle de choisir.', rep: '« Non. On a assez parlé à ma place. »', vers: 'agir' },
             { id: 'vouloir', dis: 'Qu’est-ce que tu voudrais, toi ?', o: 1, note: 'La laisser fixer la suite.', rep: '« Qu’il arrête. Et récupérer mon compte. »', vers: 'agir' }
         ],

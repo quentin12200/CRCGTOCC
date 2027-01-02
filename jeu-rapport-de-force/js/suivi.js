@@ -15,13 +15,13 @@ const LIEUX_DITS = { atelier: 'à l’atelier', cour: 'du côté de la maintenan
 
 // L’approche à adopter, dite quand quelque chose a manqué. Dans l’ordre de la boucle
 export const APPROCHES = {
-    ecouter: { nom: 'Écouter', conseil: 'D’abord écouter, par une question ouverte. Puis renseigner sur son problème et son droit. Puis proposer : agir ensemble, et la carte.' },
-    accueillir: { nom: 'Accueillir', conseil: 'Aller voir les sympathisant·es, remercier, écouter ce qui les a fait venir, proposer clairement la carte, puis accueillir : assemblée et « S’impliquer ».' },
-    former: { nom: 'Former', conseil: 'Proposer « S’impliquer » à chaque nouvel·le adhérent·e : qui est formé agit et reste.' },
-    informer: { nom: 'Informer', conseil: 'Les syndiqué·es d’abord, les salarié·es ensuite : tracter régulièrement, sur ce qui remonte des services.' },
-    decider: { nom: 'Décider ensemble', conseil: 'Consulter, débattre en assemblée, voter, puis se répartir les tâches : des noms et des dates.' },
-    demandes: { nom: 'Répondre', conseil: 'Les demandes des syndiqué·es passent avant le reste : écouter, renseigner sur le droit, agir à plusieurs.' },
-    unir: { nom: 'Occuper le terrain', conseil: 'Face aux autres organisations : être dans tous les services avec nos revendications, et proposer d’agir ensemble.' }
+    ecouter: { nom: 'Écouter', conseil: 'Partir du travail réel avec une question ouverte, identifier les besoins et les collègues concernés, renseigner après vérification, proposer de construire ensemble une revendication et d’adhérer.' },
+    accueillir: { nom: 'Accueillir', conseil: 'Rencontrer les sympathisant·es, écouter ce qui les a motivé·es, proposer explicitement l’adhésion sans insister après un refus ; accueillir, informer, former et convenir d’un suivi.' },
+    former: { nom: 'Former', conseil: 'Proposer « S’impliquer » à chaque nouvel·le syndiqué·e. La formation syndicale est un droit et un moyen d’émancipation ; prévoir un accompagnement avant et après le stage.' },
+    informer: { nom: 'Informer', conseil: 'Informer et associer les syndiqué·es en amont ; aller ensuite vers l’ensemble des salarié·es, dans chaque service et à chaque horaire, régulièrement.' },
+    decider: { nom: 'Décider ensemble', conseil: 'Préparer des propositions avec les syndiqué·es, débattre, rechercher une décision collective, répartir les responsabilités et rendre compte à date fixe.' },
+    demandes: { nom: 'Répondre', conseil: 'Répondre aux demandes, distinguer les urgences des dossiers à construire, vérifier les droits, tenir parole et chercher avec les collègues les causes collectives.' },
+    unir: { nom: 'Occuper le terrain', conseil: 'Développer notre démarche revendicative auprès de tous les salariés. Rechercher l’unité d’action sur les revendications sans renoncer à l’indépendance de la CGT.' }
 };
 
 // La démarche avant les élections, en bref, dans l’ordre des étapes
@@ -33,25 +33,25 @@ export const OUBLIS = {
         grace: 120, si: (p) => p.adherents >= 8 && p.formes.impliquer * 3 < p.adherents && !p.session,
         approche: 'former',
         alerte: 'Peu de syndiqué·es formé·es : lance une formation', raison: 'personne ne leur a proposé de formation',
-        lecon: 'La formation n’a pas suivi : un·e syndiqué·e qu’on ne forme pas reste spectateur, puis s’éloigne.'
+        lecon: 'Il manque un suivi de la formation. Demandez aux syndiqué·es ce qui les empêche de se former, proposez un parcours et préparez l’accompagnement.'
     },
     tract: {
         grace: 180, depuis: (p) => p.tractLe, si: (p) => !p.tractEnCours && !p.campagne && !p.campagneCse && !p.demarche.tournee,
         approche: 'informer',
         alerte: 'Plus de tract depuis un moment : repars au contact', raison: 'on ne voit plus la CGT dans les services',
-        lecon: 'Plus de tract : une CGT qu’on ne voit pas, on l’oublie.'
+        lecon: 'La CGT ne doit pas seulement publier des tracts. Associez les syndiqué·es, allez au contact à toutes les prises de poste et revenez rendre compte.'
     },
     consultation: {
         grace: 240, depuis: (p) => p.consulteLe, si: (p) => p.adherents >= 6 && !p.demarche.tournee,
         approche: 'decider',
         alerte: 'Les syndiqué·es n’ont pas été consulté·es : tiens une assemblée', raison: 'tout se décide sans les consulter',
-        lecon: 'Les syndiqué·es n’ont pas été consulté·es : ce sont les décideurs, pas un public.'
+        lecon: 'Les syndiqué·es sont les décideurs de leur organisation. Une décision préparée sans eux fragilise la vie syndicale.'
     },
     information: {
         grace: 45, si: (p) => p.infos < 50,
         approche: 'informer',
         alerte: 'Les syndiqué·es ne sont plus à jour : informe-les', raison: 'personne ne les tient au courant',
-        lecon: 'L’information ne passait plus : sans nouvelles, on se sent dehors.'
+        lecon: 'L’information n’a pas circulé. Prévoyez des moyens adaptés à tous les horaires et vérifiez que chacun reçoit le compte rendu.'
     }
 };
 
@@ -239,9 +239,9 @@ export const SUIVI = {
             { id: 'tiede', dis: 'La CGT a une longue histoire, je vais te la raconter.', o: 0 },
             { id: 'froid', dis: 'De toute façon, il n’y a que nous qui faisons quelque chose.', o: -1, note: 'Parler des autres au lieu d’écouter la personne.' }
         ], () => temps(s.confie, [
-            { id: 'chaud', dis: 'Tu n’es plus seul·e : tu en es déjà. Prends ta carte, tu décideras avec nous. C’est 1 % du salaire net, et une partie revient en crédit d’impôt.', o: 1 },
-            { id: 'tiede', dis: 'Si un jour tu veux t’organiser, tu sais où me trouver.', o: -1, note: 'Ne pas oser proposer : la carte ne vient pas toute seule.' },
-            { id: 'froid', dis: 'Prends-la, va, ça ne t’engage à rien.', o: -1, note: 'Dire que la carte n’engage à rien : on y devient acteur et décideur.' }
+            { id: 'chaud', dis: 'Tu veux adhérer à la CGT pour décider avec nous des revendications et participer à cette force collective ? On peut regarder ensemble la cotisation, son utilisation et le crédit d’impôt si tu y as droit.', o: 1 },
+            { id: 'tiede', dis: 'Si un jour tu veux t’organiser, tu sais où me trouver.', o: -1, note: 'Un soutien n’est pas une adhésion : proposer explicitement, expliquer et respecter la décision.' },
+            { id: 'froid', dis: 'Prends la carte, tu n’auras rien à faire de particulier.', o: -1, note: 'Dire que la carte n’engage à rien : on y devient acteur et décideur.' }
         ], (dernier) => this.conclureSympathie(etat, dernier))));
     },
 
@@ -268,18 +268,18 @@ export const SUIVI = {
                 genre: 'action', titre: `${x.nom} adhère à la CGT`,
                 texte: '« Bon… d’accord. Et maintenant, je fais quoi ? »',
                 choix: [
-                    { id: 'accueil', label: 'Lui remettre sa carte, l’inviter à la prochaine assemblée et proposer « S’impliquer »' },
+                    { id: 'accueil', label: 'Accueillir la personne, présenter le fonctionnement et la cotisation, l’inviter à la prochaine assemblée et proposer « S’impliquer »' },
                     { id: 'seul', label: 'Lui remettre sa carte : on se reverra bien' }
                 ],
                 suite: ([c]) => {
                     if (c === 'accueil') {
                         this.reparer(3);
                         this.changer({ confiance: 3 });
-                        return this.info('Bienvenue', `${x.nom} repart avec une date, un nom à appeler et une place parmi les autres.`, 'Une adhésion s’accueille : sinon la carte ne se renouvelle pas.');
+                        return this.info('Bienvenue', `${x.nom} repart avec un contact, une date de rencontre et une place dans le collectif, à son rythme.`, 'On ne réduit pas l’adhésion à un bulletin : accueillir, informer, former et donner une place dans les décisions.');
                     }
                     this.faute(4);
-                    this.noterErreur('Une adhésion sans accueil : la carte ne se renouvelle pas toute seule.', 'accueillir');
-                    return this.info('La carte est prise', 'Et après ? Personne ne lui a dit où venir.', 'Accueillir, inviter, former : c’est la suite de l’adhésion.');
+                    this.noterErreur('Si personne ne fait vivre le lien après l’adhésion, la confiance et le renouvellement risquent de s’affaiblir.', 'accueillir');
+                    return this.info('L’adhésion est confirmée', 'Et après ? Personne ne lui a dit où venir.', 'Accueillir, inviter, former : c’est la suite de l’adhésion.');
                 }
             };
         }
@@ -291,7 +291,7 @@ export const SUIVI = {
         }
         x.repos = MUR;
         x.age = 0;
-        return this.info('Pas encore', '« Laisse-moi y penser. »', 'La porte reste ouverte : repasse un peu plus tard, avec une proposition claire.');
+        return this.info('Pas encore', '« Laisse-moi y penser. »', 'Respectez ce choix : convenez d’un rendez-vous si la personne le souhaite et répondez à ses questions.');
     },
 
     // La campagne va d’abord voir celles et ceux qu’on a repéré·es
@@ -383,7 +383,7 @@ export const SUIVI = {
             this.reperes = this.reperes.filter((x) => x.age <= REPERE_PERDU);
             this.interne -= Math.min(perdus.length, this.sympathisants);
             this.changer({ confiance: -2 });
-            this.noterErreur('Des sympathisant·es repéré·es, et personne n’est allé leur proposer la carte.', 'accueillir');
+            this.noterErreur('Des sympathisant·es ont été repéré·es, et personne n’est allé les voir : proposez l’adhésion aux personnes qui le souhaitent.', 'accueillir');
             this.annoncer(`📉 ${perdus.map((x) => x.nom).join(', ')} : personne n’est venu proposer la carte.`, 'patron');
         }
         if (this.niveau >= 2 && (this.prochainRepere -= dt) <= 0) {
@@ -408,7 +408,7 @@ export const SUIVI = {
     // Le bilan : ce qui a coûté, du plus répété au moins répété
     lecons() {
         const erreurs = Object.entries(this.erreurs).sort((a, b) => b[1] - a[1]).slice(0, 5);
-        if (!erreurs.length) return [{ nom: 'Sans faute', texte: 'Écouter, proposer, former, informer, décider ensemble : rien n’a été laissé de côté.' }];
+        if (!erreurs.length) return [{ nom: 'Sans faute', texte: 'Écouter, renseigner, proposer, accueillir, former, informer, décider et rendre compte : une démarche qui se construit dans la durée.' }];
         return erreurs.map(([texte, n]) => ({ nom: n > 1 ? `À revoir (${n} fois)` : 'À revoir', texte }));
     },
 

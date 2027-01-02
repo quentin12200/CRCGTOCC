@@ -43,7 +43,7 @@ export const VIE = {
         this.changer({ confiance: 1 });
         const r = REVENDICATIONS.find((x) => x.id === sujet);
         return this.info(r ? `Tract : ${r.nom.toLowerCase()}` : 'Tract : la CGT',
-            'Il est d’abord remis aux syndiqué·es : ils le lisent, le discutent et peuvent le défendre.',
+            'Il est discuté avec les syndiqué·es pour qu’ils puissent le porter et le défendre auprès de l’ensemble des salarié·es, puis enrichi de leurs retours.',
             'Les salarié·es le recevront un peu plus tard, de leurs mains.');
     },
 
@@ -278,7 +278,7 @@ export const VIE = {
             genre: 'action',
             titre: `${this.adherents} syndiqué·es : et si on créait notre syndicat ?`,
             texte: 'La demande vient de la salle : une section, c’est un début. Un syndicat a ses statuts, son bureau, sa trésorerie, et il peut agir en justice. C’est aux syndiqué·es d’en décider.',
-            sousTexte: 'Le syndicat est l’organisation de base de la CGT. Ses membres sont auteurs, acteurs et décideurs de son activité.',
+            sousTexte: 'Le syndicat est l’organisation de base de la CGT : les syndiqué·es sont auteurs, acteurs et décideurs de leurs orientations, revendications, responsabilités et moyens.',
             choix: [
                 { id: 'consulter', label: 'Voir avec l’union départementale et la fédération, et écrire les statuts à plusieurs' },
                 { id: 'seul', label: 'Écrire les statuts seul ce soir, pour aller plus vite' },
@@ -461,7 +461,7 @@ export const VIE = {
                 if (c !== 'debat') {
                     this.changer({ confiance: -6 });
                     this.faute(12);
-                    this.noterErreur('Annoncer une décision au lieu de la faire débattre : les syndiqué·es sont les décideurs.', 'decider');
+                    this.noterErreur('Annoncer une décision sans discussion prive les syndiqué·es de leur rôle. Débattre, décider, répartir les tâches et rendre compte : voilà la démarche.', 'decider');
                     return this.info('La salle se vide', '« Pourquoi venir, si tout est déjà décidé ? »', 'Les syndiqué·es sont les décideurs. Le bureau prépare et met en œuvre.');
                 }
                 // Ce n'est pas Rémi qui choisit : l'assemblée tranche
@@ -703,7 +703,7 @@ export const VIE = {
         if (f.heuresCamarade) lignes.push({ nom: 'Camarade avec des heures', texte: equipe[equipe.length - 1] });
         if (this.relais.length) lignes.push({ nom: 'Relais de terrain', texte: this.relais.map((id) => this.personne(id).nom).join(', ') });
         if (this.retraites) lignes.push({ nom: 'Section des retraité·es', texte: `${this.retraites} camarade(s)` });
-        lignes.push({ nom: 'Trésorerie', texte: `${this.tresorerie} € · ${this.adherents + this.retraites} carte(s) à 15 € par mois. Dans la réalité la cotisation est partagée : elle fait aussi vivre l’union locale, l’union départementale, la fédération et la confédération.` });
+        lignes.push({ nom: 'Trésorerie', texte: `${this.tresorerie} € · ${this.adherents + this.retraites} carte(s) à 15 € par mois dans le jeu. Dans la réalité, la cotisation est calculée selon la situation et répartie entre les organisations de la CGT.` });
         if (this.orientes) lignes.push({ nom: 'Parti·es, suivi·es par l’UL', texte: `${this.orientes} camarade(s)` });
         const prochaines = !f.elus && f.section ? 'cette année' : `en année ${4 * Math.floor((this.annee - 1) / 4) + 5}`;
         lignes.push({ nom: 'Calendrier', texte: `Année ${this.annee} : NAO. Élections du CSE ${prochaines} (mandat de quatre ans).` });
@@ -844,7 +844,7 @@ export const VIE = {
         if (this.faits.section && !this.faits.implantation && ZONES.every((z) => this.nombreZone(z.id) > 0)) {
             this.faits.implantation = true;
             this.changer({ confiance: 5, opinion: 3 });
-            this.annoncer('Des syndiqué·es dans tous les services : plus rien ne se passe sans que la CGT le sache.', 'victoire');
+            this.annoncer('Des syndiqué·es dans tous les services : la CGT peut mieux écouter les besoins et construire des revendications au plus près du travail.', 'victoire');
         }
     },
 
