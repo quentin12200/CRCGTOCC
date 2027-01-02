@@ -134,7 +134,8 @@ try {
             for (let i = 1; i <= 3; i++) u.message(`Message ${i} : une phrase assez longue pour tenir sur deux lignes d’un écran de téléphone.`);
             u.notifier('Union locale CGT', 'Un parcours pour vous : « Renforcer la CGT »', () => {});
         });
-        await page.waitForTimeout(400); // la fin de l’arrivée des messages
+        // La fin de l’arrivée des messages : ils glissent, et une machine lente commence en retard
+        await page.evaluate(() => Promise.all(document.getElementById('messages').getAnimations({ subtree: true }).map((g) => g.finished)));
         const mesure = await page.evaluate(() => {
             const o = document.getElementById('objectifs').getBoundingClientRect(), zone = document.getElementById('messages').getBoundingClientRect();
             // Ce qui se voit d’un message : sa boîte, limitée à la zone des messages
