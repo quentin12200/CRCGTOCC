@@ -28,6 +28,10 @@ for (const [id, site] of Object.entries(SITES)) {
     verifier(!libre(site.bornes.x0 - 1, 0) && !libre(0, site.bornes.z1 + 1), `${site.court} : on ne sort pas du lieu`);
     // Le parking, où l'on parlera à l'étape suivante
     const p = site.parking;
+    const r = site.rencontre;
+    const fin = chercherChemin(site.arrivee, r, libre).at(-1);
+    verifier(libre(r.x, r.z) && r.x > p.x0 && r.x < p.x1 && r.z > p.z0 && r.z < p.z1 && Math.hypot(r.x - site.arrivee.x, r.z - site.arrivee.z) > 5 && Math.hypot(fin.x - r.x, fin.z - r.z) < 1.2,
+        `${site.court} : une place sur le parking pour qui s’en va`);
     verifier(site.voiture.x0 >= p.x0 && site.voiture.x1 <= p.x1 && site.voiture.z0 >= p.z0 && site.voiture.z1 <= p.z1, `${site.court} : un parking, avec la voiture dessus`);
 }
 
