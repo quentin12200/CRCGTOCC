@@ -1,16 +1,14 @@
-// Le fond musical : ce qui se joue, mesure par mesure
-import { mesure, ACCORDS, GRILLE } from '../../jeu-rapport-de-force/js/musique.js';
+// Le fond musical : le fichier est là, il reste léger, et son auteur est cité (la licence l’exige)
+import fs from 'node:fs';
 
+const jeu = new URL('../../jeu-rapport-de-force/', import.meta.url);
 let echec = false;
 const verifier = (ok, quoi) => { console.log(ok ? '✔' : '✘', quoi); if (!ok) echec = true; };
-const tour = (debut) => Array.from({ length: GRILLE.length }, (_, i) => mesure(debut + i));
-const deux = [...tour(0), ...tour(GRILLE.length)];
-const de = (m, son) => m.filter((e) => e.son === son);
+const page = fs.readFileSync(new URL('index.html', jeu), 'utf8');
 
-verifier(de(mesure(0), 'clave').length === 3 && de(mesure(1), 'clave').length === 2, 'la clave est en 3-2');
-verifier(deux.every((m) => m.every((e) => e.t >= 0 && e.t < 8)), 'tout tient dans sa mesure');
-verifier(tour(0).every((m, i) => de(m, 'tres').every((e) => ACCORDS[GRILLE[i]].notes.some((n) => (e.note - n) % 12 === 0))), 'le tres suit les accords');
-verifier(de(mesure(3), 'basse')[1].note === ACCORDS[GRILLE[4]].basse, 'la basse annonce l’accord suivant');
-verifier(tour(0).every((m) => !de(m, 'trompette').length) && tour(GRILLE.length).some((m) => de(m, 'trompette').length), 'la trompette vient un tour sur deux');
+const taille = fs.statSync(new URL('sons/verano-sensual.mp3', jeu)).size;
+verifier(taille > 1e6 && taille < 4e6, `la musique pèse moins de 4 Mo (${(taille / 1e6).toFixed(1)} Mo)`);
+verifier(page.includes('Verano Sensual') && page.includes('Kevin MacLeod') && page.includes('creativecommons.org/licenses/by/4.0'), 'le titre, l’auteur et la licence sont affichés');
+verifier(page.includes('data-effet="musique"'), 'une case permet de la couper');
 
 process.exit(echec ? 1 : 0);

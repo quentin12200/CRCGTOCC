@@ -785,3 +785,5 @@ body.vue-sites #f-lignes dd { margin: 2px 0 12px; }
 
 /* Le geste à faire sur iPhone, sous les boutons */
 #accueil #installer-aide { grid-column: 1 / -1; display: block; margin: 2px 0 0; font-size: 0.85rem; line-height: 1.4; color: var(--doux); }
+.credit { font-size: 0.8rem; opacity: 0.75; margin: 0 0 0.6rem; }
+.credit a { color: inherit; }

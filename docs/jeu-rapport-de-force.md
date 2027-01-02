@@ -41,4 +41,4 @@ Rémi, Sarah (nouvelle syndiquée) ou Corinne (élue au CSE, sans étiquette). L
 
 ## La musique
 
-- Fond musical façon son cubain, composé pour le jeu (`js/musique.js`) : aucun fichier audio, aucun air repris. Il se coupe dans les réglages (« Musique de fond ») ou avec le son.
+- Fond musical : « Verano Sensual », Kevin MacLeod (incompetech.com), CC BY 4.0 (`sons/`, crédit affiché dans les réglages : à garder). Volume bas. Il se coupe dans les réglages (« Musique de fond ») ou avec le son.
