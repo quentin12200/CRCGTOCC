@@ -14,7 +14,7 @@ verifier(h.total === 1 && h.modes === 'Entreprise 1 · A invité des camarades 2
 verifier(resumer({ plusieurs: 1, dernier: 'plusieurs', vue: '2d' }).total === 1, 'rejoindre un·e camarade est une partie');
 const sale = resumer({ entreprise: '<b>', ul: -3, dernier: '<img>', vue: 'x' });
 verifier(sale.total === 0 && sale.dernier === '—', 'une valeur étrange ne s’affiche pas');
-verifier(Object.keys(MODES).join() === 'entreprise,scenario,ul,ud,plusieurs,hote', 'les modes connus');
+verifier(Object.keys(MODES).join() === 'entreprise,scenario,ul,ud,sites,plusieurs,hote', 'les modes connus');
 
 console.log(echecs ? `${echecs} en échec` : 'Tout passe.');
 process.exit(echecs ? 1 : 0);

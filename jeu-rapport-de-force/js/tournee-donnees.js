@@ -170,3 +170,10 @@ export const PARKINGS = {
         ]
     }
 };
+
+// Demander à quelqu’un d’entrer à la direction du syndicat, une version par site
+export const DIRECTIONS = {
+    clinique: ['« Moi, à la direction ? Je n’ai jamais fait ça. »', 'Personne ne porte un site sans les autres : une réunion par mois, une formation, et tu parles pour la clinique.', 'Il nous manque surtout un nom.', 'Il faut bien que quelqu’un se dévoue.'],
+    residence: ['« Et je ferais ça quand ? »', 'On regarde ton planning ensemble, et tu commences par une réunion, pour voir.', 'Tu trouveras bien un moment.', 'Sur tes repos, comme tout le monde.'],
+    domicile: ['« Je ne vois déjà jamais les collègues… »', 'Justement : à la direction, tu porteras leur voix, et on t’aidera à les réunir.', 'Tu nous enverras des messages.', 'Ce sera vite fait, ne t’inquiète pas.']
+};

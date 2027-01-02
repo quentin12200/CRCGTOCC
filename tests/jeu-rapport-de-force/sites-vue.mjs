@@ -4,6 +4,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from 'playwright';
+import { Tournee } from '../../jeu-rapport-de-force/js/tournee.js';
+
+// Une partie bien menée, jouée par les règles : il n'y manquera que le dernier geste, fait à l'écran
+function presqueGagnee() {
+    const t = new Tournee();
+    const jouer = (f) => { while (f.scene && f.choix.some((c) => c.id === 'bon')) f = f.suite(['bon']); return f; };
+    const passer = (s) => {
+        if (t.parkingOuvert(s)) jouer(t.ficheParking(s));
+        for (const x of t.presents(s)) {
+            const quoi = !t.fini && t.peut(x.id);
+            if (!quoi) continue;
+            const f = t.fiche(x.id);
+            if (quoi === 'proposer') f.suite(['rdv']);
+            else { const apres = jouer(f); if (apres.choix.some((c) => c.id === 'rdv')) apres.suite(['rdv']); }
+        }
+    };
+    const route = ['residence', 'domicile', 'clinique'];
+    passer('clinique');
+    for (let n = 0; !t.fini; n++) { t.aller(route[n % 3]); passer(route[n % 3]); }
+    const journal = t.exporter().journal, dernier = journal.pop();
+    return { journal, dernier, site: t.ici };
+}
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serveur = http.createServer((q, r) => {
@@ -109,7 +131,7 @@ try {
     verifier(await page.evaluate(() => window.__jeu.tournee.attendu('solene')), 'bien menée, la discussion du parking ouvre une piste');
 
     await vers('clinique');
-    verifier(/1 syndiqué·e ·/.test(await carnet()), `à la clinique, une syndiquée déjà (${await carnet()})`);
+    verifier(/1 syndiqué·e(?!s)/.test(await carnet()), `à la clinique, une syndiquée déjà (${await carnet()})`);
     // Toucher la personne à l'écran : on va jusqu'à elle, puis la conversation s'ouvre
     await page.evaluate(() => window.__jeu.aller('tony'));
     await page.waitForTimeout(700);
@@ -126,23 +148,62 @@ try {
     await photo('rendez-vous');
     await repondre('rdv');
     await repondre('ok');
-    verifier(/1 demande notée/.test(await carnet()), `la demande est notée (${await carnet()})`);
+    verifier(/Cahier : 1 sur 3/.test(await carnet()), `la demande est au cahier`);
     await vers('residence');
     await vers('clinique');
     await aborder('tony');
     await repondre('bon');
     await repondre('ok');
     verifier(/2 syndiqué·es/.test(await carnet()), `au passage suivant, Tony adhère (${await carnet()})`);
+    await aborder('visiteur');
+    f = await fiche();
+    verifier(f?.visage && /^Un visiteur/.test(f.titre), 'même pour une seule phrase, on voit la personne');
+    await repondre('ok');
     await aborder('lucie');
     f = await fiche();
-    verifier(f?.visage && /^Lucie/.test(f.titre), 'même pour une seule phrase, on voit la personne');
+    verifier(f?.visage && /^Lucie/.test(f.titre) && await page.locator('#f-choix button').count() === 3, 'à deux, on peut demander à Lucie d’entrer à la direction');
+    await repondre('tiede');
     await repondre('ok');
     await page.reload();
     await pret();
     await page.tap('#b-continuer');
     await page.waitForTimeout(400);
-    verifier(/2 syndiqué·es · 1 demande/.test(await carnet()), `reprise : les cartes et les demandes sont là (${await carnet()})`);
+    verifier(/2 syndiqué·es[\s\S]*Cahier : 1 sur 3/.test(await carnet()), `reprise : les cartes et les demandes sont là (${await carnet()})`);
     await photo('reprise');
+
+    // ---------- Le temps, la caisse, et la fin ----------
+    const tableau = await carnet();
+    verifier(/Semaine 6 sur 18 · Caisse : \d+ €/.test(tableau) && /moral \d+\/10/.test(tableau) && /Cahier : 1 sur 3 · Direction : 0 sur 3/.test(tableau), `on voit le temps, la caisse, le moral et le but (${tableau.replace(/\n/g, ' | ')})`);
+    await page.tap('#b-actions');
+    const lignes = await page.locator('#cs-choix button').allInnerTexts();
+    verifier(lignes.every((l) => /moral \d+\/10/.test(l)) && /Un trajet : une semaine et 12 €/.test(await page.innerText('#carte-sites')), `la carte montre où ça va mal et ce que coûte un trajet`);
+    await photo('carte-moral');
+    await page.tap('#cs-fermer');
+    // La dernière conversation d'une partie bien menée
+    const fin = presqueGagnee();
+    verifier(fin.dernier[0] === 'direction', `la partie d'essai se gagne en entrant à la direction (${fin.dernier.join(' ')})`);
+    // Déposée avant que la page suivante ne lise (celle qui se ferme enregistre encore la sienne), une seule fois
+    await page.addInitScript((d) => {
+        if (sessionStorage.getItem('essai-depose')) return;
+        sessionStorage.setItem('essai-depose', '1');
+        localStorage.setItem('rapport-de-force-sites', JSON.stringify({ version: 1, journal: d.journal, site: d.site, qui: 'remi' }));
+    }, fin);
+    await page.reload();
+    await pret();
+    await page.tap('#b-continuer');
+    await aborder(fin.dernier[1]);
+    await repondre('bon');
+    await repondre('ok');
+    f = await fiche();
+    verifier(f?.titre === 'Le syndicat tient sur les trois sites', `gagné : le bilan s'affiche (${f?.titre})`);
+    verifier(/Clinique[\s\S]*Les Tilleuls[\s\S]*Aide à domicile/.test(await page.innerText('#f-lignes')), 'avec ce que chaque site a mis au cahier');
+    await photo('gagne');
+    await repondre('ok');
+    verifier(!await fiche() && await page.innerText('#b-agir') === '🏁 Voir le bilan', 'on revoit le lieu, et le bilan reste à portée');
+    await page.tap('#b-agir');
+    await repondre('recommencer');
+    await pret();
+    verifier(await page.isHidden('#b-continuer'), 'recommencer efface la partie');
 
     const deborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     verifier(deborde <= 0, 'rien ne dépasse en largeur');

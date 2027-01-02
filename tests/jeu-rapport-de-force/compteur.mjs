@@ -51,6 +51,7 @@ verifier(t.lignes.map((l) => l.mois).join('|') === 'mars 2027|février 2027|janv
 verifier(t.lignes[1].appareils === 4 && t.lignes[1].parties === 5 && t.lignes[2].parties === 4, 'les appareils et les parties de chaque mois');
 verifier(t.lignes[0].parties === 0, 'une valeur étrange compte pour zéro');
 verifier(t.total.appareils === 6 && t.total.parties === 9 && t.total.entreprise === 4, `le total (${t.total.appareils} appareils, ${t.total.parties} parties)`);
+verifier(tableauDesMois([{ id: '2027-04', sites: 2 }]).lignes[0].parties === 2, 'les parties à plusieurs établissements sont comptées');
 verifier(tableauDesMois([]).lignes.length === 0 && tableauDesMois([]).total.parties === 0, 'rien de compté encore');
 
 console.log(echecs ? `${echecs} en échec` : 'Tout passe.');

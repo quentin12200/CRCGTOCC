@@ -45,9 +45,9 @@ service cloud.firestore {
         return !(nom in request.resource.data) || (request.resource.data[nom] is int && request.resource.data[nom] >= 0);
       }
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'hote', 'dernier', 'vue', 'maj'])
-        && compteur('entreprise') && compteur('scenario') && compteur('ul') && compteur('ud') && compteur('plusieurs') && compteur('hote')
-        && request.resource.data.dernier in ['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'hote']
+        && request.resource.data.keys().hasOnly(['entreprise', 'scenario', 'ul', 'ud', 'sites', 'plusieurs', 'hote', 'dernier', 'vue', 'maj'])
+        && compteur('entreprise') && compteur('scenario') && compteur('ul') && compteur('ud') && compteur('sites') && compteur('plusieurs') && compteur('hote')
+        && request.resource.data.dernier in ['entreprise', 'scenario', 'ul', 'ud', 'sites', 'plusieurs', 'hote']
         && request.resource.data.vue in ['2d', '3d']
         && request.resource.data.maj == request.time;
       allow read: if request.auth != null && (request.auth.uid == uid || formateur() || suivi());
@@ -64,10 +64,10 @@ service cloud.firestore {
         return request.resource.data.get(nom, 0) - (resource == null ? 0 : resource.data.get(nom, 0));
       }
       function unePartieDePlus() {
-        return request.resource.data.keys().hasOnly(['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'appareils', 'maj'])
+        return request.resource.data.keys().hasOnly(['entreprise', 'scenario', 'ul', 'ud', 'sites', 'plusieurs', 'appareils', 'maj'])
           && ajout('entreprise') in [0, 1] && ajout('scenario') in [0, 1] && ajout('ul') in [0, 1]
-          && ajout('ud') in [0, 1] && ajout('plusieurs') in [0, 1] && ajout('appareils') in [0, 1]
-          && ajout('entreprise') + ajout('scenario') + ajout('ul') + ajout('ud') + ajout('plusieurs') == 1
+          && ajout('ud') in [0, 1] && ajout('sites') in [0, 1] && ajout('plusieurs') in [0, 1] && ajout('appareils') in [0, 1]
+          && ajout('entreprise') + ajout('scenario') + ajout('ul') + ajout('ud') + ajout('sites') + ajout('plusieurs') == 1
           && request.resource.data.maj == request.time;
       }
       allow create, update: if ceMois() && unePartieDePlus();
