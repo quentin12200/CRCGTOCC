@@ -38,3 +38,7 @@ Rémi, Sarah (nouvelle syndiquée) ou Corinne (élue au CSE, sans étiquette). L
 
 - Toute fenêtre où quelqu'un parle montre son visage et son humeur : `js/face.js` le pose sur les fiches écrites sans scène (situations, demandes, rencontre d'un service, chef, direction, retour d'une personne). Restent en simple fenêtre : les missions « Renforcer la CGT » et « Animer le syndicat ».
 - Le local syndical s'ouvre par sa porte, dans la cour (`js/local-vue.js`, pièce `section` de `js/locaux-donnees.js`, matériel dessiné par `js/decor-local.js`). On y regarde seulement : rien ne s'y décide, et le temps du jeu continue.
+
+## La musique
+
+- Fond musical : « Verano Sensual », Kevin MacLeod (incompetech.com), CC BY 4.0 (`sons/`, crédit affiché dans les réglages : à garder). Volume bas. Il se coupe dans les réglages (« Musique de fond ») ou avec le son.

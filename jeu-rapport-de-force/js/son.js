@@ -1,5 +1,8 @@
-// Ambiance sonore entièrement fabriquée par le navigateur : aucun fichier audio.
+// Ambiance sonore entièrement fabriquée par le navigateur. Seule la musique de fond est un fichier.
 // Le contexte audio ne peut démarrer qu’après un geste du joueur.
+
+import { Musique } from './musique.js';
+import { reglages } from './reglages.js';
 
 export class Son {
     constructor(actif = true) {
@@ -53,6 +56,16 @@ export class Son {
         this.boucle('highpass', 3800, 0.5, 0.008, this.atelier);
         this.boucle('lowpass', 1500, 0.4, 0.38, this.pluie);
         this.boucle('highpass', 5000, 0.4, 0.045, this.pluie);
+
+        // La musique suit la pause, le bouton du son et sa case dans les réglages.
+        // Les gestes : un téléphone ne lance un son qu’à ce moment-là.
+        this.musique = new Musique(ctx, this.general);
+        setInterval(() => this.suivreMusique(), 250);
+        for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(ev, () => this.suivreMusique());
+    }
+
+    suivreMusique() {
+        this.musique?.suivre(reglages.musique && this.actif && !this.suspendu);
     }
 
     source(debut, duree) {
@@ -171,6 +184,7 @@ export class Son {
 
     activer(oui) {
         this.actif = oui;
+        this.suivreMusique();
         if (!this.ctx) return; // il naîtra au prochain geste
         if (oui && !this.suspendu) this.ctx.resume().catch(() => {});
         else this.ctx.suspend().catch(() => {});
@@ -179,6 +193,7 @@ export class Son {
     // Pause du jeu ou onglet caché
     suspendre(oui) {
         this.suspendu = oui;
+        this.suivreMusique();
         if (!this.ctx) return;
         if (oui) this.ctx.suspend().catch(() => {});
         else if (this.actif) this.ctx.resume().catch(() => {});

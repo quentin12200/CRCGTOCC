@@ -9,6 +9,7 @@ import { dessinerEclats, dessinerHalos } from './brillance.js';
 import { sauvegardeDe } from './sauvegarde.js';
 import { reglages, memoriser } from './reglages.js';
 import { Interface } from './interface.js';
+import { Son } from './son.js';
 import { visage, teintes } from './portraits.js';
 import { Tournee, FRAIS, COTISATION } from './tournee.js';
 import { noterPartie } from './activite.js';
@@ -417,6 +418,7 @@ export function demarrerSites() {
     }
 
     // ---------- Les boutons ----------
+    const son = new Son(reglages.son);
     function majBoutonSon() {
         const b = $('b-son');
         b.textContent = reglages.son ? '🔊' : '🔇';
@@ -424,7 +426,10 @@ export function demarrerSites() {
         for (const t of document.querySelectorAll('.b-son-texte')) t.textContent = reglages.son ? '🔊 Couper le son' : '🔇 Remettre le son';
         $('b-son-accueil').textContent = b.textContent;
         for (const c of document.querySelectorAll('[data-effet="son"]')) c.checked = reglages.son;
+        son.activer(reglages.son);
     }
+    // Le navigateur n’autorise le son qu’après un geste
+    for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (lance) son.reveiller(); });
     majBoutonSon();
     for (const b of document.querySelectorAll('#b-son, #b-son-accueil, .b-son-texte')) b.addEventListener('click', () => { b.blur(); reglages.son = !reglages.son; memoriser(); majBoutonSon(); });
     for (const c of document.querySelectorAll('[data-effet]')) {
@@ -434,6 +439,7 @@ export function demarrerSites() {
     function basculerPause(oui) {
         if (!lance) return;
         pause = oui;
+        son.suspendre(oui);
         touches.clear();
         $('pause').hidden = !oui;
         if (oui) $('b-reprendre').focus();

@@ -50,7 +50,7 @@ try {
             repli: document.querySelector('#r-3d')?.open === false && !!document.querySelector('#r-3d #b-vue'),
             devant: [...document.querySelectorAll('#reglages input[data-effet]')].filter((c) => !c.closest('#r-3d')).map((c) => c.dataset.effet).join()
         }));
-        verifier(!trois.ailleurs && trois.repli && trois.devant === 'reflets,son', `${nom} : la 3D n’est plus que dans les réglages, repliée (${trois.ailleurs} bouton ailleurs, devant : ${trois.devant})`);
+        verifier(!trois.ailleurs && trois.repli && trois.devant === 'reflets,son,musique', `${nom} : la 3D n’est plus que dans les réglages, repliée (${trois.ailleurs} bouton ailleurs, devant : ${trois.devant})`);
         if (!vue) {
             verifier(await page.locator('.roles button svg').count() === 3, 'un portrait pour Rémi, Sarah et Corinne');
             await page.evaluate(() => { document.querySelector('#accueil .carte').scrollTop = 0; });
