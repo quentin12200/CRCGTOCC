@@ -178,7 +178,6 @@ kbd {
     font: inherit;
     font-size: 0.8rem;
     cursor: pointer;
-    z-index: 2;
 }
 #fleche[hidden] { display: none; }
 #fleche .y-aller { background: var(--jaune); color: #17131a; font-weight: 800; border-radius: 20px; padding: 3px 10px; }

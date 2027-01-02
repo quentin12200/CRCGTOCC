@@ -1209,7 +1209,7 @@ function demarrer() {
         gauche = Math.max(8, Math.min(largeur - l - 8, gauche));
         let haut = Math.max(96, Math.min(hauteur - h - 96, p.y - h / 2));
         // À plusieurs, deux boutons se tiennent parfois au même endroit : l’un passe sous l’autre
-        for (const autre of document.querySelectorAll('.commandes button.a-cote')) {
+        for (const autre of [$('fleche'), ...document.querySelectorAll('.commandes button.a-cote')]) {
             if (autre === bouton || autre.hidden) continue;
             const r = autre.getBoundingClientRect();
             if (gauche + l < r.left - 4 || gauche > r.right + 4 || haut + h < r.top - 4 || haut > r.bottom + 4) continue;

@@ -122,6 +122,23 @@ try {
     for (let i = 0; i < 40 && apres > 8; i++) { await page.waitForTimeout(1000); await passer(); apres = await loin(); }
     verifier(avant > 10 && apres <= 8, `toucher la flèche y amène (de ${Math.round(avant)} m à ${Math.round(apres)} m)`);
 
+    // La flèche et le bouton d'à côté ne se recouvrent pas : chacun se touche
+    await passer();
+    // La marche précédente finie, sinon elle reprendrait après le déplacement
+    await page.waitForTimeout(6000);
+    await passer();
+    await page.evaluate(() => { const j = window.__jeu; Object.assign(j.foule.joueur, { x: j.LIEUX.local.x, z: j.LIEUX.local.z }); j.etat.repere = 'direction'; });
+    await page.waitForSelector('#fleche', { state: 'visible' });
+    await page.waitForFunction(() => !document.getElementById('b-agir').hidden && document.getElementById('b-agir').textContent.includes('Entrer'));
+    await page.waitForTimeout(500);
+    const libres = await page.evaluate(() => Object.fromEntries(['b-agir', 'fleche', 'b-actions'].map((id) => {
+        const e = document.getElementById(id), r = e.getBoundingClientRect();
+        const pris = [0.15, 0.5, 0.85].map((k) => document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2)?.closest('button')?.id);
+        return [id, pris.filter((x) => x !== id).join()];
+    })));
+    verifier(!libres['b-agir'] && !libres.fleche && !libres['b-actions'], `la flèche et les boutons se touchent chacun (${JSON.stringify(libres)})`);
+    await page.evaluate(() => { window.__jeu.etat.repere = null; });
+
     // Quand quelque chose presse, « Actions » clignote et le téléphone vibre, une fois
     await passer();
     await page.evaluate(() => { window.__vibre = []; navigator.vibrate = (m) => { window.__vibre.push(m); return true; }; });

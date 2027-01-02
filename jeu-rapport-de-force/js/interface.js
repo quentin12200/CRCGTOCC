@@ -532,6 +532,13 @@ export class Interface {
         const texte = `${info.nom} · ${Math.round(info.distance)} m`;
         const t = f.querySelector('.texte');
         if (t.textContent !== texte) t.textContent = texte;
+        // Au-dessus des boutons empilés en bas : la flèche se touche sans les recouvrir
+        f.style.bottom = '';
+        const place = f.getBoundingClientRect();
+        const pile = [...document.querySelectorAll('.commandes > button:not(.a-cote)')].map((b) => b.getBoundingClientRect())
+            .filter((r) => r.height && r.left < place.right && r.right > place.left);
+        const haut = Math.min(Infinity, ...pile.map((r) => r.top));
+        if (place.bottom > haut - 8) f.style.bottom = `${innerHeight - haut + 8}px`;
     }
 
     agir(texte) {
