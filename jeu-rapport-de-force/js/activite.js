@@ -9,7 +9,7 @@ export const dejaVenu = () => { try { return !!localStorage.getItem(DEJA); } cat
 
 // « plusieurs » : a rejoint la partie d'un·e camarade. « hote » : a invité chez soi, la partie est déjà comptée
 export const MODES = {
-    entreprise: 'Entreprise', scenario: 'Autre scénario', ul: 'Union locale', ud: 'Union départementale',
+    entreprise: 'Entreprise', scenario: 'Autre scénario', ul: 'Union locale', ud: 'Union départementale', sites: 'Plusieurs établissements',
     plusieurs: 'Chez un·e camarade', hote: 'A invité des camarades'
 };
 

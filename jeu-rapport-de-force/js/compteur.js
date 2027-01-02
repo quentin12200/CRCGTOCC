@@ -3,7 +3,7 @@
 import { CONFIG } from './firebase.js';
 
 // Les parties qu'on compte (« hote » n'en est pas une : la sienne est déjà comptée)
-export const COMPTES = { entreprise: 'Entreprise', scenario: 'Autre scénario', ul: 'Union locale', ud: 'Union départementale', plusieurs: 'Chez un·e camarade' };
+export const COMPTES = { entreprise: 'Entreprise', scenario: 'Autre scénario', ul: 'Union locale', ud: 'Union départementale', sites: 'Plusieurs établissements', plusieurs: 'Chez un·e camarade' };
 const DEJA_COMPTE = 'rapport-de-force-appareil'; // « cet appareil a déjà été compté »
 const SITE = /^(www\.)?formation-cr-cgt-occ\.net$/;
 

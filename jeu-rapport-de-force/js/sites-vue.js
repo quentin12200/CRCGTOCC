@@ -10,7 +10,8 @@ import { sauvegardeDe } from './sauvegarde.js';
 import { reglages, memoriser } from './reglages.js';
 import { Interface } from './interface.js';
 import { visage, teintes } from './portraits.js';
-import { Tournee } from './tournee.js';
+import { Tournee, FRAIS, COTISATION } from './tournee.js';
+import { noterPartie } from './activite.js';
 import { PERSONNES, PARKINGS } from './tournee-donnees.js';
 
 const $ = (id) => document.getElementById(id);
@@ -79,6 +80,18 @@ export function demarrerSites() {
     }
     habiller();
     const allureDe = (a) => (a.allure ||= allure(a, { perso: {}, peaux: PEAUX, poils: CHEVEUX }));
+
+    // ---------- La fin ----------
+    let annonce = false;
+    function montrerBilan() {
+        const fiche = tournee.bilan();
+        if (!fiche) return;
+        annonce = true;
+        ui.ouvrir({ ...fiche, suite: ([c]) => {
+            if (c === 'recommencer') { lance = false; sauvegarde.effacer(); location.reload(); }
+            return null;
+        } });
+    }
 
     // ---------- La vue ----------
     let aRedessiner = true;
@@ -149,12 +162,19 @@ export function demarrerSites() {
     }
     function ouvrirCarte() {
         if (!lance || trajet || pause) return;
+        if (tournee.fini) { montrerBilan(); return; }
         dessinerCarte();
-        $('cs-choix').replaceChildren(...Object.entries(SITES).map(([id, s]) => {
+        const trajets = document.createElement('p');
+        const rentre = COTISATION * tournee.syndiquesEnTout();
+        trajets.textContent = `Un trajet : une semaine et ${FRAIS} €. Les cotisations rapportent ${rentre} € par semaine.`;
+        $('cs-choix').replaceChildren(trajets, ...Object.entries(SITES).map(([id, s]) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.dataset.site = id;
             b.textContent = id === site ? `${s.court} — vous y êtes` : `Aller : ${s.court}`;
+            const detail = document.createElement('small');
+            detail.textContent = tournee.resumeDe(id);
+            b.append(detail);
             b.disabled = id === site;
             b.addEventListener('click', () => partir(id));
             return b;
@@ -165,7 +185,7 @@ export function demarrerSites() {
     }
     function partir(vers) {
         ui.fermerPanneau();
-        tournee.aller(vers);
+        if (!tournee.aller(vers)) return;
         versQui = null;
         chemin = [];
         decalage = { x: 0, z: 0 };
@@ -194,8 +214,12 @@ export function demarrerSites() {
             cadrer(0, true);
         } else {
             trajet = null;
-            ui.message(`Vous voilà : ${SITES[site].nom}.${tournee.parkingOuvert(site) ? ' Quelqu’un s’en va sur le parking.' : ''}`, 'bien');
+            carnet();
             sauvegarder();
+            if (tournee.fini) { montrerBilan(); return; }
+            ui.message(`Vous voilà : ${SITES[site].nom}.${tournee.parkingOuvert(site) ? ' Quelqu’un s’en va sur le parking.' : ''}`, 'bien');
+            // Les sites qui n'en peuvent plus d'attendre
+            for (const [id, s] of Object.entries(SITES)) if (tournee.moral[id] <= 3) ui.message(`Attention : à ${s.court}, le moral est à ${tournee.moral[id]} sur 10.`, 'patron');
         }
     }
 
@@ -207,13 +231,15 @@ export function demarrerSites() {
         $('niveau-titre').textContent = SITES[id].nom;
         carnet();
     }
-    // Ce qu'on tient sur place : les cartes et les demandes notées
-    function carnet() {
-        const s = tournee.syndiques(site), d = tournee.demandes(site).length;
-        $('effectif').textContent = `Ici : ${s} syndiqué·e${s > 1 ? 's' : ''} · ${d} demande${d > 1 ? 's' : ''} notée${d > 1 ? 's' : ''}`;
-    }
+    // Où l'on en est : le temps, la caisse, le moral d'ici, et le chemin vers la victoire
+    function carnet() { $('effectif').textContent = tournee.tableau(); }
     const sauvegarder = () => sauvegarde.enregistrer({ ...tournee.exporter(), site: trajet ? trajet.vers : site, qui, ...(trajet ? {} : { x: joueur.x, z: joueur.z }) });
-    ui.surChoix = () => { carnet(); sauvegarder(); };
+    ui.surChoix = () => {
+        if (!lance) return;
+        carnet();
+        sauvegarder();
+        if (tournee.fini && !annonce && !ui.fiche) montrerBilan();
+    };
 
     // ---------- Marcher ----------
     const touches = new Set();
@@ -422,7 +448,8 @@ export function demarrerSites() {
     function agir() {
         if (!lance || trajet || pause || ui.bloque) return;
         const id = leProche();
-        if (id) parler(id);
+        if (tournee.fini) montrerBilan();
+        else if (id) parler(id);
         else ouvrirCarte();
     }
     window.addEventListener('keydown', (e) => {
@@ -488,6 +515,7 @@ export function demarrerSites() {
         entrerDans('clinique');
         entrer();
         sauvegarder();
+        noterPartie('sites', true);
     });
     $('b-continuer').addEventListener('click', () => {
         $('b-continuer').blur();
@@ -497,6 +525,7 @@ export function demarrerSites() {
         const posee = Number.isFinite(reprise.x) && libreDans(ici)(reprise.x, reprise.z);
         entrerDans(reprise.site, posee ? reprise.x : ici.arrivee.x, posee ? reprise.z : ici.arrivee.z);
         entrer();
+        if (tournee.fini) montrerBilan();
     });
 
     // ---------- La boucle ----------
@@ -515,7 +544,7 @@ export function demarrerSites() {
         dessiner(temps);
         if (lance) {
             const id = !trajet && !ui.bloque && leProche();
-            ui.agir(id ? `💬 Parler à ${gens.get(id).nom}` : !trajet && !ui.bloque && presDeSaVoiture() ? '🚗 Prendre la voiture' : null);
+            ui.agir(tournee.fini ? (trajet || ui.bloque ? null : '🏁 Voir le bilan') : id ? `💬 Parler à ${gens.get(id).nom}` : !trajet && !ui.bloque && presDeSaVoiture() ? '🚗 Prendre la voiture' : null);
         }
         if (premiere) {
             premiere = false;

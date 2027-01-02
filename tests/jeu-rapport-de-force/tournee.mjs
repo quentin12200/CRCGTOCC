@@ -101,5 +101,82 @@ let refuse = false;
 try { Tournee.restaurer({ journal: [['dire', 'personne', 'bien']] }); } catch { refuse = true; }
 verifier(refuse, 'une sauvegarde abîmée est refusée');
 
+// ---------- Le temps, la caisse, le moral ----------
+const g = new Tournee();
+verifier(g.semaine === 1 && g.caisse === 60 && !g.fini && ids.every((s) => g.moral[s] > 4), 'au départ : semaine 1, 60 € en caisse, trois sites debout');
+const m0 = { ...g.moral };
+g.aller('residence');
+verifier(g.semaine === 2 && g.caisse === 60 - 12 + 3, `un trajet prend une semaine et coûte, les cotisations rentrent (${g.caisse} €)`);
+verifier(g.moral.clinique === m0.clinique - 1 && g.moral.domicile === m0.domicile - 1 && g.moral.residence === m0.residence + 2, 'où l’on va le moral monte, ailleurs il baisse');
+verifier(g.aller('residence') === false, 'on ne prend pas la route pour rester sur place');
+g.aller('clinique'); g.aller('residence');
+const avantOubli = g.moral.domicile;
+g.aller('clinique');
+verifier(g.semaine === 5 && avantOubli - g.moral.domicile === 2, 'un site dont on n’a jamais entendu les problèmes tombe deux fois plus vite');
+const conv = new Tournee();
+const avantConv = conv.moral.clinique;
+jouer(conv.fiche(p.id), 'bon');
+verifier(conv.moral.clinique === avantConv + 1, 'une conversation réussie remonte le moral');
+
+// ---------- La direction ----------
+const deuxieme = (site) => PERSONNES.filter((x) => x.site === site && x.temps)[1];
+const h = new Tournee();
+verifier(h.peut('lucie') === null, 'au premier passage, Lucie ne s’engage pas encore');
+h.aller('residence'); h.aller('clinique');
+const seuleAici = h.fiche('lucie');
+verifier(h.peut('lucie') === null && /deux/.test(seuleAici.scene.ligne), 'seule syndiquée du site, elle ne veut pas entrer à la direction');
+jouer(h.fiche(p.id), 'bon').suite(['rdv']);
+h.aller('domicile'); h.aller('clinique');
+jouer(h.fiche(p.id), 'bon');
+verifier(h.syndiques('clinique') === 2 && h.peut('lucie') === 'direction', 'à deux, Lucie peut être sollicitée');
+const demandeDirection = h.fiche('lucie');
+verifier(demandeDirection.scene?.nom === 'Lucie' && demandeDirection.choix.length === 3, 'on lui demande face à face');
+jouer(demandeDirection, 'bon');
+verifier(h.direction('clinique') && h.peut(p.id) !== 'direction', 'elle entre à la direction : la clinique y est');
+const tenue = [h.moral.clinique]; 
+for (const s of ['residence', 'domicile', 'residence', 'domicile']) { h.aller(s); tenue.push(h.moral.clinique); }
+verifier(tenue[0] - tenue[4] === 2, `avec quelqu’un à la direction, le site tient deux fois plus longtemps (${tenue.join()})`);
+
+// ---------- Des joueurs pour essayer ----------
+function passer(t, site, reponse = 'bon') {
+    if (t.fini) return;
+    if (t.parkingOuvert(site)) jouer(t.ficheParking(site), 'bon');
+    for (const x of t.presents(site)) {
+        const quoi = t.peut(x.id);
+        if (!quoi) continue;
+        const fiche = t.fiche(x.id);
+        if (quoi === 'proposer') fiche.suite(['rdv']);
+        else { const apres = jouer(fiche, reponse); if (apres?.choix.some((c) => c.id === 'rdv')) apres.suite(['rdv']); }
+    }
+}
+function partie(route, reponse) {
+    const t = new Tournee();
+    passer(t, 'clinique', reponse);
+    for (let n = 0; !t.fini && n < 40; n++) { const s = route[n % route.length]; if (t.aller(s)) passer(t, s, reponse); }
+    return t;
+}
+const bonne = partie(['residence', 'domicile', 'clinique'], 'bon');
+verifier(bonne.fini === 'gagne' && bonne.semaine >= 7 && bonne.semaine <= 18 && bonne.caisse >= 0, `en menant bien les conversations et en tournant, on gagne (semaine ${bonne.semaine}, ${bonne.caisse} €)`);
+const casanier = partie(['residence', 'clinique'], 'bon');
+verifier(casanier.fini === 'site' && casanier.perdu === 'domicile', `un site oublié : plus personne n’y attend (${casanier.fini}, semaine ${casanier.semaine})`);
+const muette = partie(['residence', 'domicile', 'clinique'], 'tiede');
+verifier(muette.fini && muette.fini !== 'gagne', `en restant tiède, on perd (${muette.fini}, semaine ${muette.semaine})`);
+const pauvre = new Tournee();
+pauvre.caisse = 8;
+pauvre.aller('residence');
+verifier(pauvre.fini === 'caisse', 'la caisse vide arrête la partie');
+const tard = new Tournee();
+tard.semaine = 18;
+tard.aller('residence');
+verifier(tard.fini === 'delai', 'après la semaine 18, c’est trop tard');
+
+// ---------- La fin ----------
+verifier(bonne.aller('domicile') === false && ids.every((s) => bonne.presents(s).every((x) => bonne.peut(x.id) === null)) && !bonne.parkingOuvert('residence'), 'la partie finie, plus rien ne bouge');
+const bilan = bonne.bilan();
+verifier(bilan.genre === 'fin' && bilan.choix.some((c) => c.id === 'recommencer') && ids.every((s) => bilan.lignes.some((l) => l.nom.includes(SITES[s].court) && l.texte.length > 10)), 'le bilan dit ce que chaque site a mis au cahier');
+verifier(casanier.bilan().titre.includes('Aide à domicile'), 'et, perdu, quel site a lâché');
+const rejoue = Tournee.restaurer(JSON.parse(JSON.stringify(bonne.exporter())));
+verifier(rejoue.fini === 'gagne' && rejoue.semaine === bonne.semaine && rejoue.caisse === bonne.caisse && ids.every((s) => rejoue.moral[s] === bonne.moral[s] && rejoue.direction(s)), 'une partie finie se relit à l’identique');
+
 console.log(echecs ? `${echecs} en échec` : 'Tout passe.');
 process.exit(echecs ? 1 : 0);
