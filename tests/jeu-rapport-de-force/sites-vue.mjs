@@ -83,6 +83,67 @@ try {
     await page.waitForFunction(() => !window.__jeu.trajet && window.__jeu.site === 'domicile', null, { timeout: 60000 });
     await photo('domicile');
     verifier((await etat()).titre === 'Aide à domicile du Vallon', 'et jusqu’à l’aide à domicile');
+    // ---------- Parler : le parking, un collègue, un rendez-vous, une adhésion ----------
+    const repondre = async (id) => { await page.tap(`#f-choix button[data-id="${id}"]`); await page.waitForTimeout(250); };
+    const fiche = () => page.evaluate(() => { const f = window.__jeu.ui.fiche; return f && { titre: f.titre, visage: !!f.scene && !!document.querySelector('#f-scene svg') }; });
+    const carnet = () => page.textContent('#effectif');
+    const vers = async (site) => {
+        await page.tap('#b-actions');
+        await page.tap(`[data-site="${site}"]`);
+        await page.waitForFunction((s) => !window.__jeu.trajet && window.__jeu.site === s, site, { timeout: 60000 });
+    };
+    // Auprès de quelqu'un, le bouton du bas propose de parler
+    const aborder = async (id) => {
+        await page.evaluate((i) => window.__jeu.aller(i), id);
+        await page.waitForSelector('#b-agir:visible:has-text("Parler à")', { timeout: 20000 });
+        await page.tap('#b-agir');
+        await page.waitForTimeout(400);
+    };
+    await aborder('parking-domicile');
+    let f = await fiche();
+    verifier(f?.visage && /parking/.test(f.titre), `sur le parking, on parle face à face (${f?.titre})`);
+    await photo('parking');
+    await repondre('bon');
+    await repondre('bon');
+    await repondre('ok');
+    verifier(await page.evaluate(() => window.__jeu.tournee.attendu('solene')), 'bien menée, la discussion du parking ouvre une piste');
+
+    await vers('clinique');
+    verifier(/1 syndiqué·e ·/.test(await carnet()), `à la clinique, une syndiquée déjà (${await carnet()})`);
+    // Toucher la personne à l'écran : on va jusqu'à elle, puis la conversation s'ouvre
+    await page.evaluate(() => window.__jeu.aller('tony'));
+    await page.waitForTimeout(700);
+    const ou = await page.evaluate(() => window.__jeu.ecran('tony'));
+    await page.touchscreen.tap(ou.x, ou.y);
+    await page.waitForFunction(() => window.__jeu.ui.fiche, null, { timeout: 30000 });
+    f = await fiche();
+    verifier(f.visage && /^Tony/.test(f.titre), `toucher un collègue ouvre la conversation (${f.titre})`);
+    await photo('conversation');
+    for (let i = 0; i < 3; i++) await repondre('bon');
+    f = await fiche();
+    verifier(f?.visage && await page.isVisible('#f-choix button[data-id="rdv"]'), 'le rendez-vous se propose face à face');
+    verifier(/Noté dans le carnet : des plannings tenus/i.test(await page.innerText('#f-scene')), 'et on lit ce qui est noté dans le carnet');
+    await photo('rendez-vous');
+    await repondre('rdv');
+    await repondre('ok');
+    verifier(/1 demande notée/.test(await carnet()), `la demande est notée (${await carnet()})`);
+    await vers('residence');
+    await vers('clinique');
+    await aborder('tony');
+    await repondre('bon');
+    await repondre('ok');
+    verifier(/2 syndiqué·es/.test(await carnet()), `au passage suivant, Tony adhère (${await carnet()})`);
+    await aborder('lucie');
+    f = await fiche();
+    verifier(f?.visage && /^Lucie/.test(f.titre), 'même pour une seule phrase, on voit la personne');
+    await repondre('ok');
+    await page.reload();
+    await pret();
+    await page.tap('#b-continuer');
+    await page.waitForTimeout(400);
+    verifier(/2 syndiqué·es · 1 demande/.test(await carnet()), `reprise : les cartes et les demandes sont là (${await carnet()})`);
+    await photo('reprise');
+
     const deborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     verifier(deborde <= 0, 'rien ne dépasse en largeur');
 } catch (e) { verifier(false, e.message.slice(0, 2000)); }

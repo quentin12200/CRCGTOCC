@@ -21,6 +21,22 @@ const ALLURES = {
     ud_christine: { fond: '#3f3a2a', peau: '#eec2a0', cheveux: '#b9793b', haut: '#3f8f86', coiffe: 'longs', lunettes: true },
     ud_farida: { fond: '#2f3f55', peau: '#b9825c', cheveux: '#1c1310', haut: '#a8324a', coiffe: 'foulard' },
     ud_malika: { fond: '#3d2f4a', peau: '#8f5e40', cheveux: '#120c0a', haut: '#5b7fb0', coiffe: 'chignon' },
+    // Les collègues des trois établissements
+    t_nadege: { fond: '#2b3f52', peau: '#e8b896', cheveux: '#5c2e1c', haut: '#5b9bc4', coiffe: 'chignon' },
+    t_tony: { fond: '#33363d', peau: '#b27b55', cheveux: '#16110f', haut: '#d8dde4', coiffe: 'courts', barbe: true },
+    t_awa: { fond: '#1f2440', peau: '#7a4b30', cheveux: '#120c0a', haut: '#6a6fb0', coiffe: 'foulard', cernes: true },
+    t_pascal: { fond: '#2a3346', peau: '#dca886', cheveux: '#b9b6b0', haut: '#4f5560', coiffe: 'degarni', cernes: true },
+    t_lucie: { fond: '#47303f', peau: '#eec2a0', cheveux: '#a9532a', haut: '#8a3b46', coiffe: 'carre', lunettes: true },
+    t_visiteur: { fond: '#3b3430', peau: '#e6b595', cheveux: '#8d8880', haut: '#6c7f99', coiffe: 'casquette' },
+    t_berenice: { fond: '#2d4636', peau: '#eec1a2', cheveux: '#d1a356', haut: '#7fc4bd', coiffe: 'chignon', cernes: true },
+    t_cyril: { fond: '#24414a', peau: '#e4b290', cheveux: '#4a3524', haut: '#5b9bc4', coiffe: 'meches', barbe: true },
+    t_fatima: { fond: '#46342a', peau: '#bd855f', cheveux: '#180f0c', haut: '#e5e2da', coiffe: 'foulard' },
+    t_jocelyne: { fond: '#46303c', peau: '#eab99a', cheveux: '#b9b6b0', haut: '#5e4b8b', coiffe: 'boucles', lunettes: true },
+    t_albert: { fond: '#3a3a44', peau: '#d9a582', cheveux: '#d8d5d0', haut: '#66705a', coiffe: 'degarni', lunettes: true },
+    t_mireille: { fond: '#35304f', peau: '#f0c6a6', cheveux: '#6a3b23', haut: '#3d6d8a', coiffe: 'longs', lunettes: true },
+    t_kadija: { fond: '#3f2f3f', peau: '#a96f4c', cheveux: '#161010', haut: '#c2703a', coiffe: 'boucles' },
+    t_solene: { fond: '#264449', peau: '#f1c8aa', cheveux: '#c99a4a', haut: '#d07a2b', coiffe: 'longs' },
+    t_ghislaine: { fond: '#41382a', peau: '#e9bd9b', cheveux: '#8d8880', haut: '#7b5a86', coiffe: 'carre' },
     // Les sympathisant·es repéré·es
     sympa_elle0: { fond: '#2b3f52', peau: '#e8b896', cheveux: '#5c2e1c', haut: '#3f6f8f', coiffe: 'longs' },
     sympa_elle1: { fond: '#3f2f3f', peau: '#a96f4c', cheveux: '#161010', haut: '#c2703a', coiffe: 'boucles' },
@@ -57,6 +73,9 @@ const ALLURES = {
 const EMOTIONS = {
     ul_martine: ['😣', '😕', '🤔', '🙂'], ul_alain: ['😒', '😐', '🤔', '😊'], ul_nassima: ['😞', '😕', '🙂', '😄'], ul_yvan: ['😩', '😟', '🤔', '🙂'], ul_josiane: ['😟', '🤔', '🙂', '😊'],
     ud_bruno: ['😠', '🤨', '🤔', '🙂'], ud_joel: ['😟', '😐', '🤔', '😊'], ud_christine: ['😞', '😓', '🙂', '😊'], ud_farida: ['😕', '🤔', '🙂', '😄'], ud_malika: ['😤', '😐', '🤔', '🙂'],
+    t_nadege: ['😣', '😟', '🤔', '🙂'], t_tony: ['😠', '😟', '🤔', '🙂'], t_awa: ['😫', '😴', '😐', '🙂'], t_pascal: ['😒', '😑', '🤔', '🙂'], t_lucie: ['😕', '🤔', '🙂', '😊'], t_visiteur: ['😟', '😕', '🙂', '😊'],
+    t_berenice: ['😢', '😟', '😯', '🙂'], t_cyril: ['😬', '😕', '🤔', '🙂'], t_fatima: ['😤', '😑', '🙂', '😊'], t_jocelyne: ['😞', '😐', '🤔', '🙂'], t_albert: ['😞', '😕', '🙂', '😊'],
+    t_mireille: ['😩', '😟', '🤔', '🙂'], t_kadija: ['😒', '😐', '🙂', '😄'], t_solene: ['😨', '😟', '🤔', '🙂'], t_ghislaine: ['😑', '🤨', '🧐', '🙂'],
     remi: ['😕', '🤔', '🙂', '😊'], sarah: ['😟', '🤔', '🙂', '😊'], corinne: ['😕', '🤨', '🙂', '😊'],
     sympa_elle0: ['😕', '🤔', '🙂', '😊'], sympa_elle1: ['😒', '😐', '🙂', '😄'], sympa_elle2: ['😟', '🤨', '🙂', '😊'],
     sympa_il0: ['😕', '🤔', '🙂', '😄'], sympa_il1: ['😒', '🤨', '🙂', '😊'], sympa_il2: ['😟', '😐', '🙂', '😊'],
@@ -103,6 +122,9 @@ function trait(parent, balise, attributs) {
     parent.append(n);
     return n;
 }
+
+// Les couleurs d’une personne, pour que sa silhouette lui ressemble
+export const teintes = (qui) => { const { peau, cheveux } = ALLURES[qui] || ALLURES.karim; return { peau, cheveux }; };
 
 export function visage(qui, humeur, titre) {
     const a = ALLURES[qui] || ALLURES.karim, e = (PEINES.has(qui) && PEINE[humeur]) || EXPRESSIONS[humeur];

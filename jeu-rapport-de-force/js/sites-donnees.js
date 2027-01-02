@@ -35,7 +35,8 @@ const site = ({ zones, objets, gens, ...reste }) => ({
     objets: [...objets, ...DEHORS],
     gens: gens.map(([x, z, haut, yaw = 0]) => ({ x, z, haut, yaw })),
     parking: { x0: -14, x1: 14, z0: 8.4, z1: 17.6 },
-    arrivee: { x: reste.voiture.x1 + 1.1, z: 12.2 }
+    arrivee: { x: reste.voiture.x1 + 1.1, z: 12.2 },
+    rencontre: { x: -6, z: 16 } // là où l’on croise quelqu’un qui s’en va
 });
 
 export const SITES = {

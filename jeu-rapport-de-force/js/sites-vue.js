@@ -9,7 +9,9 @@ import { dessinerEclats, dessinerHalos } from './brillance.js';
 import { sauvegardeDe } from './sauvegarde.js';
 import { reglages, memoriser } from './reglages.js';
 import { Interface } from './interface.js';
-import { visage } from './portraits.js';
+import { visage, teintes } from './portraits.js';
+import { Tournee } from './tournee.js';
+import { PERSONNES, PARKINGS } from './tournee-donnees.js';
 
 const $ = (id) => document.getElementById(id);
 const PEAUX = ['#f2c9a0', '#d9a066', '#a86f46', '#f7d7b5'];
@@ -21,6 +23,7 @@ const SECRETAIRES = {
     corinne: { nom: 'Corinne', modele: 'F_joueur', peau: PEAUX[0], cheveux: CHEVEUX[4] }
 };
 const VITESSE = 8; // mètres par seconde
+const PRES = 3; // d’aussi près, on peut parler
 const DUREES = { depart: 1.4, route: 1.8, arrivee: 1.4 }; // secondes
 const SVG = 'http://www.w3.org/2000/svg';
 const entre = (a, b, k) => a + (b - a) * k;
@@ -36,11 +39,39 @@ export function demarrerSites() {
 
     const personne = (p) => ({ yaw: 0, marche: 0, phase: 0, travail: 0, poing: 0, alea2: 1, ...p });
     const joueur = personne({ i: 0, type: 'joueur', chasuble: true, alea: 0.3, ...SITES[site].arrivee });
-    // Les collègues de chaque lieu : on leur parlera à l'étape suivante
-    const gens = Object.fromEntries(Object.entries(SITES).map(([id, s], n) => [id, s.gens.map((p, i) => personne({
-        i: n * 11 + i * 7 + 3, type: 'suiveur', haut: p.haut, x: p.x, z: p.z, yaw: p.yaw, alea: (i * 0.37) % 1,
-        peau: PEAUX[(n + i) % PEAUX.length], cheveux: CHEVEUX[(n * 2 + i) % CHEVEUX.length]
-    }))]));
+    // Les collègues de chaque lieu, et qui s'en va sur chaque parking : leur silhouette ressemble à leur visage
+    const silhouette = (p, place, n) => personne({ i: n * 7 + 3, type: 'suiveur', modele: p.elle ? 'F_c' : 'M_c', alea: (n * 0.37) % 1, ...teintes(p.portrait), ...place, nom: p.nom });
+    const gens = new Map(PERSONNES.map((p, n) => {
+        const place = SITES[p.site].gens[p.i];
+        return [p.id, silhouette(p, { x: place.x, z: place.z, yaw: place.yaw, haut: place.haut }, n)];
+    }));
+    for (const [id, k] of Object.entries(PARKINGS)) gens.set(`parking-${id}`, silhouette(k, { ...SITES[id].rencontre, haut: 'pull' }, gens.size));
+
+    // Les règles : qui est là, ce qu'on peut faire, ce qu'on a noté
+    let tournee = new Tournee(), versQui = null;
+    const presents = () => [
+        ...tournee.presents(site).map((p) => p.id),
+        ...(tournee.parkingOuvert(site) ? [`parking-${site}`] : [])
+    ];
+    const aQuelqueChose = (id) => id.startsWith('parking-') || !!tournee.peut(id);
+    const distance = (a) => Math.hypot(joueur.x - a.x, joueur.z - a.z);
+    const leProche = () => presents().map((id) => [id, distance(gens.get(id))]).filter(([, d]) => d < PRES).sort((a, b) => a[1] - b[1])[0]?.[0];
+    const aCote = (a) => [[0, 2.4], [0, -2.4], [2.4, 0], [-2.4, 0]].map(([dx, dz]) => ({ x: a.x + dx, z: a.z + dz })).find((p) => libre(p.x, p.z)) || { x: a.x, z: a.z };
+    function parler(id) {
+        versQui = null;
+        chemin = [];
+        joueur.marche = 0;
+        const fiche = id.startsWith('parking-') ? tournee.ficheParking(site) : tournee.fiche(id);
+        const a = gens.get(id);
+        joueur.yaw = Math.atan2(a.x - joueur.x, a.z - joueur.z);
+        ui.ouvrir(fiche);
+    }
+    function rejoindre(id) {
+        const a = gens.get(id);
+        if (distance(a) < PRES) { parler(id); return; }
+        versQui = id;
+        chemin = chercherChemin(joueur, aCote(a), libre);
+    }
 
     function habiller() {
         const s = SECRETAIRES[qui];
@@ -134,6 +165,8 @@ export function demarrerSites() {
     }
     function partir(vers) {
         ui.fermerPanneau();
+        tournee.aller(vers);
+        versQui = null;
         chemin = [];
         decalage = { x: 0, z: 0 };
         joueur.marche = 0;
@@ -161,7 +194,7 @@ export function demarrerSites() {
             cadrer(0, true);
         } else {
             trajet = null;
-            ui.message(`Vous voilà : ${SITES[site].nom}.`, 'bien');
+            ui.message(`Vous voilà : ${SITES[site].nom}.${tournee.parkingOuvert(site) ? ' Quelqu’un s’en va sur le parking.' : ''}`, 'bien');
             sauvegarder();
         }
     }
@@ -172,9 +205,15 @@ export function demarrerSites() {
         Object.assign(joueur, { x, z, yaw: 0, marche: 0 });
         chemin = [];
         $('niveau-titre').textContent = SITES[id].nom;
-        $('effectif').textContent = `Services : ${SITES[id].zones.map((z) => z.nom).join(' · ')}`;
+        carnet();
     }
-    const sauvegarder = () => sauvegarde.enregistrer({ journal: [], site: trajet ? trajet.vers : site, qui, ...(trajet ? {} : { x: joueur.x, z: joueur.z }) });
+    // Ce qu'on tient sur place : les cartes et les demandes notées
+    function carnet() {
+        const s = tournee.syndiques(site), d = tournee.demandes(site).length;
+        $('effectif').textContent = `Ici : ${s} syndiqué·e${s > 1 ? 's' : ''} · ${d} demande${d > 1 ? 's' : ''} notée${d > 1 ? 's' : ''}`;
+    }
+    const sauvegarder = () => sauvegarde.enregistrer({ ...tournee.exporter(), site: trajet ? trajet.vers : site, qui, ...(trajet ? {} : { x: joueur.x, z: joueur.z }) });
+    ui.surChoix = () => { carnet(); sauvegarder(); };
 
     // ---------- Marcher ----------
     const touches = new Set();
@@ -182,7 +221,7 @@ export function demarrerSites() {
     function marcher(dt) {
         let dx = 0, dz = 0;
         for (const k of touches) { dx += DIRECTIONS[k][0]; dz += DIRECTIONS[k][1]; }
-        if (dx || dz) chemin = [];
+        if (dx || dz) { chemin = []; versQui = null; }
         else if (chemin.length) {
             const but = chemin[0];
             dx = but.x - joueur.x; dz = but.z - joueur.z;
@@ -198,6 +237,10 @@ export function demarrerSites() {
             joueur.phase += dt * 11;
         }
         joueur.marche += ((n > 0 || chemin.length ? 1 : 0) - joueur.marche) * Math.min(1, dt * 10);
+        if (versQui && !chemin.length) {
+            if (distance(gens.get(versQui)) < PRES) parler(versQui);
+            else versQui = null;
+        }
     }
 
     // ---------- Les gestes : toucher pour aller, glisser pour regarder, pincer pour zoomer ----------
@@ -226,7 +269,11 @@ export function demarrerSites() {
         if (!doigts.delete(e.pointerId)) return;
         if (e.type === 'pointerup' && geste && !geste.pince && !geste.glisse && lance && !trajet && !ui.bloque) {
             decalage = { x: 0, z: 0 };
-            chemin = chercherChemin(joueur, inverse(e.clientX, e.clientY), libre);
+            // La personne sous le doigt, s'il y en a une
+            const touche = presents().map((id) => { const a = gens.get(id), p = projeter(a.x, 0.9, a.z); return [id, Math.hypot(p.x - e.clientX, p.y - e.clientY)]; })
+                .filter(([, d]) => d < Math.max(30, zoom * 1.8)).sort((a, b) => a[1] - b[1])[0]?.[0];
+            if (touche) rejoindre(touche);
+            else { versQui = null; chemin = chercherChemin(joueur, inverse(e.clientX, e.clientY), libre); }
         }
         if (!doigts.size) geste = null;
     };
@@ -245,8 +292,8 @@ export function demarrerSites() {
         g.roundRect(r.x, r.y, r.l, r.h, rond * zoom);
         g.fill();
     };
-    const ecrire = (texte, x, z, couleur = '#2b2533', fond = 'rgba(255,255,255,0.85)') => {
-        const p = projeter(x, 0, z), t = Math.max(10, Math.min(15, zoom * 1.1));
+    const ecrire = (texte, x, z, couleur = '#2b2533', fond = 'rgba(255,255,255,0.85)', petit = false) => {
+        const p = projeter(x, 0, z), t = Math.max(10, Math.min(15, zoom * 1.1)) * (petit ? 0.85 : 1);
         g.font = `700 ${t}px system-ui, sans-serif`;
         g.textAlign = 'center';
         g.textBaseline = 'middle';
@@ -311,7 +358,8 @@ export function demarrerSites() {
             g.beginPath(); g.arc(q.x, q.y, 6 + 3 * (0.5 + 0.5 * Math.sin(t * 5)), 0, 7); g.stroke();
         }
         // Les personnes, du fond vers l'avant ; au volant, on ne voit plus que la voiture
-        for (const a of [...gens[site], ...(trajet ? [] : [joueur])].sort((a, b) => a.z - b.z)) {
+        const ici = presents();
+        for (const a of [...ici.map((id) => gens.get(id)), ...(trajet ? [] : [joueur])].sort((a, b) => a.z - b.z)) {
             const p = projeter(a.x, 0, a.z), u = Math.max(12, zoom * 2.05) * (a === joueur ? 1.18 : 1);
             g.fillStyle = 'rgba(0,0,0,0.22)';
             g.beginPath(); g.ellipse(p.x, p.y, u * 0.36, u * 0.13, 0, 0, 7); g.fill();
@@ -324,6 +372,22 @@ export function demarrerSites() {
         }
         for (const z of s.zones) ecrire(z.nom, (z.x0 + z.x1) / 2, z.z0 + 1.8);
         ecrire('Parking', 0, s.parking.z1 + 0.9, '#fff', 'rgba(43,37,51,0.85)');
+        // Les noms, et le « ! » de qui a quelque chose à dire
+        for (const id of ici) {
+            const a = gens.get(id);
+            ecrire(a.nom, a.x, a.z + 1, '#fff', 'rgba(43,37,51,0.85)', true);
+            if (!aQuelqueChose(id)) continue;
+            const p = projeter(a.x, 0, a.z), r = Math.max(9, zoom * 0.75), y = p.y - Math.max(12, zoom * 2.05) * 1.75 - r + Math.sin(t * 4) * 2;
+            g.fillStyle = '#ffd23f';
+            g.strokeStyle = '#2b2533';
+            g.lineWidth = 2;
+            g.beginPath(); g.arc(p.x, y, r, 0, 7); g.fill(); g.stroke();
+            g.fillStyle = '#2b2533';
+            g.font = `900 ${r * 1.4}px system-ui, sans-serif`;
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText('!', p.x, y + 1);
+        }
     }
 
     // ---------- Les boutons ----------
@@ -353,15 +417,24 @@ export function demarrerSites() {
     $('b-recommencer').addEventListener('click', () => { sauvegarde.effacer(); lance = false; location.reload(); });
     $('b-accueil').addEventListener('click', () => location.reload());
     $('b-actions').addEventListener('click', (e) => { e.currentTarget.blur(); ouvrirCarte(); });
-    $('b-agir').addEventListener('click', (e) => { e.currentTarget.blur(); ouvrirCarte(); });
+    $('b-agir').addEventListener('click', (e) => { e.currentTarget.blur(); agir(); });
+    // Le bouton du bas : parler à la personne la plus proche, sinon reprendre la route
+    function agir() {
+        if (!lance || trajet || pause || ui.bloque) return;
+        const id = leProche();
+        if (id) parler(id);
+        else ouvrirCarte();
+    }
     window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (ui.panneau) { if (e.code === 'Escape' && !trajet) ui.fermerPanneau(); return; }
         if (!lance) return;
+        if (ui.fiche) { if (ui.touche(e)) e.preventDefault(); return; }
         if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); basculerPause(!pause); return; }
         if (pause) return;
         if (DIRECTIONS[e.code]) { e.preventDefault(); touches.add(e.code); }
         if (e.code === 'KeyR') ouvrirCarte();
+        if (e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); agir(); }
     });
     window.addEventListener('keyup', (e) => touches.delete(e.code));
     window.addEventListener('blur', () => touches.clear());
@@ -381,7 +454,12 @@ export function demarrerSites() {
         b.addEventListener('click', () => choisirQui(b.dataset.secretaire));
     }
     const lue = sauvegarde.lire();
-    const reprise = lue && SITES[lue.site] && SECRETAIRES[lue.qui] ? lue : null;
+    let reprise = lue && SITES[lue.site] && SECRETAIRES[lue.qui] ? lue : null;
+    let reprise_regles = null;
+    if (reprise) {
+        try { reprise_regles = Tournee.restaurer(reprise); }
+        catch { reprise = null; } // une sauvegarde abîmée : on repart de zéro
+    }
     choisirQui(reprise?.qui || 'remi');
     entrerDans('clinique');
     if (reprise) {
@@ -392,6 +470,8 @@ export function demarrerSites() {
         $('b-continuer').textContent = `Reprendre (${SITES[reprise.site].court})`;
     }
     function entrer() {
+        tournee.secretaire = SECRETAIRES[qui].nom;
+        carnet();
         $('accueil').hidden = true;
         $('hud').hidden = false;
         lance = true;
@@ -412,6 +492,7 @@ export function demarrerSites() {
     $('b-continuer').addEventListener('click', () => {
         $('b-continuer').blur();
         choisirQui(reprise.qui);
+        tournee = reprise_regles;
         const ici = SITES[reprise.site];
         const posee = Number.isFinite(reprise.x) && libreDans(ici)(reprise.x, reprise.z);
         entrerDans(reprise.site, posee ? reprise.x : ici.arrivee.x, posee ? reprise.z : ici.arrivee.z);
@@ -432,7 +513,10 @@ export function demarrerSites() {
         else if (lance && !ui.bloque) marcher(dt);
         cadrer(dt);
         dessiner(temps);
-        if (lance) ui.agir(!trajet && !ui.bloque && presDeSaVoiture() ? '🚗 Prendre la voiture' : null);
+        if (lance) {
+            const id = !trajet && !ui.bloque && leProche();
+            ui.agir(id ? `💬 Parler à ${gens.get(id).nom}` : !trajet && !ui.bloque && presDeSaVoiture() ? '🚗 Prendre la voiture' : null);
+        }
         if (premiere) {
             premiere = false;
             window.jeuPret = true;
@@ -445,5 +529,9 @@ export function demarrerSites() {
     requestAnimationFrame(image);
 
     // Accès pour les essais automatiques
-    window.__jeu = { joueur, projeter, ui, get site() { return site; }, get trajet() { return trajet; } };
+    window.__jeu = {
+        joueur, projeter, ui, get site() { return site; }, get trajet() { return trajet; }, get tournee() { return tournee; },
+        ecran: (id) => { const a = gens.get(id); return projeter(a.x, 0.9, a.z); },
+        aller(id) { chemin = []; versQui = null; decalage = { x: 0, z: 0 }; Object.assign(joueur, aCote(gens.get(id))); cadrer(0, true); }
+    };
 }
