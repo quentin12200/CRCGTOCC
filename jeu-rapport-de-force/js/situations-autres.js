@@ -14,7 +14,7 @@ export const AUTRES_SITUATIONS = [
         apprend: 'Un propos raciste n’est pas une querelle : le syndicat prend position.'
     },
     {
-        id: 'sit-sexisme', lieu: 'korvane', qui: 'Sabrina', de: 'Montage', titre: 'Notée au vestiaire',
+        id: 'sit-sexisme', lieu: 'korvane', qui: 'Sabrina', elle: true, de: 'Montage', titre: 'Notée au vestiaire',
         entend: '« Ils nous notent sur dix. Maintenant, ça rit quand je passe. »',
         ecouter: ['La croire, écouter, et demander ce qu’elle souhaite', 'Lui dire de ne pas y faire attention', 'Lui demander comment elle était habillée'],
         frein: '« On va dire que je cherche les histoires. »',
@@ -44,7 +44,7 @@ export const AUTRES_SITUATIONS = [
         apprend: 'L’unité ne se fait ni en triant les votes, ni en laissant viser quelqu’un.'
     },
     {
-        id: 'sit-aidant', lieu: 'korvane', qui: 'Laetitia', de: 'Logistique', titre: 'Sa mère ne peut plus rester seule',
+        id: 'sit-aidant', lieu: 'korvane', qui: 'Laetitia', elle: true, de: 'Logistique', titre: 'Sa mère ne peut plus rester seule',
         entend: '« Je dors trois heures par nuit, et je fais des erreurs. »',
         ecouter: ['Écouter sa semaine, sans lui dire quoi faire pour sa mère', 'Lui conseiller de placer sa mère', 'Lui répondre que tout le monde est fatigué'],
         frein: '« C’est ma vie privée, pas le boulot. »',
@@ -64,7 +64,7 @@ export const AUTRES_SITUATIONS = [
         apprend: 'On adapte le poste, on ne cache pas la douleur.'
     },
     {
-        id: 'sit-trajet', lieu: 'korvane', qui: 'Emma', de: 'Nettoyage', titre: 'Le trajet qui coûte trop',
+        id: 'sit-trajet', lieu: 'korvane', qui: 'Emma', elle: true, de: 'Nettoyage', titre: 'Le trajet qui coûte trop',
         entend: '« Le plein me mange la moitié de ce que je gagne le samedi. »',
         ecouter: ['Lui demander son trajet et ses horaires', 'Lui dire de prendre le bus, sans savoir s’il y en a un', 'Lui répondre que le trajet ne regarde pas le syndicat'],
         frein: '« Ce n’est pas la faute de l’entreprise. »',
@@ -84,7 +84,7 @@ export const AUTRES_SITUATIONS = [
         apprend: 'Un collègue de passage est un collègue.'
     },
     {
-        id: 'sit-rumeur', lieu: 'korvane', qui: 'Chantal', de: 'Bureaux', titre: 'Une rumeur sur le syndicat',
+        id: 'sit-rumeur', lieu: 'korvane', qui: 'Chantal', elle: true, de: 'Bureaux', titre: 'Une rumeur sur le syndicat',
         entend: '« Il paraît que vous avez des arrangements. Je ne sais plus qui croire. »',
         ecouter: ['Lui demander ce qu’elle a entendu, et ce qui l’inquiète', 'S’énerver et exiger des noms', 'Lui dire de ne pas écouter les ragots'],
         frein: '« Vous n’allez quand même pas dire le contraire. »',
@@ -94,7 +94,7 @@ export const AUTRES_SITUATIONS = [
         apprend: 'À la rumeur on répond par des faits, et par la porte ouverte.'
     },
     {
-        id: 'sit-ecran', lieu: 'korvane', qui: 'Amandine', de: 'Bureaux', titre: 'Le télétravail sans fin',
+        id: 'sit-ecran', lieu: 'korvane', qui: 'Amandine', elle: true, de: 'Bureaux', titre: 'Le télétravail sans fin',
         entend: '« On m’écrit jusqu’à 21 h. Et à l’atelier, on me croit en vacances. »',
         ecouter: ['Écouter ses journées, et demander à quelles heures on la sollicite', 'Lui dire qu’elle a de la chance d’être chez elle', 'Lui conseiller de ne plus allumer son ordinateur'],
         frein: '« Ceux de l’atelier diront que je me plains pour rien. »',
@@ -104,7 +104,7 @@ export const AUTRES_SITUATIONS = [
         apprend: 'Atelier et bureaux : le même droit au repos.'
     },
     {
-        id: 'sit-jaune', lieu: 'korvane', qui: 'Nora', de: 'Montage', titre: 'On ne lui dit plus bonjour',
+        id: 'sit-jaune', lieu: 'korvane', qui: 'Nora', elle: true, de: 'Montage', titre: 'On ne lui dit plus bonjour',
         entend: '« J’ai travaillé pendant le débrayage, j’ai un crédit. Depuis, c’est le silence. »',
         ecouter: ['L’écouter sans lui faire la leçon', 'Lui dire que c’était à elle de débrayer', 'Lui répondre que ça leur passera'],
         frein: '« Vous aussi, vous me prenez pour une traîtresse. »',
@@ -122,5 +122,36 @@ export const AUTRES_SITUATIONS = [
         aider: ['Faire le point avec son livret, en parler à son maître d’apprentissage et au CFA, et prévenir les élu·es', 'Lui conseiller de rompre son contrat'],
         loi: 'Code du travail, articles L6221-1, L6223-3 et L1152-1.',
         apprend: 'Transmettre le métier, c’est aussi une revendication.'
+    },
+    {
+        id: 'sit-accident', lieu: 'korvane', qui: 'Sofiane', de: 'Entrepôt', titre: 'L’accident qu’on ne déclare pas',
+        entend: '« Je me suis bloqué le dos en déchargeant. Le chef dit de poser un jour, ça évitera les papiers. »',
+        ecouter: ['Demander ce qui s’est passé, quand, où, et qui a vu', 'Lui dire de poser un jour, pour ne pas se faire remarquer', 'Lui dire qu’il n’avait qu’à faire attention'],
+        frein: '« Si je fais des histoires, le chef me le fera payer. »',
+        renseigner: ['Expliquer : il prévient l’employeur dans les 24 heures, l’employeur a 48 heures pour déclarer à la CPAM, et c’est la caisse qui reconnaît l’accident, pas le chef', 'Lui dire que sans arrêt de travail, il n’y a rien à déclarer'],
+        aider: ['Voir un médecin pour le certificat, écrire à l’employeur avec le nom du témoin, et saisir les élu·es sur la cause', 'Attendre de voir si la douleur passe'],
+        loi: 'Code de la Sécurité sociale, articles L411-1, R441-2 et R441-3 ; Code du travail, article L2312-13.',
+        apprend: 'Un accident non déclaré, ce sont des droits perdus, et un danger qui reste.'
+    },
+    {
+        id: 'sit-epaule', lieu: 'korvane', qui: 'Mélanie', elle: true, de: 'Montage', titre: 'L’épaule qui réveille la nuit',
+        entend: '« Six ans à visser les bras en l’air. Maintenant mon épaule me réveille. »',
+        ecouter: ['Lui demander ses gestes, ses postes et depuis quand, sans demander son dossier médical', 'Lui dire que c’est l’âge', 'Aller dire à son chef qu’elle ne peut plus visser'],
+        frein: '« La direction dira que c’est le jardin ou le sport. »',
+        renseigner: ['Expliquer : c’est elle qui déclare à la CPAM, avec un certificat médical, et si les conditions d’un tableau sont remplies, le lien avec le travail est présumé', 'Lui dire que seul l’employeur peut faire la déclaration'],
+        aider: ['L’accompagner : certificat, déclaration, liste de ses postes, médecin du travail, et faire inspecter le poste par les élu·es', 'Lui conseiller de changer de poste sans rien dire'],
+        loi: 'Code de la Sécurité sociale, articles L461-1 et L461-5 ; tableau n° 57 du régime général.',
+        apprend: 'Une maladie qui vient du travail se déclare, et le poste qui l’a causée se change pour tout le monde.',
+        prudence: 'Les conditions du tableau (travaux, délai de prise en charge) se vérifient au cas par cas.'
+    },
+    {
+        id: 'sit-refus', lieu: 'korvane', qui: 'Didier', de: 'Maintenance', titre: 'La caisse a dit non',
+        entend: '« La CPAM refuse de reconnaître mon accident. C’est fini, alors ? »',
+        ecouter: ['Lire avec lui la lettre : le motif du refus et la date de réception', 'Lui dire qu’on ne gagne jamais contre la caisse', 'Lui dire de refaire une déclaration, comme si de rien n’était'],
+        frein: '« Les recours, les tribunaux… ce n’est pas pour des gens comme moi. »',
+        renseigner: ['Expliquer : il a deux mois pour contester devant la commission de recours amiable (la commission médicale si le motif est médical), puis le tribunal judiciaire', 'Lui dire qu’il peut contester quand il veut'],
+        aider: ['Réunir le certificat, les témoignages et les horaires, envoyer le recours dans le délai, et se faire accompagner par le syndicat', 'Attendre que la caisse revienne d’elle-même sur sa décision'],
+        loi: 'Code de la Sécurité sociale, articles L142-4, R142-1 et R142-8.',
+        apprend: 'Un refus n’est pas la fin : il a un délai, et on ne reste pas seul face à la caisse.'
     }
 ];

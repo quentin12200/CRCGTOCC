@@ -582,6 +582,11 @@ body.sur-mesure #accueil .roles, body.sur-mesure #accueil [data-vue], body.sur-m
 /* La vue plan */
 #vue-plan { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: pointer; }
 #vue-plan[hidden], #plan-info[hidden], #plan-zoom[hidden] { display: none; }
+/* Au local syndical : seule la pièce se voit, avec les jauges et les boutons */
+#vue-section { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: pointer; }
+#vue-section[hidden] { display: none; }
+body.au-local :is(#scene, #vue-plan) { visibility: hidden; }
+body.au-local :is(#bulles, #fleche, #plan-zoom, #plan-info) { display: none; }
 body.vue-plan #scene { visibility: hidden; }
 #plan-info { position: fixed; z-index: 3; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; max-width: 240px; background: rgba(21, 18, 30, 0.94); color: #fff; border: 1px solid var(--bord); border-radius: 12px; font-size: 0.85rem; pointer-events: none; }
 /* Sur le plan on touche là où l’on va : le rond ne sert pas */

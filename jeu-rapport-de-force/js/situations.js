@@ -6,11 +6,13 @@ import { AUTRES_SITUATIONS } from './situations-autres.js';
 
 const CONVENTION = 'La convention collective ou un accord d’entreprise peut ajouter des droits.';
 
+import { gens } from './face.js';
+
 export const SITUATIONS = [
     ...AUTRES_SITUATIONS,
     // ---------- À Korvane ----------
     {
-        id: 'sit-reunion', lieu: 'korvane', qui: 'Manon', de: 'Bureaux', titre: 'Des hurlements en réunion',
+        id: 'sit-reunion', lieu: 'korvane', qui: 'Manon', elle: true, de: 'Bureaux', titre: 'Des hurlements en réunion',
         entend: '« Il m’a traitée d’incapable devant tout le service. »',
         ecouter: ['La laisser raconter, et demander qui était là', 'Lui dire que c’est un coup de colère, ça passera', 'Aller trouver le chef tout de suite'],
         frein: '« Ce sera ma parole contre la sienne. »',
@@ -50,7 +52,7 @@ export const SITUATIONS = [
         apprend: 'Un service rendu ouvre la discussion sur l’adhésion.'
     },
     {
-        id: 'sit-forfait', lieu: 'korvane', qui: 'Véronique', de: 'Bureaux', titre: 'La cadre au forfait-jours',
+        id: 'sit-forfait', lieu: 'korvane', qui: 'Véronique', elle: true, de: 'Bureaux', titre: 'La cadre au forfait-jours',
         entend: '« Deux cents mails le dimanche. Personne ne compte mes journées. »',
         ecouter: ['L’écouter sur sa charge et ses soirées, sans juger son statut', 'Lui dire qu’avec son salaire elle peut s’organiser', 'Lui répondre que la priorité, c’est l’atelier'],
         frein: '« Je suis cadre, le syndicat ce n’est pas pour moi. »',
@@ -63,7 +65,7 @@ export const SITUATIONS = [
 
     // ---------- À la permanence de l’union locale : des salarié·es sans CSE ----------
     {
-        id: 'sit-salaire', lieu: 'ul', semaine: 1, qui: 'Amina', de: 'Un hôtel — à la permanence', titre: 'Un salaire en retard, et en deux fois',
+        id: 'sit-salaire', lieu: 'ul', semaine: 1, qui: 'Amina', elle: true, de: 'Un hôtel — à la permanence', titre: 'Un salaire en retard, et en deux fois',
         entend: '« La moitié est arrivée, le reste on verra. »',
         ecouter: ['La laisser expliquer, et demander depuis quand', 'Lui dire que l’hôtellerie, c’est toujours comme ça', 'Appeler le patron devant elle'],
         frein: '« Le patron a des difficultés, je ne veux pas l’enfoncer. »',
@@ -83,7 +85,7 @@ export const SITUATIONS = [
         apprend: 'À quoi sert l’union locale là où il n’y a pas de syndicat.'
     },
     {
-        id: 'sit-heures', lieu: 'ul', semaine: 3, qui: 'Laura', de: 'Un commerce — à la permanence', titre: 'Des tâches en plus, des heures non payées',
+        id: 'sit-heures', lieu: 'ul', semaine: 3, qui: 'Laura', elle: true, de: 'Un commerce — à la permanence', titre: 'Des tâches en plus, des heures non payées',
         entend: '« Je fais le travail d’un responsable, au salaire d’un vendeur. Je veux partir. »',
         ecouter: ['Écouter ce qu’elle fait vraiment dans une journée', 'Lui dire que démissionner est le plus simple', 'Lui répondre qu’elle aurait dû refuser'],
         frein: '« Je veux juste m’en aller, pas me battre. »',
@@ -103,7 +105,7 @@ export const SITUATIONS = [
         apprend: 'La continuité syndicale quand on quitte l’entreprise.'
     },
     {
-        id: 'sit-conges', lieu: 'ul', semaine: 4, qui: 'Christelle', de: 'L’aide à domicile — à la permanence', titre: 'Des congés imposés pendant le préavis',
+        id: 'sit-conges', lieu: 'ul', semaine: 4, qui: 'Christelle', elle: true, de: 'L’aide à domicile — à la permanence', titre: 'Des congés imposés pendant le préavis',
         entend: '« J’ai démissionné. On m’a mise en congés sans me demander. »',
         ecouter: ['Demander quand les dates ont été fixées, et regarder les plannings', 'Lui dire de profiter des vacances', 'Lui reprocher d’avoir démissionné'],
         frein: '« Je change de boulot, c’est trop tard. »',
@@ -119,6 +121,9 @@ export const SITUATIONS = [
 export const ENTRE_SITUATIONS = 60;
 
 export const situation = (id) => SITUATIONS.find((s) => s.id === id) || null;
+
+// La personne en face, pour la jouer avec son visage
+export const collegue = (s) => ({ qui: gens(s.qui, s.elle), nom: s.qui, elle: !!s.elle, caractere: s.elle ? 'Venue te trouver' : 'Venu te trouver', lieu: s.de });
 
 // Les trois temps d’une situation. « ordre » mélange les réponses ; « conclure » reçoit le nombre
 // de bonnes réponses et ce qui aurait aidé, et rend la dernière fenêtre

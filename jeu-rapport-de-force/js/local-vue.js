@@ -63,7 +63,7 @@ export function creerLocal({ canvas, vue, scenario, bloque, parler }) {
         const dans = (v, a, b, demi) => (b - a <= demi * 2 ? (a + b) / 2 : Math.max(a + demi, Math.min(b - demi, v)));
         // Tant que le bâtiment tient dans la largeur, il reste au milieu
         const x0 = Math.min(...lieu.zones.map((z) => z.x0)), x1 = Math.max(...lieu.zones.map((z) => z.x1));
-        const vx = (x1 - x0) * zoom <= l ? (x0 + x1) / 2 + decalage.x : dans(joueur.x + decalage.x, bornes.x0, bornes.x1, l / 2 / zoom), vz = dans(joueur.z + decalage.z, bornes.z0, bornes.z1, h / 2 / zoom) - (h > l ? 2.5 : 0);
+        const vx = (x1 - x0) * zoom <= l ? (x0 + x1) / 2 + decalage.x : dans(joueur.x + decalage.x, bornes.x0, bornes.x1, l / 2 / zoom), vz = dans(joueur.z + decalage.z, bornes.z0, bornes.z1, h / 2 / zoom) - (h > l ? lieu.monte ?? 2.5 : 0);
         const k = immediat ? 1 : Math.min(1, dt * 6);
         cx += (vx - cx) * k;
         cz += (vz - cz) * k;

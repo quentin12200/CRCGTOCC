@@ -66,8 +66,28 @@ const ALLURES = {
     sandrine: { fond: '#264449', peau: '#8d5a3b', cheveux: '#140e0b', haut: '#7fc4bd', coiffe: 'chignon', cernes: true },
     mehdi: { fond: '#2f3b2c', peau: '#bb8560', cheveux: '#17110d', haut: '#2e7d4f', coiffe: 'meches', barbe: true },
     paul: { fond: '#343048', peau: '#ecc3a3', cheveux: '#77706a', haut: '#8b6b45', coiffe: 'courts', lunettes: true, barbe: true },
-    yvette: { fond: '#46303c', peau: '#eab99a', cheveux: '#d8d5d0', haut: '#5e4b8b', coiffe: 'carre', lunettes: true }
+    yvette: { fond: '#46303c', peau: '#eab99a', cheveux: '#d8d5d0', haut: '#5e4b8b', coiffe: 'carre', lunettes: true },
+    chef: { fond: '#2a2c36', peau: '#dca886', cheveux: '#3a332c', haut: '#3b4a5f', coiffe: 'degarni' },
+    direction: { fond: '#1f2a40', peau: '#eec2a0', cheveux: '#5a4a3a', haut: '#2f3542', coiffe: 'carre', lunettes: true }
 };
+
+// Qui n’a pas de portrait dessiné d’avance en reçoit un, toujours le même pour un même prénom
+function tiree(qui) {
+    const [, sexe, nom] = qui.split(':');
+    let n = 7;
+    for (const c of nom) n = (n * 31 + c.charCodeAt(0)) % 100003;
+    const parmi = (liste, k) => liste[Math.floor(n / k) % liste.length];
+    return {
+        fond: parmi(['#2b3f52', '#3f2f3f', '#2f453b', '#46342a', '#33304a', '#24414a'], 1),
+        peau: parmi(['#f0c6a6', '#e2ab88', '#c78c66', '#a96f4c', '#8f5e40', '#eec2a0'], 7),
+        cheveux: parmi(['#231712', '#5a3b22', '#b9793b', '#16110f', '#8d8880', '#3a2416'], 11),
+        haut: parmi(['#3d6d8a', '#c2703a', '#7b5a86', '#3f8f86', '#8a3b46', '#66705a', '#5b7fb0'], 13),
+        coiffe: parmi(sexe === 'f' ? ['longs', 'boucles', 'carre', 'chignon'] : ['courts', 'degarni', 'meches', 'casquette'], 17),
+        lunettes: n % 5 === 0,
+        barbe: sexe === 'h' && n % 3 === 0
+    };
+}
+const allureDe = (qui) => ALLURES[qui] || (qui.startsWith('gens:') ? tiree(qui) : ALLURES.karim);
 
 // L'émotion en un coup d'œil, du plus fermé au plus ouvert : chacun·e la sienne
 const EMOTIONS = {
@@ -127,7 +147,7 @@ function trait(parent, balise, attributs) {
 export const teintes = (qui) => { const { peau, cheveux } = ALLURES[qui] || ALLURES.karim; return { peau, cheveux }; };
 
 export function visage(qui, humeur, titre) {
-    const a = ALLURES[qui] || ALLURES.karim, e = (PEINES.has(qui) && PEINE[humeur]) || EXPRESSIONS[humeur];
+    const a = allureDe(qui), e = (PEINES.has(qui) && PEINE[humeur]) || EXPRESSIONS[humeur];
     const svg = document.createElementNS(SVG, 'svg');
     svg.setAttribute('viewBox', '0 0 100 112');
     svg.setAttribute('role', 'img');

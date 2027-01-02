@@ -130,7 +130,7 @@ export function ficheAEnvoyer(fiche, nom) {
             ...scene, notes: undefined, lieu: dire(scene.lieu), ligne: dire(scene.ligne),
             fil: scene.fil.map((m) => ({ moi: m.moi, t: dire(m.t) }))
         },
-        genre: genre || 'action', etape, multiple, vote,
+        genre: genre || 'action', etape, situation: fiche.situation, multiple, vote,
         fin: !fiche.suite, // rien à renvoyer : la fenêtre se ferme simplement
         titre: dire(fiche.titre), texte: dire(fiche.texte), sousTexte: dire(fiche.sousTexte),
         lignes: fiche.lignes?.map((l) => ({ nom: dire(l.nom), texte: dire(l.texte) })),

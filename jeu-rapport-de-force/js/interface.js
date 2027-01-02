@@ -291,7 +291,7 @@ export class Interface {
         $('f-titre').textContent = f.titre;
         // Les trois temps de la conversation : écouter, renseigner, proposer
         const etapes = $('f-etapes');
-        etapes.hidden = !f.etape || !!f.scene;
+        etapes.hidden = !f.etape || (!!f.scene && !f.situation);
         [...etapes.children].forEach((li, i) => {
             li.classList.toggle('actif', i + 1 === f.etape);
             li.classList.toggle('fait', i + 1 < f.etape);

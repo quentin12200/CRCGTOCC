@@ -33,3 +33,8 @@ Rémi, Sarah (nouvelle syndiquée) ou Corinne (élue au CSE, sans étiquette). L
 - Un texte nouveau qui parle du personnage au masculin doit porter cette marque.
 - À plusieurs, l’hôte joue Rémi, Sarah ou Corinne, et les invité·es voient son prénom. Les prénoms et les messages tapés ne sont jamais traduits (`proteger`) ; les phrases des invité·es restent au masculin, leur genre n’est pas demandé. La demande à l’élue va à l’hôte.
 - L’union locale, l’union départementale et le mode automatique se jouent avec Rémi.
+
+## Face à face, et le local syndical
+
+- Toute fenêtre où quelqu'un parle montre son visage et son humeur : `js/face.js` le pose sur les fiches écrites sans scène (situations, demandes, rencontre d'un service, chef, direction, retour d'une personne). Restent en simple fenêtre : les missions « Renforcer la CGT » et « Animer le syndicat ».
+- Le local syndical s'ouvre par sa porte, dans la cour (`js/local-vue.js`, pièce `section` de `js/locaux-donnees.js`, matériel dessiné par `js/decor-local.js`). On y regarde seulement : rien ne s'y décide, et le temps du jeu continue.

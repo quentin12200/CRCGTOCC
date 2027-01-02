@@ -3,7 +3,9 @@
 
 import { demarcheVide } from './demarche.js';
 import { ZONES, zoneDe, EFFECTIF, PRINCIPES, DANGERS, AUTRES_SYNDICATS, REVENDICATIONS, DEMANDES, PRENOMS, PROPOSITIONS, HEURES_DELEGATION } from './donnees.js';
-import { SITUATIONS, ENTRE_SITUATIONS, situation, dialogueSituation, bilanSituation } from './situations.js';
+import { SITUATIONS, ENTRE_SITUATIONS, situation, collegue, dialogueSituation, bilanSituation } from './situations.js';
+import { faceAFace, gens, duService, CHEF } from './face.js';
+import { SCENES } from './scenes-textes.js';
 import { DELAI_RETARD, DELAI_PERDU } from './campagne.js';
 import { DELAI_TRACT } from './suivi.js';
 
@@ -135,7 +137,7 @@ export const VIE = {
     repondreSituation(id) {
         const s = situation(id);
         if (!s || this.situation?.id !== id) return this.info('Déjà fait', 'Un·e camarade s’en est occupé·e.');
-        return dialogueSituation(s, {
+        return faceAFace(dialogueSituation(s, {
             ordre: (l) => this.melanger(l),
             conclure: (bons, manques) => {
                 if (this.situation?.id !== id) return this.info('Déjà fait', 'Un·e camarade s’en est occupé·e.');
@@ -158,7 +160,7 @@ export const VIE = {
                 this.noterErreur(`« ${s.titre} » : écouter, renseigner sur le droit, puis agir à plusieurs.`, 'demandes');
                 return bilanSituation(s, 'Une occasion manquée', `${s.qui} repart avec son problème. Ça se raconte aussi.`, manques);
             }
-        });
+        }), collegue(s));
     },
 
     repondreDemande(id) {
@@ -166,7 +168,7 @@ export const VIE = {
         const x = this.demandesSyndiques.find((y) => y.id === id);
         const d = DEMANDES.find((y) => y.id === id);
         if (!x || !d) return null;
-        return {
+        return faceAFace({
             genre: 'dialogue',
             titre: x.qui === 'Un·e syndiqué·e' ? 'La demande d’un·e syndiqué·e' : `La demande ${/^[AEÉIOUY]/.test(x.qui) ? 'd’' : 'de '}${x.qui}`,
             texte: d.texte,
@@ -186,7 +188,21 @@ export const VIE = {
                 }
                 return this.conclureDemande(x, d, c);
             }
-        };
+        }, this.visageDe(x.qui, d));
+    },
+
+    // Un·e collègue qu’on connaît : son visage et son caractère
+    visagePersonne(p) {
+        const s = SCENES[p.id];
+        return { qui: p.id, nom: p.nom, elle: !!s?.elle, caractere: s?.caractere || '', lieu: p.role };
+    },
+
+    // Le visage de qui demande : le collègue qu’on connaît, sinon un visage du coin
+    visageDe(qui, d) {
+        const p = this.personnes.find((y) => y.nom === qui);
+        if (p && SCENES[p.id]) return this.visagePersonne(p);
+        const elle = d.id.length % 2 === 0;
+        return { qui: gens(d.id, elle), nom: qui, elle, caractere: 'À jour de sa carte', lieu: 'À la pause' };
     },
 
     conclureDemande(x, d, c) {
@@ -541,7 +557,7 @@ export const VIE = {
     reunionChef() {
         this.prochaineReunion = 150;
         this.prochainEvenement = Math.max(this.prochainEvenement, 30);
-        return {
+        return faceAFace({
             genre: 'patron',
             titre: 'Le chef réunit tout le monde',
             texte: `« La CGT, ce sont des manipulateurs. Ils se servent de vous. » Dans la salle, ${this.adherents} personne(s) ont leur carte, sur ${EFFECTIF}.`,
@@ -552,7 +568,7 @@ export const VIE = {
                 { id: 'colere', label: 'Crier plus fort que lui', detail: 'Ça soulage. Ça convainc rarement.' }
             ],
             suite: ([c]) => c === 'colere' ? this.issueReunion(c) : this.repliqueReunion(c)
-        };
+        }, CHEF, 0);
     },
 
     // Le chef ne lâche pas : il faut tenir une seconde fois
@@ -718,7 +734,7 @@ export const VIE = {
         this.prochainEvenement = Math.max(this.prochainEvenement, 30);
         const p = this.victimePossible();
         this.incident = { id: p.id, reste: 120, bloc: false };
-        return {
+        return faceAFace({
             genre: 'patron',
             titre: `Un chef s’en prend à ${p.nom}`,
             texte: `Devant tout le monde, à son poste : « C’est la dernière fois. Et si ça ne te plaît pas, la porte est là. » ${p.nom} ne répond pas.${p.adherent ? `\n\n${p.nom} a sa carte à la CGT. Ce n’est sans doute pas un hasard.` : ''}`,
@@ -728,7 +744,7 @@ export const VIE = {
                 { id: 'laisser', label: 'Ne pas s’en mêler' }
             ],
             suite: ([c]) => c === 'bloc' ? this.a_bloc() : this.abandonner()
-        };
+        }, CHEF, 0);
     },
 
     a_bloc() {
@@ -881,7 +897,7 @@ export const VIE = {
                 seul ? 'Le chef te raccompagne jusqu’à la porte sous les regards.' : 'Tu fais un signe aux collègues : on reviendra.',
                 `Reviens quand vous serez au moins ${besoin} syndiqué·es.`);
         };
-        return {
+        return faceAFace({
             genre: 'patron',
             titre: `${z.nom} : un chef s’interpose`,
             texte: '« Ce n’est pas l’heure de la réunion. Chacun à son poste, et toi aussi. » Les collègues baissent les yeux.',
@@ -890,7 +906,7 @@ export const VIE = {
                 { id: 'insister', label: 'Insister, tout seul' }
             ],
             suite: ([c]) => barrer(c === 'insister')
-        };
+        }, CHEF, 0);
     },
 
     revenirNombreux(z) {
@@ -911,7 +927,7 @@ export const VIE = {
     },
 
     sujetZone(z) {
-        return {
+        return faceAFace({
             genre: 'dialogue',
             titre: z.nom,
             texte: z.sujet,
@@ -928,7 +944,7 @@ export const VIE = {
                     suite: ([d]) => this.finRencontre(z, d === 'bon' ? 2 : 1)
                 };
             }
-        };
+        }, duService(z));
     },
 
     finRencontre(z, reussite) {
@@ -952,7 +968,7 @@ export const VIE = {
 
     // ---------- Le chef à portée de voix ----------
     chefTropPres(p) {
-        return {
+        return faceAFace({
             genre: 'patron',
             titre: 'Le chef est à deux pas',
             texte: `${p.nom} jette un œil par-dessus ton épaule : « Pas ici… Il entend tout. »`,
@@ -972,7 +988,7 @@ export const VIE = {
                 this.changer({ confiance: -4, pression: 2 });
                 return this.info(`${p.nom} se ferme`, 'Le chef s’est approché. « Vous n’avez pas de travail, tous les deux ? » Personne n’ose plus rien dire.', 'La prochaine fois, parle à l’écart. La loi protège, mais la peur est bien là.');
             }
-        };
+        }, this.visagePersonne(p), 1);
     },
 
     a_tournee() {

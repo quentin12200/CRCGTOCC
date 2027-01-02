@@ -5,6 +5,7 @@
 // d'un mètre. Le dessus est remonté d'un « relief », la face de devant reste visible en bas.
 
 import { LIEUX_DECOR, ANIMES_LIEUX, dessinsDesLieux } from './decor-lieux.js';
+import { ANIMES_LOCAL, dessinsDuLocal } from './decor-local.js';
 
 const ENCRE = '#2a2233';
 const JAUNE = '#f2c230', ACIER = '#8d949e', BOIS = '#b58d57';
@@ -395,6 +396,7 @@ const DESSINS = {
 };
 
 Object.assign(DESSINS, dessinsDesLieux({ cadre, rond, ligne, boite, ombre, voyant, carton, hasard, ENCRE }));
+Object.assign(DESSINS, dessinsDuLocal({ cadre, rond, ligne, boite, voyant, ENCRE }));
 export const SORTES = Object.keys(DESSINS);
 export { LIEUX_DECOR };
 
@@ -402,7 +404,7 @@ export { LIEUX_DECOR };
 let lieu = null;
 export function choisirLieu(id) { lieu = LIEUX_DECOR[id] || null; }
 // Ceux-là bougent (vapeur, tapis, voyants) : redessinés à chaque image, les autres une fois pour toutes
-export const ANIMES = new Set(['machine', 'presse', 'soudure', 'cabine', 'chaine', 'convoyeur', 'ligne', 'chariot', 'armoire', 'filmeuse', 'fontaine', 'cafe', ...ANIMES_LIEUX]);
+export const ANIMES = new Set(['machine', 'presse', 'soudure', 'cabine', 'chaine', 'convoyeur', 'ligne', 'chariot', 'armoire', 'filmeuse', 'fontaine', 'cafe', ...ANIMES_LIEUX, ...ANIMES_LOCAL]);
 
 // Le nom de l'objet ; sans nom, on le devine à sa forme
 export function quoiEst(c) {
