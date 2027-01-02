@@ -179,6 +179,15 @@
         </div>
     </div>
 
+    <div id="carte-sites" class="voile" hidden>
+        <div class="carte">
+            <h2 id="cs-titre">Le département</h2>
+            <svg id="cs-carte" viewBox="0 0 300 280" role="img" aria-label="Carte du département : les trois établissements"></svg>
+            <div id="cs-choix"></div>
+            <div class="f-boutons"><button type="button" id="cs-fermer" data-fermer>Rester ici</button></div>
+        </div>
+    </div>
+
     <div id="reperes" class="voile" hidden>
         <div class="carte large">
             <h2>Repères</h2>
@@ -227,6 +236,7 @@
                 <a href="/jeu-rapport-de-force" id="vue-korvane" aria-current="page">Chez Korvane<small>Dans l’entreprise</small></a>
                 <a href="/jeu-rapport-de-force?vue=ul" id="vue-ul">L’union locale<small>Sur le territoire</small></a>
                 <a href="/jeu-rapport-de-force?vue=ud" id="vue-ud">L’union dépar&shy;tementale<small>Dans le département</small></a>
+                <a href="/jeu-rapport-de-force?vue=sites" id="vue-sites">Plusieurs établis&shy;sements<small>Sur la route</small></a>
             </nav>
             <div data-vue="korvane">
             <p class="question" id="titre-roles">Qui êtes-vous ?</p>
@@ -277,6 +287,23 @@
             </ul>
             </details>
             </div>
+            <div data-vue="sites" hidden>
+            <p class="question" id="titre-secretaires">Qui tient le secrétariat ?</p>
+            <div class="vues secretaires" role="radiogroup" aria-labelledby="titre-secretaires">
+                <button type="button" role="radio" data-secretaire="remi" aria-checked="true">Rémi<small>Secrétaire</small></button>
+                <button type="button" role="radio" data-secretaire="sarah" aria-checked="false">Sarah<small>Secrétaire</small></button>
+                <button type="button" role="radio" data-secretaire="corinne" aria-checked="false">Corinne<small>Secrétaire</small></button>
+            </div>
+            <p>Un seul syndicat CGT, plusieurs établissements : la <strong>clinique Santéval</strong>, la <strong>résidence Les Tilleuls</strong> et l’<strong>aide à domicile du Vallon</strong>. Pour être partout, il faut prendre la route. Première étape : on découvre les lieux.</p>
+            <details class="comment">
+            <summary>Comment jouer ?</summary>
+            <ul class="aide">
+                <li><strong>Se déplacer</strong> : toucher ou cliquer l’endroit où aller ; ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> et les flèches.</li>
+                <li><strong>Prendre la route</strong> : le bouton « Les établissements » (<kbd>R</kbd>), ou près de votre voiture.</li>
+                <li><strong>Regarder autour</strong> : glisser pour déplacer le plan ; les boutons + et − pour zoomer.</li>
+            </ul>
+            </details>
+            </div>
             <div id="bloc-invite" hidden>
                 <p>Un·e camarade t’invite à jouer : tu es <strong>syndiqué·e CGT</strong> chez <strong>Korvane Industries</strong>. Vous jouez la même partie, chacun sur son appareil.</p>
                 <label class="champ">Ton prénom <input type="text" id="j-nom" maxlength="20" autocomplete="given-name" placeholder="Camarade"></label>
@@ -292,7 +319,7 @@
                 <p class="sous">Les règles sont celles du jeu. Cette partie a sa propre sauvegarde et ne compte pas dans le suivi.</p>
                 <p><a class="bouton" id="b-korvane" href="index.html" data-fixe>Revenir à Korvane</a></p>
             </div>
-            <p class="sous">Les parties jouées sans compte sont comptées, sans nom ni adresse e-mail. Ce compteur passe par Google (Firebase), qui voit l’adresse IP comme pour toute connexion.</p>
+            <p class="sous" id="a-compteur">Les parties jouées sans compte sont comptées, sans nom ni adresse e-mail. Ce compteur passe par Google (Firebase), qui voit l’adresse IP comme pour toute connexion.</p>
             <p id="chargement" role="status">Construction de la ville…</p>
             <div class="f-boutons">
                 <button type="button" class="principal" id="b-continuer" disabled hidden>Reprendre</button>
