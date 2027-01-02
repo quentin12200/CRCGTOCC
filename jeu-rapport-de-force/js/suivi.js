@@ -2,6 +2,7 @@
 // coûtent des cartes, les sympathisant·es se repèrent et se rencontrent, et qui n’a pas encore
 // adhéré finit par y repenser. Ces méthodes complètent la classe Partie.
 
+import { souligner } from './aide.js';
 import { PERSONNES, PRENOMS, ZONES, zoneDe } from './donnees.js';
 import { NOYAU } from './campagne.js';
 import { faceAFace } from './face.js';
@@ -211,12 +212,13 @@ export const SUIVI = {
         if (!x) return this.info('Déjà fait', 'Un·e camarade est passé·e.');
         const s = SYMPATHIES[x.quoi], elle = ELLES.has(x.nom);
         const etat = { x, s, elle, chaleur: 0, humeur: 1, fil: [], dit: '' };
-        const temps = (ligne, options, suite) => {
+        const temps = (ligne, options, suite, aide) => {
             const choix = this.melanger([...options]);
             return {
                 genre: 'dialogue', titre: `${x.nom} — sympathisant·e`, texte: ligne,
                 sousTexte: etat.dit ? `Rémi : « ${etat.dit} »` : `${x.nom} ${s.comment}.`,
-                scene: this.decorSympathie(etat, ligne),
+                // Au moment de proposer la carte, les tirets rouges montrent à quoi répondre
+                scene: { ...this.decorSympathie(etat, ligne), ...(aide ? { ligne: souligner(ligne), aide } : {}) },
                 choix: choix.map((c) => ({ id: c.id, label: `« ${c.dis} »`, bon: c.o > 0 })),
                 suite: ([c]) => {
                     const o = choix.find((y) => y.id === c);
@@ -242,7 +244,7 @@ export const SUIVI = {
             { id: 'chaud', dis: 'Tu veux adhérer à la CGT pour décider avec nous des revendications et participer à cette force collective ? On peut regarder ensemble la cotisation, son utilisation et le crédit d’impôt si tu y as droit.', o: 1 },
             { id: 'tiede', dis: 'Si un jour tu veux t’organiser, tu sais où me trouver.', o: -1, note: 'Un soutien n’est pas une adhésion : proposer explicitement, expliquer et respecter la décision.' },
             { id: 'froid', dis: 'Prends la carte, tu n’auras rien à faire de particulier.', o: -1, note: 'Dire que la carte n’engage à rien : on y devient acteur et décideur.' }
-        ], (dernier) => this.conclureSympathie(etat, dernier))));
+        ], (dernier) => this.conclureSympathie(etat, dernier), 'chaud')));
     },
 
     decorSympathie(etat, ligne) {

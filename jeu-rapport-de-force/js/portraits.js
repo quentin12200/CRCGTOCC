@@ -297,8 +297,8 @@ export function dessinerScene(zone, scene, { avant, surMot }) {
     if (scene.ligne) {
         // Ce qui n’est pas une parole (le chef qui approche, la sonnerie) se lit comme un récit
         const vive = el('p', `replique eux vive${scene.ligne.startsWith('«') ? '' : ' narration'}`);
-        paroles(vive, scene.ligne, scene.mots, surMot);
+        paroles(vive, scene.ligne, scene.aide ? { ...scene.mots, aide: scene.aide } : scene.mots, surMot);
         fil.append(vive);
-        if (vive.querySelector('.mot')) zone.append(el('p', 'astuce', 'Touche un mot souligné pour rebondir dessus.'));
+        if (vive.querySelector('.mot')) zone.append(el('p', 'astuce', scene.aide ? 'Touche le passage souligné : la réponse qui y répond s’éclaire.' : 'Touche un mot souligné pour rebondir dessus.'));
     }
 }

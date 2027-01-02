@@ -2,6 +2,7 @@
 // le temps, la caisse, le moral des sites, et comment on gagne ou on perd.
 // Sans hasard : la sauvegarde est la liste de ce qu’on a fait, et elle se rejoue à l’identique.
 
+import { souligner } from './aide.js';
 import { PERSONNES, PARKINGS, DIRECTIONS } from './tournee-donnees.js';
 import { SITES } from './sites-donnees.js';
 
@@ -126,13 +127,13 @@ export class Tournee {
 
     // ---------- Les conversations en scène ----------
     // Tout échange avec quelqu’un montre son visage et son humeur
-    face({ qui, nom, role, elle, caractere, lieu = role, humeur, ligne, fil = [], sousTexte, choix, suite }) {
+    face({ qui, nom, role, elle, caractere, lieu = role, humeur, ligne, fil = [], sousTexte, choix, suite, aide }) {
         return {
             genre: 'dialogue',
             titre: `${nom} — ${role}`,
             texte: ligne,
             sousTexte,
-            scene: { qui, nom, lieu, caractere, humeur, elle, dispose: HUMEURS[humeur][elle ? 1 : 0], pause: null, pauseMax: 0, ligne, fil, mots: {}, notes: NOTES },
+            scene: { qui, nom, lieu, caractere, humeur, elle, dispose: HUMEURS[humeur][elle ? 1 : 0], pause: null, pauseMax: 0, ligne: aide ? souligner(ligne) : ligne, aide, fil, mots: {}, notes: NOTES },
             choix,
             suite
         };
@@ -142,14 +143,14 @@ export class Tournee {
         return this.face({ qui: p.portrait, nom: p.nom, role: p.role, elle: p.elle, caractere: p.caractere, humeur, ligne, choix: [{ id: 'ok', label: 'Continuer' }], suite: () => null });
     }
 
-    scene({ id, nom, role, portrait, elle, caractere, lieu, temps, humeur, chaleur, conclure }) {
+    scene({ id, nom, role, portrait, elle, caractere, lieu, temps, humeur, chaleur, conclure, aide }) {
         let rang = 0, dit = '';
         const fil = [];
         const jouer = () => {
             const t = rang, [ligne, ...reponses] = temps[t];
             const choix = ORDRES[(graineDe(id) + t * 2) % ORDRES.length].map((i) => ({ id: ['bon', 'tiede', 'froid'][i], dis: reponses[i] }));
             return this.face({
-                qui: portrait, nom, role, elle, caractere, lieu, humeur, ligne, fil: fil.slice(-1),
+                qui: portrait, nom, role, elle, caractere, lieu, humeur, ligne, aide, fil: fil.slice(-1),
                 sousTexte: dit ? `${this.secretaire} : « ${dit} »` : lieu,
                 choix: choix.map((c) => ({ id: c.id, label: `« ${c.dis} »` })),
                 suite: ([c]) => {
@@ -178,7 +179,7 @@ export class Tournee {
         const commun = { id: p.id, nom: p.nom, role: p.role, portrait: p.portrait, elle: p.elle, caractere: p.caractere, lieu: p.role };
         if (peut === 'adhesion') {
             return this.scene({
-                ...commun, temps: [p.adhesion], humeur: 2, chaleur: 0,
+                ...commun, temps: [p.adhesion], humeur: 2, chaleur: 0, aide: 'bon',
                 conclure: (_, reponse) => {
                     const resultat = { bon: 'bien', tiede: 'moyen', froid: 'mal' }[reponse];
                     this.noter('carte', p.id, resultat);
