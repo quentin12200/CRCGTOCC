@@ -457,6 +457,14 @@ function demarrer() {
         e.currentTarget.blur();
         if (etat.lance && !etat.pause && !ui.bloque) ui.ouvrir(enLecture(partie.ficheAnimation()));
     });
+    // Une fois par seconde : ce qui attend vraiment quelqu’un (le tract et l’information peuvent attendre)
+    let presseVue = 0;
+    function majPresse(t) {
+        if (t - presseVue < 1 && t >= presseVue) return;
+        presseVue = t;
+        ui.presse(invite ? [] : partie.listeActions().filter((a) => a.urgent && a.id !== 'informer' && a.niveau <= partie.niveau).map((a) => a.id));
+    }
+
     function majRenfort() {
         for (const [id, nom, { texte, etat: ou }] of [['b-renforcer', 'Renforcer la CGT', partie.boutonRenfort()], ['b-animer', 'Animer le syndicat', partie.boutonAnimation()]]) {
             const b = $(id);
@@ -1791,6 +1799,7 @@ function demarrer() {
             ui.agir(action?.texte);
             aCote($('b-agir'), action?.pres);
             majRenfort();
+            majPresse(t);
             majGuidage();
             majBulles(dt);
             parole.maj(dt);

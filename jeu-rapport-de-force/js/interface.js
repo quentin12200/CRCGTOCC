@@ -71,6 +71,7 @@ export class Interface {
         this.panneau = null; // réglages, repères ou notifications
         this.journal = [];
         this.nouveaux = 0;
+        this.pressants = new Set();
         // La flèche se touche : chaque point de vue dit comment on y va
         this.surFleche = null;
         $('fleche').addEventListener('click', (e) => { e.currentTarget.blur(); this.surFleche?.(); });
@@ -133,8 +134,10 @@ export class Interface {
             'j-rap': [partie.rapport, `${partie.rapport} %`]
         };
         const demandes = partie.demandesSyndiques.length + (partie.rival ? 1 : 0);
-        $('n-demandes').hidden = !demandes;
-        $('n-demandes').textContent = demandes;
+        // Quelque chose presse sans être une demande : un « ! » le signale quand même
+        const marque = demandes || (this.pressants.size ? '!' : 0);
+        $('n-demandes').hidden = !marque;
+        $('n-demandes').textContent = marque;
         const nonLus = partie.courriers.filter((c) => !c.lu).length;
         $('n-courrier').hidden = !nonLus;
         $('n-courrier').textContent = nonLus;
@@ -189,6 +192,14 @@ export class Interface {
         $('liste-objectifs').replaceChildren(...liste.map((o) => el('li', o.fait ? 'fait' : '', this.dire(o.texte))));
         $('alertes').replaceChildren(...alertes.map((t) => el('li', '', this.dire(t))));
         this.majRepli(partie.niveau);
+    }
+
+    // Ce qui presse fait clignoter « Actions », et le téléphone vibre quand une chose nouvelle arrive
+    presse(ids) {
+        const neuf = ids.some((i) => !this.pressants.has(i));
+        this.pressants = new Set(ids);
+        $('b-actions').classList.toggle('presse', ids.length > 0);
+        if (neuf) navigator.vibrate?.([180, 90, 180]);
     }
 
     message(texte, ton = 'info') {

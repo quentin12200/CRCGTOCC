@@ -122,6 +122,21 @@ try {
     for (let i = 0; i < 40 && apres > 8; i++) { await page.waitForTimeout(1000); await passer(); apres = await loin(); }
     verifier(avant > 10 && apres <= 8, `toucher la flèche y amène (de ${Math.round(avant)} m à ${Math.round(apres)} m)`);
 
+    // Quand quelque chose presse, « Actions » clignote et le téléphone vibre, une fois
+    await passer();
+    await page.evaluate(() => { window.__vibre = []; navigator.vibrate = (m) => { window.__vibre.push(m); return true; }; });
+    await page.waitForTimeout(1500);
+    const calme = await page.evaluate(() => ({ classe: document.getElementById('b-actions').classList.contains('presse'), n: window.__vibre.length }));
+    verifier(!calme.classe && calme.n === 0, 'rien ne presse : le bouton reste tranquille');
+    await page.evaluate(() => { window.__jeu.partie.incident = { id: 'karim', reste: 900, bloc: false }; window.__jeu.partie.niveau = 2; });
+    await page.waitForTimeout(2500);
+    const presse = await page.evaluate(() => ({ classe: document.getElementById('b-actions').classList.contains('presse'), n: window.__vibre.length, anime: getComputedStyle(document.getElementById('b-actions')).animationName, marque: !document.getElementById('n-demandes').hidden }));
+    verifier(presse.classe && presse.anime !== 'none' && presse.marque, `un chef s’en prend à quelqu’un : « Actions » clignote et porte une marque (${presse.anime})`);
+    verifier(presse.n === 1, `le téléphone vibre une seule fois (${presse.n})`);
+    await page.evaluate(() => { window.__jeu.partie.incident = null; });
+    await page.waitForTimeout(1500);
+    verifier(!await page.evaluate(() => document.getElementById('b-actions').classList.contains('presse')), 'l’affaire réglée, il se calme');
+
     await page.goto(adresse.replace('?', '?vue=ul&'));
     await pret();
     await page.tap('#b-commencer');

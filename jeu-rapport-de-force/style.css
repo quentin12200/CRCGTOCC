@@ -195,6 +195,15 @@ kbd {
     gap: 8px;
 }
 #b-actions { font-size: 1rem; padding: 14px 20px; background: var(--rouge); border-color: var(--rouge); }
+/* Quelque chose presse : le bouton secoue et s’entoure de jaune, par à-coups */
+#b-actions.presse { animation: secoue 1.6s ease-in-out infinite; outline: 3px solid var(--jaune); outline-offset: 1px; }
+@keyframes secoue {
+    0%, 55%, 100% { translate: 0; box-shadow: 0 0 0 0 rgba(255, 204, 51, 0.7); }
+    8%, 24% { translate: -4px 0; }
+    16%, 32% { translate: 4px 0; }
+    45% { box-shadow: 0 0 0 12px rgba(255, 204, 51, 0); }
+}
+@media (prefers-reduced-motion: reduce) { #b-actions.presse { animation: none; } }
 #b-agir { background: #fff; color: #17131a; padding: 12px 18px; max-width: 70vw; }
 .commandes button.a-cote { position: fixed; right: auto; bottom: auto; max-width: min(260px, 60vw); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); }
 /* Les parcours « Renforcer la CGT » et « Animer le syndicat » : toujours là, cadenas compris */
