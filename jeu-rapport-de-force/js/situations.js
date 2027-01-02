@@ -138,7 +138,7 @@ export function dialogueSituation(s, { ordre, conclure }) {
         genre: 'dialogue', etape: i + 1, situation: true,
         titre: `${s.qui} · ${s.titre}`,
         texte: temps[i].texte,
-        choix: ordre(temps[i].reponses.map((label, j) => ({ id: j ? `esquive${j > 1 ? j : ''}` : 'oui', label })))
+        choix: ordre(temps[i].reponses.map((label, j) => ({ id: j ? `esquive${j > 1 ? j : ''}` : 'oui', label, bon: !j })))
             .concat(i ? [] : { id: 'non', label: 'Plus tard' }),
         suite: ([c]) => {
             if (c === 'non') return null;

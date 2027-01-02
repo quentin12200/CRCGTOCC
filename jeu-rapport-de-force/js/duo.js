@@ -134,7 +134,7 @@ export function ficheAEnvoyer(fiche, nom) {
         fin: !fiche.suite, // rien à renvoyer : la fenêtre se ferme simplement
         titre: dire(fiche.titre), texte: dire(fiche.texte), sousTexte: dire(fiche.sousTexte),
         lignes: fiche.lignes?.map((l) => ({ nom: dire(l.nom), texte: dire(l.texte) })),
-        choix: fiche.choix.map((c) => ({ id: c.id, label: dire(c.label), detail: dire(c.detail), bloque: dire(c.bloque) }))
+        choix: fiche.choix.map((c) => ({ id: c.id, label: dire(c.label), detail: dire(c.detail), bloque: dire(c.bloque), bon: c.bon }))
     };
 }
 

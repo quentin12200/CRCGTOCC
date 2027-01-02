@@ -1687,7 +1687,7 @@ export class Partie {
     reponses(titre, texte, options, genre = 'patron') {
         return {
             genre, titre, texte,
-            choix: options.map((o) => ({ id: o.id, label: o.label, detail: o.detail, bloque: o.bloque })),
+            choix: options.map((o) => ({ id: o.id, label: o.label, detail: o.detail, bloque: o.bloque, bon: !o.faute && o.effet?.confiance > 0 })),
             suite: ([c]) => {
                 const o = options.find((x) => x.id === c);
                 this.changer(o.effet);

@@ -41,7 +41,7 @@ export const SCENE = {
             texte: sansMarques(etat.ligne),
             sousTexte: etat.dit ? `Rémi : « ${etat.dit} »` : '',
             scene: { ...this.decorScene(etat), mots, notes },
-            choix: [...melanges, ...fin].map((c) => ({ id: c.id, label: c.dis.startsWith('(') || c.dis.startsWith('…') ? c.dis : `« ${c.dis} »`, mot: c.mot }))
+            choix: [...melanges, ...fin].map((c) => ({ id: c.id, label: c.dis.startsWith('(') || c.dis.startsWith('…') ? c.dis : `« ${c.dis} »`, mot: c.mot, bon: c.o > 0 }))
         };
     },
 

@@ -183,7 +183,7 @@ export const CAMPAGNE = {
                 ? `${Majuscule(la)} obtient un local en deux jours et ses réunions sur le temps de travail. Son mot d’ordre : « Avec nous, pas de conflit. »`
                 : `${Majuscule(la)} distribue ses tracts. « La CGT ? On ne la voit jamais dans notre service. » Elle présentera une liste aux élections.`,
             sousTexte: `${this.adherents} syndiqué·es CGT, ${ZONES.length - this.servicesVides().length} services sur ${ZONES.length} : une place vide finit par être occupée.`,
-            choix: options.map((o) => ({ id: o.id, label: o.label })),
+            choix: options.map((o) => ({ id: o.id, label: o.label, bon: !o.faute && o.effet?.confiance > 0 })),
             suite: ([c]) => {
                 const o = options.find((x) => x.id === c);
                 this.rival.audience = o.audience;
@@ -250,7 +250,7 @@ export const CAMPAGNE = {
             titre: `La direction s’arrange avec ${la}`,
             texte: `Réunion à huis clos, puis un communiqué commun : « Une prime pour calmer le jeu, et pas de débrayage. » Avec ${n} syndiqué·e${n > 1 ? 's' : ''}, ${la} parle au nom de « tous les salariés ».`,
             sousTexte: `CGT ${this.adherents} · ${this.effectifsOS()}. La manœuvre prend quand la CGT est peu nombreuse.`,
-            choix: options.map((o) => ({ id: o.id, label: o.label })),
+            choix: options.map((o) => ({ id: o.id, label: o.label, bon: !o.faute && o.effet?.confiance > 0 })),
             suite: ([c]) => {
                 const o = options.find((x) => x.id === c);
                 this.changer(o.effet);

@@ -217,7 +217,7 @@ export const SUIVI = {
                 genre: 'dialogue', titre: `${x.nom} — sympathisant·e`, texte: ligne,
                 sousTexte: etat.dit ? `Rémi : « ${etat.dit} »` : `${x.nom} ${s.comment}.`,
                 scene: this.decorSympathie(etat, ligne),
-                choix: choix.map((c) => ({ id: c.id, label: `« ${c.dis} »` })),
+                choix: choix.map((c) => ({ id: c.id, label: `« ${c.dis} »`, bon: c.o > 0 })),
                 suite: ([c]) => {
                     const o = choix.find((y) => y.id === c);
                     if (!o || !this.reperes.includes(x)) return null;

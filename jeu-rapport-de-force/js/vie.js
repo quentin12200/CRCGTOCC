@@ -172,7 +172,7 @@ export const VIE = {
             genre: 'dialogue',
             titre: x.qui === 'Un·e syndiqué·e' ? 'La demande d’un·e syndiqué·e' : `La demande ${/^[AEÉIOUY]/.test(x.qui) ? 'd’' : 'de '}${x.qui}`,
             texte: d.texte,
-            choix: this.melanger([{ id: 'oui', label: d.oui }, { id: 'esquive', label: d.non }]).concat({ id: 'non', label: 'Plus tard' }),
+            choix: this.melanger([{ id: 'oui', label: d.oui, bon: true }, { id: 'esquive', label: d.non }]).concat({ id: 'non', label: 'Plus tard' }),
             suite: ([c]) => {
                 if (c === 'non') return null;
                 // Certaines demandes appellent une seconde question
@@ -182,7 +182,7 @@ export const VIE = {
                         genre: 'dialogue',
                         titre: `${x.qui} revient`,
                         texte: question,
-                        choix: this.melanger([{ id: 'oui', label: bien }, { id: 'esquive', label: mal }]),
+                        choix: this.melanger([{ id: 'oui', label: bien, bon: true }, { id: 'esquive', label: mal }]),
                         suite: ([e]) => this.conclureDemande(x, d, e)
                     };
                 }
@@ -563,8 +563,8 @@ export const VIE = {
             texte: `« La CGT, ce sont des manipulateurs. Ils se servent de vous. » Dans la salle, ${this.adherents} personne(s) ont leur carte, sur ${EFFECTIF}.`,
             sousTexte: 'Que faites-vous ?',
             choix: [
-                { id: 'faits', label: 'Répondre calmement, faits et textes à l’appui', detail: 'Ce qu’on a demandé, obtenu, et qui décide chez nous.' },
-                { id: 'question', label: 'Laisser les collègues l’interroger', detail: 'Leurs questions pèsent plus lourd que nos phrases.' },
+                { id: 'faits', bon: true, label: 'Répondre calmement, faits et textes à l’appui', detail: 'Ce qu’on a demandé, obtenu, et qui décide chez nous.' },
+                { id: 'question', bon: true, label: 'Laisser les collègues l’interroger', detail: 'Leurs questions pèsent plus lourd que nos phrases.' },
                 { id: 'colere', label: 'Crier plus fort que lui', detail: 'Ça soulage. Ça convainc rarement.' }
             ],
             suite: ([c]) => c === 'colere' ? this.issueReunion(c) : this.repliqueReunion(c)
@@ -578,8 +578,8 @@ export const VIE = {
             titre: 'Il revient à la charge',
             texte: '« Des preuves ? Vous ne cherchez que le conflit. Et d’ailleurs, qui vous paie ? »',
             choix: this.melanger([
-                { id: 'comptes', label: '« Nos comptes, ce sont les syndiqués qui les votent. Et voici nos demandes, écrites. »' },
-                { id: 'salle', label: '« Qui, ici, a déjà fait des heures sans les voir sur sa paie ? » Et attendre les mains.' },
+                { id: 'comptes', bon: true, label: '« Nos comptes, ce sont les syndiqués qui les votent. Et voici nos demandes, écrites. »' },
+                { id: 'salle', bon: true, label: '« Qui, ici, a déjà fait des heures sans les voir sur sa paie ? » Et attendre les mains.' },
                 { id: 'retour', label: '« Et vous, qui vous paie pour dire ça ? »' }
             ]),
             suite: ([c]) => this.issueReunion(premier, c === 'retour' ? -0.2 : 0.1)
@@ -790,8 +790,8 @@ export const VIE = {
             titre: 'Le chef ne cède pas tout de suite',
             texte: '« Ça ne vous regarde pas. Retournez à vos postes, ou je note les noms. »',
             choix: this.melanger([
-                { id: 'rester', label: `« Nous repartirons quand ${p.nom} aura eu sa réponse. »` },
-                { id: 'droit', label: '« La santé de chacun·e, c’est votre obligation. Et c’est l’affaire de tous. »' },
+                { id: 'rester', bon: true, label: `« Nous repartirons quand ${p.nom} aura eu sa réponse. »` },
+                { id: 'droit', bon: true, label: '« La santé de chacun·e, c’est votre obligation. Et c’est l’affaire de tous. »' },
                 { id: 'partir', label: '« Bon… on y retourne. »' }
             ]),
             suite: ([c]) => {
@@ -902,7 +902,7 @@ export const VIE = {
             titre: `${z.nom} : un chef s’interpose`,
             texte: '« Ce n’est pas l’heure de la réunion. Chacun à son poste, et toi aussi. » Les collègues baissent les yeux.',
             choix: [
-                { id: 'revenir', label: 'Se retirer, et revenir à plusieurs' },
+                { id: 'revenir', bon: true, label: 'Se retirer, et revenir à plusieurs' },
                 { id: 'insister', label: 'Insister, tout seul' }
             ],
             suite: ([c]) => barrer(c === 'insister')
