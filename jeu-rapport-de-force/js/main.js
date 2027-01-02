@@ -1758,18 +1758,26 @@ function demarrer() {
 
 // Le point de vue est choisi sur l’accueil et gardé dans l’adresse
 const demandee = new URLSearchParams(location.search).get('vue');
-const vue = demandee === 'ul' || demandee === 'ud' ? demandee : null;
+const vue = ['ul', 'ud', 'sites'].includes(demandee) ? demandee : null;
 if (vue) {
     document.body.classList.add(`vue-${vue}`);
     for (const bloc of document.querySelectorAll('[data-vue]')) bloc.hidden = bloc.dataset.vue !== vue;
     $('vue-korvane').removeAttribute('aria-current');
     $(`vue-${vue}`).setAttribute('aria-current', 'page');
-    $('barre-ul').hidden = false;
+    $('barre-ul').hidden = vue === 'sites';
     $('barre-korvane').hidden = true;
     // Le bureau du syndicat et le plan de l’usine n’existent que dans l’entreprise
     for (const id of ['b-syndicat', 'b-plan']) $(id).hidden = true;
     $('b-actions').innerHTML = `📋 ${vue === 'ud' ? 'Le mois' : 'La semaine'} <kbd>R</kbd>`;
     $('chargement').textContent = 'Ouverture du local…';
+}
+// Plusieurs établissements : on est toujours en vue plan, et le grand bouton ouvre la carte
+if (vue === 'sites') {
+    document.body.classList.add('vue-plan');
+    for (const id of ['vue-plan', 'plan-zoom']) $(id).hidden = false;
+    $('b-courrier').hidden = true; // pas encore de messagerie dans ce mode
+    $('b-actions').innerHTML = '🚗 Les établissements <kbd>R</kbd>';
+    $('chargement').textContent = 'En route vers les établissements…';
 }
 
 // Les jauges du haut portent les mots du point de vue
@@ -1789,7 +1797,8 @@ function nommerJauges({ hud, periode }) {
 // Un court délai laisse s'afficher l'écran d'accueil avant la construction
 requestAnimationFrame(() => setTimeout(async () => {
     try {
-        if (vue) {
+        if (vue === 'sites') (await import('./sites-vue.js')).demarrerSites();
+        else if (vue) {
             const scenario = vue === 'ud' ? (await import('./ud-donnees.js')).SCENARIO_UD : (await import('./ul-donnees.js')).SCENARIO_UL;
             nommerJauges(scenario);
             (await import('./ul-vue.js')).demarrerUL(scenario);

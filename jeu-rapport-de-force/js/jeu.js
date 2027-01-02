@@ -222,12 +222,17 @@ export class Partie {
         // « Pourquoi la CGT ? » se pose à chaque partie, chez un·e collègue de l’atelier
         const comparer = piocher(this.personnes.filter((p) => p.niveau === 1));
         donner(comparer, 'concurrence');
+        const servis = new Set([comparer]);
+        const vont = (p, id) => (!FREINS[id].qui || FREINS[id].qui.includes(p.id)) && !FREINS[id].sauf?.includes(p.id);
+        // À chaque partie, au moins un frein politique, un de société et un de jugement
+        for (const famille of ['politique', 'societe', 'jugement']) {
+            const p = piocher(this.personnes.filter((x) => x.niveau < 4 && !servis.has(x)));
+            const possibles = reste.filter((id) => FREINS[id].famille === famille && vont(p, id));
+            if (possibles.length) { donner(p, piocher(possibles)); servis.add(p); }
+        }
         for (const p of this.personnes) {
-            if (p === comparer || p.niveau >= 4 || rng() > 0.65) continue;
-            const possibles = reste.filter((id) => {
-                const f = FREINS[id];
-                return (!f.qui || f.qui.includes(p.id)) && !f.sauf?.includes(p.id);
-            });
+            if (servis.has(p) || p.niveau >= 4 || rng() > 0.65) continue;
+            const possibles = reste.filter((id) => vont(p, id));
             if (possibles.length) donner(p, piocher(possibles));
         }
         // Passé les premiers, un frein en cache parfois un ou deux autres

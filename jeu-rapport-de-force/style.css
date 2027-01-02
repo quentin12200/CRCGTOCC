@@ -424,15 +424,15 @@ body.tactile .aide kbd { display: inline-block; }
 .vues a:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
 @media (max-height: 500px) { .vues { margin-bottom: 6px; } .vues a { padding: 4px 8px; } .vues a small { display: none; } }
 /* Qui l’on joue : trois cartes, comme les points de vue */
-.roles button { flex: 1; min-width: 0; min-height: 40px; display: block; text-align: center; font-weight: 800; padding: 9px 4px; border-radius: 10px; }
-.roles button small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--doux); }
-.roles button[aria-checked="true"] { border-color: var(--rouge); background: rgba(227, 18, 31, 0.28); }
-@media (max-height: 500px) { .roles button { padding: 4px; } .roles button small { display: none; } }
+.roles button, .secretaires button { flex: 1; min-width: 0; min-height: 40px; display: block; text-align: center; font-weight: 800; padding: 9px 4px; border-radius: 10px; }
+.roles button small, .secretaires button small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--doux); }
+.roles button[aria-checked="true"], .secretaires button[aria-checked="true"] { border-color: var(--rouge); background: rgba(227, 18, 31, 0.28); }
+@media (max-height: 500px) { .roles button, .secretaires button { padding: 4px; } .roles button small { display: none; } }
 /* Très petit écran : les points de vue tiennent en largeur, et les rôles se voient sans défiler */
 @media (max-width: 360px) {
     .vues { gap: 5px; margin-bottom: 8px; }
-    .vues a, .roles button { min-width: 0; padding: 6px 2px; font-size: 0.76rem; overflow-wrap: anywhere; }
-    .roles button small { font-size: 0.68rem; }
+    .vues a, .roles button, .secretaires button { min-width: 0; padding: 6px 2px; font-size: 0.76rem; overflow-wrap: anywhere; }
+    .roles button small, .secretaires button small { font-size: 0.68rem; }
     #accueil .carte > .genre { letter-spacing: 0; padding-right: 44px; }
     .vues a small { display: none; }
     #accueil h1 { font-size: 1.7rem; }
@@ -716,15 +716,15 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 #accueil .banderole p { margin: 4px 0 0; font-size: 0.85rem; font-weight: 700; color: #ffe6e6; }
 .banderole .b-son-coin { background: rgba(0, 0, 0, 0.25); border-color: rgba(255, 255, 255, 0.35); }
 
-#accueil nav.vues { gap: 4px; padding: 4px; background: rgba(255, 255, 255, 0.07); border-radius: 14px; }
+#accueil nav.vues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: rgba(255, 255, 255, 0.07); border-radius: 14px; }
 #accueil nav.vues a { border: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px 2px; font-size: 0.82rem; line-height: 1.15; }
 #accueil nav.vues a[aria-current="page"] { background: var(--rouge); }
 #accueil nav.vues a[aria-current="page"] small { color: #ffe6e6; }
 
 .question { margin: 0 0 6px !important; font-weight: 800; }
-#accueil .roles button { display: flex; flex-direction: column; align-items: center; gap: 2px; border-width: 2px; border-radius: 14px; line-height: 1.2; }
-#accueil .roles button svg { width: 42px; height: 47px; }
-#accueil .roles button[aria-checked="true"] { border-color: var(--jaune); background: rgba(255, 204, 51, 0.14); }
+#accueil .roles button, #accueil .secretaires button { display: flex; flex-direction: column; align-items: center; gap: 2px; border-width: 2px; border-radius: 14px; line-height: 1.2; }
+#accueil .roles button svg, #accueil .secretaires button svg { width: 42px; height: 47px; }
+#accueil .roles button[aria-checked="true"], #accueil .secretaires button[aria-checked="true"] { border-color: var(--jaune); background: rgba(255, 204, 51, 0.14); }
 
 .comment { margin: 0 0 12px; border-top: 1px solid var(--bord); border-bottom: 1px solid var(--bord); }
 .comment summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-weight: 800; color: var(--jaune); cursor: pointer; list-style: none; }
@@ -749,7 +749,7 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 @media (max-width: 360px) {
     #accueil .banderole h1 { font-size: 1.7rem; }
     #accueil .banderole p { font-size: 0.72rem; }
-    #accueil .roles button svg { width: 30px; height: 34px; }
+    #accueil .roles button svg, #accueil .secretaires button svg { width: 30px; height: 34px; }
     #accueil nav.vues a { font-size: 0.74rem; }
     #accueil .f-boutons > * { font-size: 0.72rem; padding: 4px; }
 }
@@ -757,10 +757,21 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
     .banderole { margin: -12px -16px 8px; padding: 8px 66px 16px 16px; }
     #accueil .banderole h1 { font-size: 1.5rem; }
     #accueil .banderole h1 span { display: inline; }
-    #accueil .banderole p, #accueil .roles button svg { display: none; }
+    #accueil .banderole p, #accueil .roles button svg, #accueil .secretaires button svg { display: none; }
     #accueil .f-boutons > * { min-height: 36px; }
     #accueil .f-boutons > .principal { min-height: 40px; font-size: 1rem; }
 }
+
+/* En paysage, les points de vue restent sur une seule ligne */
+@media (max-height: 500px) { #accueil nav.vues { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Plusieurs établissements ---------- */
+body.vue-sites #r-3d, body.vue-sites #a-compteur, body.vue-sites #niveau-compte, body.vue-sites #liste-objectifs { display: none; }
+body.vue-sites #objectifs { width: min(230px, 58vw); }
+#cs-carte { display: block; width: 100%; max-height: 42vh; margin: 0 0 10px; border-radius: 14px; background: #24402f; }
+#cs-choix { display: grid; gap: 6px; margin-bottom: 6px; }
+#cs-choix[hidden], #cs-carte[hidden] { display: none; }
+#cs-choix button { min-height: 44px; font-weight: 800; }
 
 /* Le geste à faire sur iPhone, sous les boutons */
 #accueil #installer-aide { grid-column: 1 / -1; display: block; margin: 2px 0 0; font-size: 0.85rem; line-height: 1.4; color: var(--doux); }

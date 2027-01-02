@@ -56,6 +56,12 @@ function suivreLeSon() {
     };
 }
 
+// La 3D est rangée dans les réglages, sous « La 3D »
+async function changerDeVue(p) {
+    await p.tap('#b-reglages');
+    if (!await p.isVisible('#b-vue')) await p.tap('#r-3d summary');
+    await p.tap('#b-vue');
+}
 async function ouvrir(nom) {
     const contexte = await navigateur.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
     await contexte.addInitScript((port) => { window.__relais = { host: '127.0.0.1', port, path: '/', secure: false, config: { iceServers: [] } }; }, PORT);
@@ -232,7 +238,7 @@ try {
     await attendre(hote, () => window.jeuPret);
     if (appels.length) throw new Error('seul, le jeu contacte déjà le service de mise en relation');
     // L’hôte joue en 3D et l’invité·e en 2D, la vue de départ : les deux dessins servent
-    await hote.tap('#b-vue-accueil');
+    await hote.evaluate(() => document.getElementById('b-vue').click());
     await hote.tap('#b-inviter');
     await attendre(hote, () => document.querySelector('#i-etat').textContent.startsWith('Le lien est prêt'));
     const lien = await hote.inputValue('#i-lien');
@@ -386,9 +392,9 @@ try {
     await attendre(invite, ([x, z]) => !!window.__jeu.ui.fiche || Math.hypot(window.__jeu.foule.joueur.x - x, window.__jeu.foule.joueur.z - z) > 1, avantPlan);
     await photo(invite, '06-invite-plan');
     await fermerTout(invite);
-    await invite.tap('#b-vue');
+    await changerDeVue(invite);
     await attendre(invite, () => document.getElementById('vue-plan').hidden && !document.body.classList.contains('vue-plan'));
-    await invite.tap('#b-vue');
+    await changerDeVue(invite);
     await attendre(invite, () => !document.getElementById('vue-plan').hidden);
     console.log('✔ l’invité va d’un toucher en 2D, passe en 3D et revient');
 

@@ -21,6 +21,6 @@ export function choisirVue(plat) {
 export function nommerBoutonsVue() {
     const plat = reglages.plan;
     for (const b of document.querySelectorAll('.b-vue')) {
-        b.textContent = b.id === 'b-vue' ? (plat ? '3D' : '2D') : (plat ? '🏙️ Jouer en vue 3D' : '🗺 Jouer en vue plan');
+        b.textContent = plat ? 'Passer en 3D' : 'Revenir en vue plan';
     }
 }

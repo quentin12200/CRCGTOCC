@@ -2,6 +2,7 @@
 // Tout est fictif : les personnes, les entreprises, la ville.
 
 import { SITUATIONS } from './situations.js';
+import { BUREAUX_UL } from './bureaux-donnees.js';
 
 // autonomie : 0 fragile, 1 tient mais a besoin d’aide, 2 et plus : tient debout
 export const SYNDICATS = [
@@ -331,6 +332,9 @@ DEMANDES.push(...SITUATIONS.filter((x) => x.lieu === 'ul').map((x) => ({
     ],
     report: { rapport: -1, suite: `${x.qui} n’est pas revenu·e.` }
 })));
+
+// Et ce qui se décide dans les bureaux du local
+DEMANDES.push(...BUREAUX_UL);
 
 // Tout ce qui distingue ce point de vue d’un autre : les règles et l’écran sont communs
 export const SCENARIO_UL = {

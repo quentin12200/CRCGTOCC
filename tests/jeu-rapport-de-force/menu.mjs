@@ -44,6 +44,13 @@ try {
         await page.locator('#accueil summary:visible').first().tap();
         verifier(replie && await page.locator('#accueil .aide:visible').count() === 1, `${nom} : « Comment jouer » est replié, et s’ouvre d’un toucher`);
         await page.locator('#accueil summary:visible').first().tap();
+        // La 3D est au second plan : ni sur l’accueil, ni sur l’écran de jeu, seulement repliée dans les réglages
+        const trois = await page.evaluate(() => ({
+            ailleurs: [...document.querySelectorAll('.b-vue')].filter((b) => !b.closest('#reglages')).length,
+            repli: document.querySelector('#r-3d')?.open === false && !!document.querySelector('#r-3d #b-vue'),
+            devant: [...document.querySelectorAll('#reglages input[data-effet]')].filter((c) => !c.closest('#r-3d')).map((c) => c.dataset.effet).join()
+        }));
+        verifier(!trois.ailleurs && trois.repli && trois.devant === 'reflets,son', `${nom} : la 3D n’est plus que dans les réglages, repliée (${trois.ailleurs} bouton ailleurs, devant : ${trois.devant})`);
         if (!vue) {
             verifier(await page.locator('.roles button svg').count() === 3, 'un portrait pour Rémi, Sarah et Corinne');
             await page.evaluate(() => { document.querySelector('#accueil .carte').scrollTop = 0; });

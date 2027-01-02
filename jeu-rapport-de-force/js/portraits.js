@@ -10,6 +10,17 @@ const ALLURES = {
     remi: { fond: '#3a2530', peau: '#e2ab88', cheveux: '#3a2416', haut: '#d5202a', coiffe: 'courts' },
     sarah: { fond: '#243b4a', peau: '#c98f68', cheveux: '#2a1710', haut: '#e8a33a', coiffe: 'chignon' },
     corinne: { fond: '#33304a', peau: '#ecc3a3', cheveux: '#8d8880', haut: '#5e4b8b', coiffe: 'carre', lunettes: true },
+    // Les responsables de l’union locale et de l’union départementale, dans leurs bureaux
+    ul_martine: { fond: '#3b2c3f', peau: '#e6b394', cheveux: '#6b4a36', haut: '#8f3b36', coiffe: 'carre' },
+    ul_alain: { fond: '#2c3a33', peau: '#dca886', cheveux: '#a9a6a0', haut: '#4f6475', coiffe: 'degarni', lunettes: true },
+    ul_nassima: { fond: '#2d3650', peau: '#bd855f', cheveux: '#17100d', haut: '#d07a2b', coiffe: 'boucles', lunettes: true },
+    ul_yvan: { fond: '#453528', peau: '#eec0a0', cheveux: '#7a4a2a', haut: '#3d7a5a', coiffe: 'courts', barbe: true },
+    ul_josiane: { fond: '#46303a', peau: '#f0c6a6', cheveux: '#cfcac4', haut: '#6a4c93', coiffe: 'chignon', lunettes: true },
+    ud_bruno: { fond: '#33363d', peau: '#d9a582', cheveux: '#4a4a4a', haut: '#9a2f2a', coiffe: 'courts', barbe: true },
+    ud_joel: { fond: '#2a4048', peau: '#a5704c', cheveux: '#100c0a', haut: '#c9a227', coiffe: 'degarni' },
+    ud_christine: { fond: '#3f3a2a', peau: '#eec2a0', cheveux: '#b9793b', haut: '#3f8f86', coiffe: 'longs', lunettes: true },
+    ud_farida: { fond: '#2f3f55', peau: '#b9825c', cheveux: '#1c1310', haut: '#a8324a', coiffe: 'foulard' },
+    ud_malika: { fond: '#3d2f4a', peau: '#8f5e40', cheveux: '#120c0a', haut: '#5b7fb0', coiffe: 'chignon' },
     // Les sympathisant·es repéré·es
     sympa_elle0: { fond: '#2b3f52', peau: '#e8b896', cheveux: '#5c2e1c', haut: '#3f6f8f', coiffe: 'longs' },
     sympa_elle1: { fond: '#3f2f3f', peau: '#a96f4c', cheveux: '#161010', haut: '#c2703a', coiffe: 'boucles' },
@@ -44,6 +55,8 @@ const ALLURES = {
 
 // L'émotion en un coup d'œil, du plus fermé au plus ouvert : chacun·e la sienne
 const EMOTIONS = {
+    ul_martine: ['😣', '😕', '🤔', '🙂'], ul_alain: ['😒', '😐', '🤔', '😊'], ul_nassima: ['😞', '😕', '🙂', '😄'], ul_yvan: ['😩', '😟', '🤔', '🙂'], ul_josiane: ['😟', '🤔', '🙂', '😊'],
+    ud_bruno: ['😠', '🤨', '🤔', '🙂'], ud_joel: ['😟', '😐', '🤔', '😊'], ud_christine: ['😞', '😓', '🙂', '😊'], ud_farida: ['😕', '🤔', '🙂', '😄'], ud_malika: ['😤', '😐', '🤔', '🙂'],
     remi: ['😕', '🤔', '🙂', '😊'], sarah: ['😟', '🤔', '🙂', '😊'], corinne: ['😕', '🤨', '🙂', '😊'],
     sympa_elle0: ['😕', '🤔', '🙂', '😊'], sympa_elle1: ['😒', '😐', '🙂', '😄'], sympa_elle2: ['😟', '🤨', '🙂', '😊'],
     sympa_il0: ['😕', '🤔', '🙂', '😄'], sympa_il1: ['😒', '🤨', '🙂', '😊'], sympa_il2: ['😟', '😐', '🙂', '😊'],

@@ -303,6 +303,15 @@ const DESSINS = {
         rond(g, x, y - u * 0.6, a, '#e3e7ee', e, a * 0.75);
         for (const [dx, dy] of [[-0.4, 0], [0.3, -0.25], [0.2, 0.3]]) rond(g, x + dx * a, y - u * 0.6 + dy * a, u * 0.14, '#f7f2e6', e * 0.7);
     },
+    // La grande table de la commission exécutive : des chaises autour, un dossier par place
+    reunion(g, r, { u, e }) {
+        const chaise = (x, y) => cadre(g, x - u * 0.45, y - u * 0.5, u * 0.9, u * 0.8, '#5f78a8', u * 0.25, e);
+        const places = [0.16, 0.39, 0.61, 0.84];
+        for (const k of places) chaise(r.x + r.l * k, r.y - u * 0.35);
+        const d = boite(g, r, u * 0.55, '#b9824a', '#7d5630', e, u * 0.6);
+        for (const k of places) for (const j of [0.24, 0.74]) cadre(g, d.x + d.l * k - u * 0.35, d.y + d.h * j - u * 0.25, u * 0.7, u * 0.5, '#fdf9ee', u * 0.06, e * 0.5);
+        for (const k of places) chaise(r.x + r.l * k, r.y + r.h + u * 0.35);
+    },
     cafe(g, r, { u, e, t }) {
         const d = boite(g, r, u * 1.4, '#c0392f', '#8f2a24', e, u * 0.25);
         cadre(g, d.x + d.l * 0.16, d.y + d.h * 0.1, d.l * 0.68, d.h * 0.46, '#ffd9a0', u * 0.15, e * 0.8);

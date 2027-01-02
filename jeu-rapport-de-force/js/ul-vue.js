@@ -12,6 +12,7 @@ import { noterPartie } from './activite.js';
 import { Son } from './son.js';
 import { reglages, memoriser, choisirVue, nommerBoutonsVue, modeste } from './reglages.js';
 import { creerCarte, reperes, AUTONOMIE } from './carte.js';
+import { creerLocal } from './local-vue.js';
 import { creerManche } from './manche.js';
 
 const $ = (id) => document.getElementById(id);
@@ -137,7 +138,7 @@ export function demarrerUL(scenario) {
         ui.ouvrir({
             genre: 'niveau',
             titre: `${periode.nom} ${union.semaine} sur ${scenario.semaines}`,
-            texte: `${n} demandes attendent. ${union.disponibles} camarades sont libres.\n\n${reglages.plan ? 'Sur la carte, touche un « ! » pour écouter.' : 'Va voir chacun·e : les demandes sont marquées d’un « ! ».'}`,
+            texte: `${n} demandes attendent. ${union.disponibles} camarades sont libres.\n\n${reglages.plan ? 'Sur la carte, touche un « ! » pour écouter. Touche ⌂ pour entrer au local et passer dans les bureaux.' : 'Va voir chacun·e : les demandes sont marquées d’un « ! ».'}`,
             sousTexte: `${scenario.conseil}\nQuand tu as fini, clos ${periode.le} avec le bouton « ${clos} ».`,
             choix: [{ id: 'ok', label: 'Au travail' }]
         });
@@ -220,7 +221,7 @@ export function demarrerUL(scenario) {
     }
 
     // ---------- La carte : on touche un lieu au lieu d’y marcher ----------
-    const retour = () => (reglages.plan ? 'Revenir à la carte' : 'Revenir au local');
+    const retour = () => (reglages.plan && !interieur.actif ? 'Revenir à la carte' : 'Revenir au local');
     function territoire() {
         const f = union.territoire();
         f.choix = [{ id: 'ok', label: retour() }];
@@ -238,24 +239,51 @@ export function demarrerUL(scenario) {
     }
     function toucherLieu(id) {
         if (!etat.lance || etat.pause || ui.bloque) return;
+        if (id === 'maison') return entrerAuLocal();
         const ici = reperes(union)[id];
         if (ici.demandes.length === 1) parler(ici.demandes[0]);
-        else if (ici.demandes.length) {
-            ui.ouvrir({
-                genre: 'action',
-                titre: 'Qui écouter ?',
-                texte: 'Plusieurs personnes attendent ici.',
-                choix: [...ici.demandes.map((d) => ({ id: d.id, label: `${d.qui} : ${d.titre}` })), { id: 'non', label: retour() }],
-                suite: ([c]) => {
-                    const d = ici.demandes.find((x) => x.id === c);
-                    if (d) setTimeout(() => parler(d), 0);
-                    return null;
-                }
-            });
-        } else if (id === 'maison') menuSemaine();
+        else if (ici.demandes.length) choisirSujet('Plusieurs personnes attendent ici.', ici.demandes);
         else ui.ouvrir(ficheLieu(id, ici));
     }
+    function choisirSujet(texte, demandes) {
+        ui.ouvrir({
+            genre: 'action',
+            titre: 'Qui écouter ?',
+            texte,
+            choix: [...demandes.map((d) => ({ id: d.id, label: `${d.qui} : ${d.titre}` })), { id: 'non', label: retour() }],
+            suite: ([c]) => {
+                const d = demandes.find((x) => x.id === c);
+                if (d) setTimeout(() => parler(d), 0);
+                return null;
+            }
+        });
+    }
     const carte = creerCarte({ racine: $('carte-territoire'), scenario, toucher: toucherLieu });
+
+    // ---------- Le local vu de dessus : les bureaux ----------
+    const interieur = creerLocal({
+        canvas: $('vue-plan'), vue: scenario.vue, scenario,
+        bloque: () => !etat.lance || etat.pause || ui.bloque,
+        parler: (nom) => voir(nom)
+    });
+    // Avec la personne : son sujet, le point de la semaine, ou un simple bonjour
+    function voir(nom) {
+        if (!etat.lance || etat.pause || ui.bloque) return;
+        const liste = interieur.sujets(nom);
+        if (liste.length === 1) parler(liste[0]);
+        else if (liste.length) choisirSujet(`${nom} a plusieurs choses à te dire.`, liste);
+        else if (nom === RESIDENTS[0]) menuSemaine();
+        else ui.message(`${nom} : « Rien de neuf pour l’instant. Repasse. »`);
+    }
+    function entrerAuLocal() {
+        if (!etat.lance || ui.bloque) return;
+        interieur.entrer(union);
+        majVue();
+    }
+    function sortirDuLocal() {
+        interieur.sortir();
+        majVue();
+    }
 
     // ---------- Ce qu’on peut faire là où l’on est ----------
     const distance = (p) => Math.hypot(joueur.x - p.x, joueur.z - p.z);
@@ -274,8 +302,15 @@ export function demarrerUL(scenario) {
         return null;
     }
     const aClore = () => (!union.fini && (!union.enAttente().length || !union.libres) ? { texte: `✔ Clore ${periode.le}`, faire: () => ui.ouvrir(clore()) } : null);
+    function contexteLocal() {
+        const nom = interieur.proche();
+        if (nom && interieur.sujets(nom).length) return { texte: `💬 Écouter ${nom}`, faire: () => voir(nom) };
+        if (aClore()) return aClore();
+        if (nom === RESIDENTS[0]) return { texte: `📋 Faire le point avec ${nom}`, faire: menuSemaine };
+        return null;
+    }
     // Sur la carte, personne n’est « à côté » : il ne reste que la semaine à clore
-    const action = () => (reglages.plan ? (etat.lance ? aClore() : null) : contexte());
+    const action = () => (!etat.lance ? null : interieur.actif ? contexteLocal() : reglages.plan ? aClore() : contexte());
     function agir() { if (etat.lance && !etat.pause && !ui.bloque) action()?.faire(); }
 
     // ---------- Affichage ----------
@@ -398,6 +433,11 @@ export function demarrerUL(scenario) {
     for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (etat.lance) son.reveiller(); });
 
     for (const b of document.querySelectorAll('.b-vue')) b.addEventListener('click', () => { b.blur(); changerVue(); });
+    $('b-plan').setAttribute('aria-label', 'Revenir à la carte');
+    $('b-zoom-moins').setAttribute('aria-label', 'Voir tout le local');
+    $('b-plan').addEventListener('click', (e) => { e.currentTarget.blur(); sortirDuLocal(); });
+    $('b-zoom-plus').addEventListener('click', () => interieur.zoomer(1.4));
+    $('b-zoom-moins').addEventListener('click', () => interieur.zoomer(1 / 1.4));
     $('b-pause').addEventListener('click', (e) => { e.currentTarget.blur(); basculerPause(true); });
     $('b-reprendre').addEventListener('click', () => basculerPause(false));
     $('b-actions').addEventListener('click', (e) => { e.currentTarget.blur(); menuSemaine(); });
@@ -447,8 +487,10 @@ export function demarrerUL(scenario) {
     const surCarte = (e) => !!e.target.closest?.('#carte-territoire');
     function majVue() {
         const plat = reglages.plan;
+        if (!plat) interieur.sortir();
         document.body.classList.toggle('vue-plan', plat);
-        carte.montrer(plat);
+        carte.montrer(plat && !interieur.actif);
+        $('plan-zoom').hidden = $('b-plan').hidden = !interieur.actif;
         nommerBoutonsVue();
         if (plat) {
             ui.fleche(null);
@@ -475,6 +517,7 @@ export function demarrerUL(scenario) {
         noterPartie(scenario.vue, reglages.plan);
         sauvegarde.effacer();
         union = new Union(scenario);
+        sortirDuLocal();
         local.majPlan(union);
         sauvegarder();
         accueillir();
@@ -482,6 +525,7 @@ export function demarrerUL(scenario) {
     }
     function revenirAccueil() {
         etat.lance = false;
+        sortirDuLocal();
         $('accueil').hidden = false;
         $('hud').hidden = true;
         remettreBoutons();
@@ -541,7 +585,8 @@ export function demarrerUL(scenario) {
     });
     $('b-continuer').addEventListener('click', () => {
         $('b-continuer').blur();
-        union = Union.restaurer(sauve);
+        union = Union.restaurer(sauve, scenario);
+        sortirDuLocal();
         entrer();
         local.majPlan(union);
         accueillir();
@@ -562,6 +607,8 @@ export function demarrerUL(scenario) {
         let allure = 1;
         const pousse = Math.hypot(manche.x, manche.y);
         if (!dx && !dz && pousse > 0.15) { dx = manche.x; dz = manche.y; allure = Math.min(1, pousse / 0.85); }
+        // Dans le local en 2D, ces commandes font marcher sur le plan
+        if (interieur.actif) { interieur.image(dt, { x: dx, z: dz }); dx = dz = 0; }
         if (ui.bloque || !etat.lance || reglages.plan) dx = dz = 0;
         const l = Math.hypot(dx, dz) || 1;
         joueur.vx += (dx / l * 4.6 * allure - joueur.vx) * Math.min(1, dt * 10);
@@ -624,5 +671,5 @@ export function demarrerUL(scenario) {
     });
 
     // Accès pour les essais automatiques
-    window.__jeu = { get union() { return union; }, foule, ui, etat, renderer, scene, camera, gens, PLACES };
+    window.__jeu = { get union() { return union; }, local: interieur, foule, ui, etat, renderer, scene, camera, gens, PLACES };
 }

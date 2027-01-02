@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Rapport de force – Le jeu de la lutte syndicale</title>
-    <meta name="description" content="Jeu 3D : faites grandir un mouvement syndical, collègue par collègue, jusqu’à la négociation. Entreprise et ville fictives.">
+    <meta name="description" content="Faites grandir un mouvement syndical, collègue par collègue, jusqu’à la négociation. Entreprise et ville fictives.">
     <meta name="theme-color" content="#0b0c14">
     <!-- Le site retire le « / » final des adresses : sans cette ligne, style et scripts seraient cherchés à la racine. -->
     <base href="/jeu-rapport-de-force/">
@@ -91,7 +91,6 @@
             <button type="button" id="b-cloche" aria-label="Les dernières notifications">🔔<em id="n-cloche" hidden></em></button>
             <button type="button" id="b-syndicat" aria-label="Le syndicat : bureau et élu·es">👥</button>
             <button type="button" id="b-plan" aria-label="Le plan de l’entreprise">🗺</button>
-            <button type="button" id="b-vue" class="b-vue" aria-label="Changer de vue : plan ou 3D (V)">2D</button>
             <button type="button" id="b-reperes" aria-label="Repères sur la CGT">?</button>
         </nav>
 
@@ -162,17 +161,30 @@
     <div id="reglages" class="voile" hidden>
         <div class="carte">
             <h2>Réglages</h2>
-            <p>Coupe un effet si le jeu rame sur ton appareil.</p>
             <label><input type="checkbox" data-effet="reflets"> Reflets : flaques, sols et vitres</label>
-            <label><input type="checkbox" data-effet="flou"> Flou de mouvement</label>
-            <label><input type="checkbox" data-effet="halo"> Halo des néons</label>
-            <label><input type="checkbox" data-effet="ombres"> Ombres portées</label>
-            <label><input type="checkbox" data-effet="persos"> Personnages détaillés</label>
-            <label><input type="checkbox" data-effet="pluie"> Pluie</label>
-            <label><input type="checkbox" data-effet="particules"> Fumigènes, tracts, confettis</label>
-            <label><input type="checkbox" data-effet="fine"> Image fine (haute résolution)</label>
-            <label><input type="checkbox" data-effet="son"> Son (machines, pluie, sirène)</label>
+            <label><input type="checkbox" data-effet="son"> Son</label>
+            <details id="r-3d" class="comment">
+                <summary>La 3D</summary>
+                <button type="button" class="b-vue" id="b-vue" data-fermer>Passer en 3D</button>
+                <p class="sous">Coupe un effet si la 3D rame sur ton appareil.</p>
+                <label><input type="checkbox" data-effet="flou"> Flou de mouvement</label>
+                <label><input type="checkbox" data-effet="halo"> Halo des néons</label>
+                <label><input type="checkbox" data-effet="ombres"> Ombres portées</label>
+                <label><input type="checkbox" data-effet="persos"> Personnages détaillés</label>
+                <label><input type="checkbox" data-effet="pluie"> Pluie</label>
+                <label><input type="checkbox" data-effet="particules"> Fumigènes, tracts, confettis</label>
+                <label><input type="checkbox" data-effet="fine"> Image fine (haute résolution)</label>
+            </details>
             <div class="f-boutons"><button type="button" class="principal" data-fermer>Fermer</button></div>
+        </div>
+    </div>
+
+    <div id="carte-sites" class="voile" hidden>
+        <div class="carte">
+            <h2 id="cs-titre">Le département</h2>
+            <svg id="cs-carte" viewBox="0 0 300 280" role="img" aria-label="Carte du département : les trois établissements"></svg>
+            <div id="cs-choix"></div>
+            <div class="f-boutons"><button type="button" id="cs-fermer" data-fermer>Rester ici</button></div>
         </div>
     </div>
 
@@ -224,6 +236,7 @@
                 <a href="/jeu-rapport-de-force" id="vue-korvane" aria-current="page">Chez Korvane<small>Dans l’entreprise</small></a>
                 <a href="/jeu-rapport-de-force?vue=ul" id="vue-ul">L’union locale<small>Sur le territoire</small></a>
                 <a href="/jeu-rapport-de-force?vue=ud" id="vue-ud">L’union dépar&shy;tementale<small>Dans le département</small></a>
+                <a href="/jeu-rapport-de-force?vue=sites" id="vue-sites">Plusieurs établis&shy;sements<small>Sur la route</small></a>
             </nav>
             <div data-vue="korvane">
             <p class="question" id="titre-roles">Qui êtes-vous ?</p>
@@ -244,7 +257,7 @@
                 <li><strong>La clé</strong> : plus il y a de syndiqué·es, plus le rapport de force monte (élections, mobilisation, NAO).</li>
                 <li><strong>Agir ensemble</strong> : <kbd>R</kbd> ou le bouton « Actions ».</li>
                 <li><strong>Regarder autour</strong> : glisser pour déplacer le plan ; les boutons + et − pour zoomer.</li>
-                <li><strong>La 3D</strong> : le bouton « 3D ». Le rond sous le pouce gauche fait alors avancer, et glisser fait tourner la vue.</li>
+                <li><strong>La 3D</strong> : dans les réglages (⚙). Le rond sous le pouce gauche fait alors avancer, et glisser fait tourner la vue.</li>
             </ul>
             </details>
             </div>
@@ -256,7 +269,7 @@
                 <li><strong>Écouter</strong> : sur la carte, toucher un «&nbsp;!&nbsp;», là où quelqu’un appelle.</li>
                 <li><strong>Voir un lieu</strong> : toucher un syndicat ou une entreprise.</li>
                 <li><strong>La semaine</strong> : <kbd>R</kbd> ou le bouton « La semaine » pour voir le territoire et la clore.</li>
-                <li><strong>La 3D</strong> : le bouton « 3D » montre le local ; le rond sous le pouce gauche fait alors avancer.</li>
+                <li><strong>La 3D</strong> : dans les réglages (⚙), pour voir le local ; le rond sous le pouce gauche fait alors avancer.</li>
                 <li><strong>Quatre semaines</strong>, puis le congrès de l’union locale.</li>
             </ul>
             </details>
@@ -269,8 +282,25 @@
                 <li><strong>Écouter</strong> : sur la carte, toucher un «&nbsp;!&nbsp;», là où quelqu’un appelle.</li>
                 <li><strong>Voir un lieu</strong> : toucher une union locale ou un manque.</li>
                 <li><strong>Le mois</strong> : <kbd>R</kbd> ou le bouton « Le mois » pour voir le département et le clore.</li>
-                <li><strong>La 3D</strong> : le bouton « 3D » montre le local ; le rond sous le pouce gauche fait alors avancer.</li>
+                <li><strong>La 3D</strong> : dans les réglages (⚙), pour voir le local ; le rond sous le pouce gauche fait alors avancer.</li>
                 <li><strong>Quatre mois</strong>, puis le congrès de l’union départementale.</li>
+            </ul>
+            </details>
+            </div>
+            <div data-vue="sites" hidden>
+            <p class="question" id="titre-secretaires">Qui tient le secrétariat ?</p>
+            <div class="vues secretaires" role="radiogroup" aria-labelledby="titre-secretaires">
+                <button type="button" role="radio" data-secretaire="remi" aria-checked="true">Rémi<small>Secrétaire</small></button>
+                <button type="button" role="radio" data-secretaire="sarah" aria-checked="false">Sarah<small>Secrétaire</small></button>
+                <button type="button" role="radio" data-secretaire="corinne" aria-checked="false">Corinne<small>Secrétaire</small></button>
+            </div>
+            <p>Un seul syndicat CGT, plusieurs établissements : la <strong>clinique Santéval</strong>, la <strong>résidence Les Tilleuls</strong> et l’<strong>aide à domicile du Vallon</strong>. Pour être partout, il faut prendre la route. Première étape : on découvre les lieux.</p>
+            <details class="comment">
+            <summary>Comment jouer ?</summary>
+            <ul class="aide">
+                <li><strong>Se déplacer</strong> : toucher ou cliquer l’endroit où aller ; ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> et les flèches.</li>
+                <li><strong>Prendre la route</strong> : le bouton « Les établissements » (<kbd>R</kbd>), ou près de votre voiture.</li>
+                <li><strong>Regarder autour</strong> : glisser pour déplacer le plan ; les boutons + et − pour zoomer.</li>
             </ul>
             </details>
             </div>
@@ -289,12 +319,11 @@
                 <p class="sous">Les règles sont celles du jeu. Cette partie a sa propre sauvegarde et ne compte pas dans le suivi.</p>
                 <p><a class="bouton" id="b-korvane" href="index.html" data-fixe>Revenir à Korvane</a></p>
             </div>
-            <p class="sous">Les parties jouées sans compte sont comptées, sans nom ni adresse e-mail. Ce compteur passe par Google (Firebase), qui voit l’adresse IP comme pour toute connexion.</p>
+            <p class="sous" id="a-compteur">Les parties jouées sans compte sont comptées, sans nom ni adresse e-mail. Ce compteur passe par Google (Firebase), qui voit l’adresse IP comme pour toute connexion.</p>
             <p id="chargement" role="status">Construction de la ville…</p>
             <div class="f-boutons">
                 <button type="button" class="principal" id="b-continuer" disabled hidden>Reprendre</button>
                 <button type="button" class="principal" id="b-commencer" disabled>Commencer</button>
-                <button type="button" class="b-vue" id="b-vue-accueil">🗺 Jouer en vue plan</button>
                 <button type="button" class="principal" id="b-rejoindre" disabled hidden>Rejoindre la partie</button>
                 <button type="button" id="b-inviter" data-vue="korvane" disabled>👥 Jouer à plusieurs</button>
                 <button type="button" id="b-auto" data-vue="korvane">🎲 Mode automatique</button>

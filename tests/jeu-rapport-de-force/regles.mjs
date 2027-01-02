@@ -455,10 +455,15 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     verifier(finies === 60 && !fausses, `60 parties à deux vont au bout, les comptes restent justes (${finies}, ${fausses})`);
 }
 
-// ---------- Les dix situations ----------
+// ---------- Les situations ----------
 {
     const korvane = SITUATIONS.filter((s) => s.lieu === 'korvane'), ul = SITUATIONS.filter((s) => s.lieu === 'ul');
-    verifier(korvane.length === 5 && ul.length === 5 && new Set(SITUATIONS.map((s) => s.id)).size === 10, 'dix situations : cinq à Korvane, cinq à la permanence');
+    verifier(korvane.length >= 17 && ul.length === 5 && new Set(SITUATIONS.map((s) => s.id)).size === SITUATIONS.length, `bien des situations à Korvane (${korvane.length}), cinq à la permanence`);
+    const mal = SITUATIONS.filter((s) => ![s.qui, s.de, s.titre, s.entend, s.frein, s.loi, s.apprend].every(Boolean) || s.ecouter.length !== 3 || s.renseigner.length !== 2 || s.aider.length !== 2).map((s) => s.id);
+    verifier(!mal.length, `chacune a ses trois temps, la loi et ce qu’on retient ${mal.join(' ')}`);
+    // D'une partie à l'autre, elles n'arrivent pas dans le même ordre
+    const premieres = new Set(Array.from({ length: 40 }, (_, i) => { const x = new Partie(i + 1); x.niveau = 2; x.nouvelleSituation(); return x.situation.id; }));
+    verifier(premieres.size >= 8, `la première situation change d’une partie à l’autre (${premieres.size} différentes sur 40)`);
     const p = new Partie(3);
     p.avancer(200);
     verifier(!p.situation, 'pas de situation tant qu’on est seul à l’atelier');
@@ -479,7 +484,8 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     f = jouerSituation(p, ['oui', 'oui', 'oui']);
     verifier(!p.situation && p.adherents > avant.adherents && !f.lignes && f.sousTexte.includes('Code du travail'), 'bien accompagné : la personne prend sa carte');
     const vues = new Set([avant.id]);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 1; i < korvane.length; i++) {
+        p.confiance = 60;
         p.prochaineSituation = 1;
         p.avancer(2);
         vues.add(p.situation.id);
@@ -489,9 +495,9 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     }
     p.prochaineSituation = 1;
     p.avancer(2);
-    verifier(vues.size === 5 && !p.situation, 'chaque situation de Korvane vient une fois');
+    verifier(vues.size === korvane.length && !p.situation, `chaque situation de Korvane vient une fois (${vues.size})`);
     const reprise = Partie.restaurer(JSON.parse(JSON.stringify(p.exporter())));
-    verifier(reprise.situationsVues.length === 5, 'les situations vues sont gardées');
+    verifier(reprise.situationsVues.length === korvane.length, 'les situations vues sont gardées');
 }
 
 // ---------- Jusqu’à quatre : Rémi et trois camarades ----------
@@ -927,6 +933,26 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     verifier(ids(large) === 'syndiques,elargir_ag,elargir_ce,elargir_bureau', `le syndicat créé, la commission exécutive ou le bureau peuvent aussi le décider (${ids(large)})`);
     const ouvert = large.suite(['elargir_bureau']).vote;
     verifier(ouvert.pour + ouvert.contre + ouvert.abstention === p.interne && ouvert.qui.includes('syndiqué·es ou non'), 'vote élargi : tou·tes les mobilisé·es de l’entreprise');
+}
+
+// ---------- Les freins politiques, de société et de jugement ----------
+{
+    const familles = ['politique', 'societe', 'jugement'];
+    const de = (famille) => Object.keys(FREINS).filter((id) => FREINS[id].famille === famille && FREINS[id].indice);
+    verifier(familles.every((x) => de(x).length >= 6), `au moins six freins de chaque sorte (${familles.map((x) => `${x} : ${de(x).length}`).join(', ')})`);
+    const parties = Array.from({ length: 200 }, (_, i) => new Partie(i + 1));
+    verifier(parties.every((p) => familles.every((x) => p.personnes.some((g) => de(x).includes(g.frein)))), 'chaque partie en a au moins un de chaque sorte');
+    const vus = new Set(parties.flatMap((p) => p.personnes.flatMap((g) => [g.frein, ...g.autres])));
+    const jamaisVus = familles.flatMap(de).filter((id) => !vus.has(id));
+    verifier(!jamaisVus.length, `chacun finit par se rencontrer ${jamaisVus.join(' ')}`);
+    const p = new Partie(5), g = p.personne('samira');
+    const defauts = [];
+    for (const id of familles.flatMap(de)) {
+        Object.assign(g, { frein: id, hesite: FREINS[id].hesite[0], indice: FREINS[id].indice[0], autres: [], ecoute: true });
+        const pistes = p.pistes(g);
+        if (pistes.fausses.length !== 2) defauts.push(id);
+    }
+    verifier(!defauts.length, `face à chacun, une bonne réponse et deux à côté ${defauts.join(' ')}`);
 }
 
 // ---------- Les freins de la formation « Renforcer la CGT » ----------
