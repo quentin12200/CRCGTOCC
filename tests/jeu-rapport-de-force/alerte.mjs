@@ -13,7 +13,12 @@ function google() {
     const g = { mails: [], proprietes: {}, signaux: [], joueurs: {}, refus: false, quota: 100, jour: '2027-01-02' };
     const reponse = (code, corps) => ({ getResponseCode: () => code, getContentText: () => JSON.stringify(corps) });
     const champs = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { stringValue: v }]));
+    // L’horloge de l’essai : avant les inscriptions imitées, quelle que soit l’heure réelle
+    class Horloge extends Date {
+        constructor(...a) { super(...(a.length ? a : ['2027-01-02T09:00:00Z'])); }
+    }
     const services = {
+        Date: Horloge,
         ScriptApp: { getProjectTriggers: () => [], deleteTrigger() {}, getOAuthToken: () => 'jeton', newTrigger: () => ({ timeBased: () => ({ everyMinutes: () => ({ create() {} }) }) }) },
         PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => g.proprietes[k] ?? null, setProperty: (k, v) => { g.proprietes[k] = String(v); } }) },
         Session: { getEffectiveUser: () => ({ getEmail: () => MOI }) },
