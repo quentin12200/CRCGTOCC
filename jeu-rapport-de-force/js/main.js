@@ -725,7 +725,22 @@ function demarrer() {
     }
 
     // ---------- Le local syndical : on y entre par sa porte, dans la cour ----------
-    const local = creerLocal({ canvas: $('vue-section'), vue: 'section', scenario: {}, bloque: () => ui.bloque || etat.pause, parler: () => {} });
+    const local = creerLocal({ canvas: $('vue-section'), vue: 'section', scenario: {}, bloque: () => ui.bloque || etat.pause, parler: () => {}, consulter: ouvrirClasseur });
+    // Le classeur du local : les repères revendicatifs, en PDF sur le site
+    const REPERES_PDF = new URL('../../2026_FicheReperes_54eCongres_V4.pdf', import.meta.url).href;
+    function ouvrirClasseur() {
+        ui.ouvrir({
+            genre: 'action',
+            etiquette: 'Local syndical',
+            titre: 'Les repères revendicatifs CGT',
+            texte: 'Le classeur de la section : une fiche par sujet (salaires, temps de travail, santé, droit de se syndiquer…). Mise à jour de juin 2026, 212 pages : le fichier pèse 13 Mo.',
+            choix: [{ id: 'ouvrir', label: '📕 Ouvrir le PDF' }, { id: 'non', label: 'Refermer le classeur' }],
+            suite: ([id]) => {
+                if (id === 'ouvrir') window.open(REPERES_PDF, '_blank', 'noopener');
+                return null;
+            }
+        });
+    }
     function entrerAuLocal() {
         trajet = null;
         foule.joueur.vx = foule.joueur.vz = foule.joueur.marche = 0;
@@ -739,7 +754,7 @@ function demarrer() {
     const porteDuLocal = () => (distance(LIEUX.local) < 4.5 ? { texte: '🚪 Entrer dans le local', faire: entrerAuLocal } : null);
 
     function contexte() {
-        if (local.actif) return { texte: '🚪 Sortir du local', faire: sortirDuLocal };
+        if (local.actif) return local.presDuClasseur() ? { texte: '📕 Ouvrir les Repères', faire: ouvrirClasseur } : { texte: '🚪 Sortir du local', faire: sortirDuLocal };
         if (invite) {
             const v = voisin(), c = invite.contexte(v, distance);
             if (c && v && c.texte.startsWith('💬')) c.pres = foule.nommes.get(v.id);
@@ -1779,7 +1794,7 @@ function demarrer() {
     renderer.setAnimationLoop(image);
 
     // Accès pour les essais automatiques
-    window.__jeu = { get partie() { return partie; }, plan, foule, etat, ui, renderer, scene, camera, lancer, menuActions, LIEUX, monde, son };
+    window.__jeu = { get partie() { return partie; }, local, plan, foule, etat, ui, renderer, scene, camera, lancer, menuActions, LIEUX, monde, son };
 }
 
 // Le point de vue est choisi sur l’accueil et gardé dans l’adresse

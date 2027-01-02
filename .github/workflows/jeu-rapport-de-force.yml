@@ -54,6 +54,9 @@ jobs:
       - name: Avec le cache du site installé
         run: node cache-du-site.mjs
         working-directory: tests/jeu-rapport-de-force
+      - name: Le classeur des Repères dans le local
+        run: node local.mjs
+        working-directory: tests/jeu-rapport-de-force
       - name: Plusieurs établissements
         run: node sites-vue.mjs
         working-directory: tests/jeu-rapport-de-force

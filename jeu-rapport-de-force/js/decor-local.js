@@ -46,6 +46,16 @@ export function dessinsDuLocal({ cadre, rond, ligne, boite, voyant, ENCRE }) {
             const nb = Math.max(2, Math.min(5, Math.floor(d.l / (u * 1.4)))), pas = d.l / nb;
             for (let k = 0; k < nb; k++) pile(g, d.x + pas * (k + 0.18), d.y + d.h * 0.3, pas * 0.64, d.h * 0.52, u, e, [ROUGE, '#f6c945', ROUGE, '#fdf9ee', ROUGE][k]);
         },
+        // Le classeur des repères revendicatifs, debout sur la table
+        reperes(g, r, { u, e }) {
+            const large = Math.min(r.l * 0.8, u * 2.6), haut = u * 2, x = r.x + (r.l - large) / 2, y = r.y + r.h * 0.55 - u * 0.55 - haut;
+            cadre(g, x - u * 0.15, y + haut - u * 0.2, large + u * 0.3, u * 0.4, '#7d5630', u * 0.15, e * 0.7);
+            cadre(g, x, y, large, haut, ROUGE, u * 0.18, e * 1.2);
+            ligne(g, x + large * 0.16, y + u * 0.15, x + large * 0.16, y + haut - u * 0.15, '#a30d18', u * 0.14);
+            cadre(g, x + large * 0.24, y + u * 0.32, large * 0.68, haut - u * 0.7, '#fff8ea', u * 0.1);
+            mot(g, 'REPÈRES', x + large * 0.58, y + u * 0.75, large * 0.62, u * 0.6, ROUGE);
+            mot(g, 'CGT', x + large * 0.58, y + u * 1.35, large * 0.62, u * 0.55, ENCRE);
+        },
         // Le drapeau rouge, sur sa hampe
         drapeau(g, r, { u, e, t, n }) {
             const x = r.x + r.l / 2, y = r.y + r.h / 2, haut = y - u * 3.6;
