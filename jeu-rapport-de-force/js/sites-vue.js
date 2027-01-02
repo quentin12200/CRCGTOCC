@@ -50,6 +50,7 @@ export function demarrerSites() {
     const allureDe = (a) => (a.allure ||= allure(a, { perso: {}, peaux: PEAUX, poils: CHEVEUX }));
 
     // ---------- La vue ----------
+    let aRedessiner = true;
     let l = 1, h = 1, dpr = 1, zoom = 0, cx = 0, cz = 0, decalage = { x: 0, z: 0 };
     const zoomMin = () => Math.min(l / (BORNES.x1 - BORNES.x0), h / (BORNES.z1 - BORNES.z0));
     const borner = (z) => Math.max(zoomMin(), Math.min(34, z));
@@ -58,6 +59,7 @@ export function demarrerSites() {
         l = window.innerWidth; h = window.innerHeight;
         canvas.width = l * dpr; canvas.height = h * dpr;
         zoom = borner(zoom || (l < 700 ? 9 : 14));
+        aRedessiner = true;
     }
     taille();
     window.addEventListener('resize', taille);
@@ -422,7 +424,9 @@ export function demarrerSites() {
         const dt = Math.min(0.05, Math.max(0, (maintenant - dernier) / 1000));
         dernier = maintenant;
         requestAnimationFrame(image);
-        if (pause) return;
+        // Derrière l’accueil, le lieu ne bouge pas : inutile de le redessiner, le téléphone respire
+        if (pause || (!lance && !premiere && !aRedessiner)) return;
+        aRedessiner = false;
         temps += dt;
         if (trajet) voyager(dt);
         else if (lance && !ui.bloque) marcher(dt);

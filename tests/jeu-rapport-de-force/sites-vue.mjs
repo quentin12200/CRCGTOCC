@@ -85,7 +85,7 @@ try {
     verifier((await etat()).titre === 'Aide à domicile du Vallon', 'et jusqu’à l’aide à domicile');
     const deborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     verifier(deborde <= 0, 'rien ne dépasse en largeur');
-} catch (e) { verifier(false, e.message.split('\n').slice(0, 3).join(' | ')); }
+} catch (e) { verifier(false, e.message.slice(0, 2000)); }
 verifier(!erreurs.length, `aucune erreur dans la page ${erreurs.slice(0, 2).join(' / ')}`);
 await navigateur.close();
 serveur.close();
