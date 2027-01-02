@@ -3,6 +3,7 @@
 // { titre, texte, choix: [{ id, label, detail, bloque }], multiple, vote, suite(ids) }
 
 import { SCENES, SCENE } from './scenes.js';
+import { faceAFace, DIRECTION } from './face.js';
 import {
     PROBLEMES, VOISINS, FREINS, COMPETENCES, FORMATIONS, REPONSES_OUI, REPONSES_NON, PERSONNES,
     REVENDICATIONS, CONCERNE, NIVEAUX, ENTREPRISE, EFFECTIF, ZONES, COURRIERS, REFRAIN } from './donnees.js';
@@ -484,11 +485,11 @@ export class Partie {
             return this.sceneCarte(p);
         }
         if (p.attente > 0) {
-            return {
+            return faceAFace({
                 titre: `${p.nom} — ${p.role}`,
                 texte: '« Pas maintenant, je réfléchis. Repasse tout à l’heure. »',
                 choix: [{ id: 'ok', label: 'D’accord' }]
-            };
+            }, this.visagePersonne(p), 1);
         }
         // On y repensera après la discussion, qu’elle se termine bien ou qu’on soit coupé
         p.gaffes = 0;
@@ -576,14 +577,14 @@ export class Partie {
 
         p.attente = 14;
         p.lien = Math.max(0, p.lien - (prepare ? 0 : 0.25));
-        return {
+        return faceAFace({
             genre: 'dialogue',
             titre: p.nom,
             texte: this.tirer(REPONSES_NON[prepare ? 'prepare' : 'direct']),
             sousTexte: prepare ? 'Ce n’est pas un non définitif. Reviens plus tard : la confiance du groupe compte.'
                 : 'Trop vite. Écoute ce que ce collègue vit avant de proposer quoi que ce soit.',
             choix: [{ id: 'ok', label: 'Continuer' }]
-        };
+        }, this.visagePersonne(p), 0);
     }
 
     accueillir(p, direct) {
@@ -936,7 +937,7 @@ export class Partie {
         this.demandes++;
         if (this.demandes !== 2) return this.depart(id, n);
         // La direction tente sa chance une fois
-        return {
+        return faceAFace({
             genre: 'patron',
             titre: 'Congé refusé',
             texte: '« Ce n’est vraiment pas le moment. La production d’abord. »',
@@ -954,7 +955,7 @@ export class Partie {
                 this.delais.formation = 12;
                 return this.info('Formation reportée', 'Les inscrit·es sont déçu·es : un droit qu’on n’exerce pas finit par s’oublier.');
             }
-        };
+        }, DIRECTION, 0);
     }
 
     depart(id, n) {

@@ -26,6 +26,7 @@ import { creerManche } from './manche.js';
 import { chercherChemin } from './chemin.js';
 import { noterPartie, noterUneFois } from './activite.js';
 import { creerPlan, zoneSous, dansZone } from './plan.js';
+import { creerLocal } from './local-vue.js';
 import { creerHote } from './hote.js';
 import { creerInvite } from './invite.js';
 import { creerParole } from './parole.js';
@@ -723,11 +724,26 @@ function demarrer() {
         return z ? { x: z.x, z: z.z, nom: z.nom, court: z.court, id: z.id } : null;
     }
 
+    // ---------- Le local syndical : on y entre par sa porte, dans la cour ----------
+    const local = creerLocal({ canvas: $('vue-section'), vue: 'section', scenario: {}, bloque: () => ui.bloque || etat.pause, parler: () => {} });
+    function entrerAuLocal() {
+        trajet = null;
+        foule.joueur.vx = foule.joueur.vz = foule.joueur.marche = 0;
+        document.body.classList.add('au-local');
+        local.entrer({ enAttente: () => [] });
+    }
+    function sortirDuLocal() {
+        local.sortir();
+        document.body.classList.remove('au-local');
+    }
+    const porteDuLocal = () => (distance(LIEUX.local) < 4.5 ? { texte: '🚪 Entrer dans le local', faire: entrerAuLocal } : null);
+
     function contexte() {
+        if (local.actif) return { texte: '🚪 Sortir du local', faire: sortirDuLocal };
         if (invite) {
             const v = voisin(), c = invite.contexte(v, distance);
             if (c && v && c.texte.startsWith('💬')) c.pres = foule.nommes.get(v.id);
-            return c;
+            return c || porteDuLocal();
         }
         const vise = lieuVise();
         if (vise && distance(vise) < 7) return { texte: `🤝 Aller à la rencontre : ${vise.court}`, faire: () => ui.ouvrir(partie.rencontre(vise.id)) };
@@ -737,6 +753,8 @@ function demarrer() {
         if (partie.parkingOuvert() && distance(PRES_DU_PARKING) < 6) return { texte: '🅿️ Se mêler à la discussion', faire: () => ui.ouvrir(partie.discussionParking()) };
         const p = voisin();
         if (p) return { texte: `💬 Parler à ${p.nom}`, faire: () => aborder(p), pres: foule.nommes.get(p.id) };
+        const porte = porteDuLocal();
+        if (porte) return porte;
         for (const id of ['ul', 'ud', 'direction']) {
             const lieu = LIEUX[id];
             if (distance(lieu) > 7) continue;
@@ -1399,6 +1417,13 @@ function demarrer() {
     $('b-zoom-moins').addEventListener('click', () => plan.zoomer(1 / 1.4));
 
     // ---------- Déplacement et caméra ----------
+    // Les touches ou le manche, pour marcher dans le local
+    function direction() {
+        const dx = (touches.has('droite') ? 1 : 0) - (touches.has('gauche') ? 1 : 0);
+        const dz = (touches.has('bas') ? 1 : 0) - (touches.has('haut') ? 1 : 0);
+        if (dx || dz) return { x: dx, z: dz };
+        return Math.hypot(manche.x, manche.y) > 0.15 ? { x: manche.x, z: manche.y } : { x: 0, z: 0 };
+    }
     function deplacer(dt) {
         const j = foule.joueur;
         if (touches.has('tourneG')) etat.yaw += dt * 1.8;
@@ -1658,7 +1683,8 @@ function demarrer() {
         const t = temps.value;
 
         if (etat.lance) progression(dt);
-        deplacer(dt);
+        if (local.actif) local.image(dt, direction());
+        else deplacer(dt);
         // La foule rejoint ou quitte peu à peu, au rythme de la jauge
         if (etat.manif) foule.rejoindre();
         else foule.devant(partie.externe);
@@ -1699,10 +1725,10 @@ function demarrer() {
         // Flou seulement quand ça accélère vraiment, d'autant plus que le cortège est grand
         const allure = THREE.MathUtils.clamp((etat.vitesse - 6) / 3, 0, 1);
         const flou = allure * (0.45 + 0.55 * Math.min(1, foule.suiveurs.length / 80)) * Math.min(1.6, (1 / 60) / dt);
-        if (reglages.plan) plan.dessiner({ t, dt, destination: trajet?.points[trajet.points.length - 1], cible: balise.visible ? etat.cible : null, lieuIncident: partie.incident ? lieuIncident() : null });
+        if (reglages.plan && !local.actif) plan.dessiner({ t, dt, destination: trajet?.points[trajet.points.length - 1], cible: balise.visible ? etat.cible : null, lieuIncident: partie.incident ? lieuIncident() : null });
         // La toute première image passe aussi par la 3D, même en 2D : elle se prépare au chargement,
         // sinon le jeu se fige au premier changement de vue
-        if (!reglages.plan || premierRendu) rendu.dessiner(scene, camera, { net: new THREE.Vector3(foule.joueur.x, 0, foule.joueur.z), flou, expo: ambiance.nombres.exposition, inv: invVP, prec: precVP });
+        if ((!reglages.plan && !local.actif) || premierRendu) rendu.dessiner(scene, camera, { net: new THREE.Vector3(foule.joueur.x, 0, foule.joueur.z), flou, expo: ambiance.nombres.exposition, inv: invVP, prec: precVP });
         precVP.copy(vp);
 
         if (etat.lance) {

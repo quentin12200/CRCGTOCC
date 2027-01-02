@@ -1,6 +1,7 @@
 // La première fois que les collègues se réunissent sur le temps de travail, la direction retient
 // l'heure sur la paie. Nombreux, on va tous au bureau du patron ; sinon, cela va au cahier.
 import { SEUIL_SYNDICAT } from './vie.js';
+import { faceAFace, DIRECTION } from './face.js';
 
 const DELAI = 25;      // secondes de jeu entre l'assemblée et la fiche de paie
 const RAPPEL = 60;     // fiche refermée sans réponse : elle revient
@@ -16,7 +17,7 @@ export const RETENUE = {
         r.dans = RAPPEL;
         if (!r.vue) { r.vue = true; this.changer({ confiance: -4 }); }
         const assez = this.adherents >= SEUIL_SYNDICAT;
-        return {
+        return faceAFace({
             genre: 'patron',
             titre: 'La direction retient l’heure d’assemblée',
             texte: 'Sur les fiches de paie, le temps passé à l’assemblée a disparu. « Vous n’étiez pas à votre poste. » Dans les ateliers, ça grogne.',
@@ -38,6 +39,6 @@ export const RETENUE = {
                 this.changer({ confiance: 1 });
                 return this.info('C’est noté', 'Le remboursement des heures ira au cahier revendicatif, à réclamer quand le rapport de force sera là.');
             }
-        };
+        }, DIRECTION, 0);
     }
 };

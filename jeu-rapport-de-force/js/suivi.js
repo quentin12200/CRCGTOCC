@@ -4,6 +4,7 @@
 
 import { PERSONNES, PRENOMS, ZONES, zoneDe } from './donnees.js';
 import { NOYAU } from './campagne.js';
+import { faceAFace } from './face.js';
 import { ETAPES } from './demarche.js';
 
 export const DELAI_TRACT = 20;                     // les syndiqué·es d’abord, les salarié·es ensuite
@@ -334,7 +335,7 @@ export const SUIVI = {
         p.mur = false;
         p.annonce = false;
         p.gaffes = 0;
-        return {
+        return faceAFace({
             genre: 'dialogue',
             titre: `${p.nom} — ${p.role}`,
             texte: annonce ? '« J’ai lu ce que tu m’as laissé. Tu devais me reparler de l’adhésion : vas-y, je t’écoute. »' : '« Tiens, Rémi. J’ai repensé à ce qu’on s’est dit. »',
@@ -356,7 +357,7 @@ export const SUIVI = {
                 this.murir(p); // si ce n’est pas pour cette fois
                 return this.sceneCarte(p, null, true);
             }
-        };
+        }, this.visagePersonne(p), 2);
     },
 
     // Appelé à chaque instant

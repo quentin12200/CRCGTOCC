@@ -482,7 +482,7 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     let f = p.action(`d:${p.situation.id}`);
     verifier(f.etape === 1 && f.choix.length === 4 && f.suite(['non']) === null && p.situation.id === avant.id, 'on peut répondre plus tard');
     f = jouerSituation(p, ['oui', 'oui', 'oui']);
-    verifier(!p.situation && p.adherents > avant.adherents && !f.lignes && f.sousTexte.includes('Code du travail'), 'bien accompagné : la personne prend sa carte');
+    verifier(!p.situation && p.adherents > avant.adherents && !f.lignes && f.sousTexte.includes(SITUATIONS.find((x) => x.id === avant.id).loi), 'bien accompagné : la personne prend sa carte');
     const vues = new Set([avant.id]);
     for (let i = 1; i < korvane.length; i++) {
         p.confiance = 60;
@@ -1465,6 +1465,33 @@ const deux = () => { const p = new Partie(5), c = new Camarade({ nom: 'Alice', z
     verifier(ouvertures === 1, `chez l’invité aussi (${ouvertures})`);
     delete globalThis.window;
     delete globalThis.document;
+}
+
+// ---------- Toute conversation se joue face à face ----------
+{
+    const p = new Partie(5);
+    Object.assign(p, { niveau: 2, interne: 40, adherents: 12, confiance: 60 });
+    const visage = (f, texte) => verifier(!!f?.scene?.qui && f.scene.ligne === f.texte && f.scene.dispose.length > 0, texte);
+
+    p.situation = { id: 'sit-accident', age: 0, reprochee: false };
+    let f = p.action('d:sit-accident');
+    visage(f, 'une situation entre collègues se joue avec son visage');
+    const ouverte = f.suite(['oui']), fermee = f.suite(['esquive']);
+    verifier(ouverte.scene.humeur === f.scene.humeur + 1 && fermee.scene.humeur === f.scene.humeur - 1 && ouverte.situation && ouverte.etape === 2,
+        'la personne s’ouvre ou se ferme, et les trois temps restent affichés');
+
+    p.nouvelleDemande();
+    visage(p.repondreDemande(p.demandesSyndiques[0].id), 'la demande d’un·e syndiqué·e a un visage');
+
+    visage(p.sujetZone(ZONES[0]), 'la rencontre d’un service a un visage');
+    visage(p.chefInterpose(ZONES[0]), 'le chef qui s’interpose a le sien');
+
+    const q = p.personnes[0];
+    visage(p.chefTropPres(q), 'le chef à deux pas : on voit la collègue qui se tait');
+    q.attente = 10;
+    visage(p.dialogue(q.id), '« je réfléchis » se dit de face');
+    q.attente = 0; q.mur = true;
+    visage(p.dialogue(q.id), 'la personne qui a réfléchi revient avec son visage');
 }
 
 console.log(echecs ? `\n${echecs} vérification(s) en échec` : '\nTout passe.');

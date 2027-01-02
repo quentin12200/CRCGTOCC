@@ -3,7 +3,7 @@
 
 const o = (quoi, x0, z0, x1, z1) => ({ quoi, x0, z0, x1, z1 });
 const mur = (x0, z0, x1, z1) => o('mur', x0, z0, x1, z1);
-const SOLS = { sg: ['#f4d9d6', 'montage'], tresorier: ['#dcefdc', 'bureaux'], secretariat: ['#e2dcf4', 'bureaux'], formation: ['#f7e1c4', 'nettoyage'], ce: ['#d5e8f7', 'montage'], accueil: ['#f3e6cb', 'nettoyage'] };
+const SOLS = { sg: ['#f4d9d6', 'montage'], tresorier: ['#dcefdc', 'bureaux'], secretariat: ['#e2dcf4', 'bureaux'], formation: ['#f7e1c4', 'nettoyage'], local: ['#f3ddd2', 'montage'], ce: ['#d5e8f7', 'montage'], accueil: ['#f3e6cb', 'nettoyage'] };
 
 // Des murs percés : chaque pièce a sa porte sur le couloir, et l’accueil donne sur la rue
 function murs(x0, x1, haut, bas, porte) {
@@ -28,6 +28,20 @@ const bureau = (g, l, classeur = 'armoire') => [o('bureau', g + l / 2 - 2, -8.6,
 const DEHORS = [o('banc', -13, 13, -10, 14.2), o('poteau', -2, 13.4, -1.6, 13.8)];
 
 export const LOCAUX = {
+    // Le local de la section, dans l’entreprise : une seule pièce, et tout le matériel
+    section: {
+        nom: 'Le local syndical CGT', bornes: { x0: -14, x1: 14, z0: -15, z1: 17 }, porte: 0, monte: 5,
+        arrivee: { x: 0, z: 8.2 },
+        zones: [zone('local', 'Local syndical CGT', -10, -12, 10, 10)],
+        objets: [
+            mur(-10.6, -12.6, 10.6, -12), mur(-10.6, -12, -10, 10), mur(10, -12, 10.6, 10), mur(-10.6, 10, -2.2, 10.6), mur(2.2, 10, 10.6, 10.6),
+            o('banderole', -4.4, -7.8, 2.8, -7.2), o('drapeau', -8.4, -7.8, -7.8, -7.2), o('drapeau', 3.4, -7.8, 4, -7.2),
+            o('imprimante', -9.2, -4.6, -6.2, -2.6), o('tracts', -3.6, -3.6, 3, -1.4), o('ordinateur', 5.4, -1.8, 9, 0),
+            o('affichage', -9.4, 1.4, -6.2, 2), o('reunion', -4, 2, 2.4, 4.2), o('casiers', 8, 2.4, 9.6, 5),
+            o('gilets', -9.2, 6, -6.2, 6.8), o('megaphone', -5, 7.6, -3.2, 9), o('cafe', 3.6, 7.6, 5.2, 9)
+        ],
+        places: {}, visiteurs: []
+    },
     ul: {
         nom: 'Union locale de Valmerande', bornes: { x0: -20, x1: 20, z0: -15, z1: 17 }, porte: 7,
         arrivee: { x: 7, z: 8.4 },

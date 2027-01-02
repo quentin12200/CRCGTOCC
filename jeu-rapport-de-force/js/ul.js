@@ -2,7 +2,8 @@
 // La partie tient dans un journal des décisions : la rejouer redonne le même état.
 
 import { SCENARIO_UL } from './ul-donnees.js';
-import { situation, dialogueSituation, bilanSituation } from './situations.js';
+import { situation, collegue, dialogueSituation, bilanSituation } from './situations.js';
+import { faceAFace } from './face.js';
 import { LOCAUX } from './locaux-donnees.js';
 
 const DEBOUT = 2;
@@ -104,7 +105,7 @@ export class Union {
         const s = situation(d.id);
         // Sans hasard, pour rejouer à l’identique : les réponses tournent d’un temps à l’autre
         let tour = d.semaine + s.qui.length;
-        return dialogueSituation(s, {
+        return faceAFace(dialogueSituation(s, {
             ordre: (liste) => { const k = tour++ % liste.length; return [...liste.slice(k), ...liste.slice(0, k)]; },
             conclure: (bons, manques) => {
                 const resultat = bons === 3 ? 'bien' : bons === 2 ? 'moyen' : 'mal';
@@ -112,7 +113,7 @@ export class Union {
                 const titre = bons === 3 ? `${s.qui} n’est plus seul·e` : bons === 2 ? 'Un premier pas' : 'Une occasion manquée';
                 return bilanSituation(s, titre, d.choix.find((c) => c.id === resultat).suite, manques);
             }
-        });
+        }), collegue(s));
     }
 
     // Dans un bureau, face à face : la personne s’ouvre ou se ferme au fil des trois temps
