@@ -367,7 +367,7 @@ body.tactile .aide kbd { display: inline-block; }
     .outils { top: 66px; right: 4px; display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
     .outils button { width: 44px; height: 44px; }
     /* Juste sous les objectifs, à gauche des boutons : le milieu du plan reste libre */
-    #messages { top: calc(var(--objectifs-bas, 150px) + 6px); bottom: 230px; left: 4px; transform: none; width: calc(100vw - 108px); overflow: hidden; }
+    #messages { top: calc(var(--objectifs-bas, 150px) + 6px); bottom: 150px; left: 4px; transform: none; width: calc(100vw - 108px); overflow: hidden; }
     .message { font-size: 0.75rem; flex-shrink: 0; }
     /* Le dernier arrivé en haut : il reste entier même quand la place manque */
     #messages { flex-direction: column-reverse; justify-content: flex-end; }
