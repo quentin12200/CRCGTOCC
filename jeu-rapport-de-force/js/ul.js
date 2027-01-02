@@ -85,6 +85,10 @@ export class Union {
         if (d.situation) return this.ficheSituation(d);
         if (d.bureau) return this.ficheBureau(d);
         const libres = this.libres;
+        // Les tirets rouges vont à la réponse qui construit le plus
+        const apport = (c) => 2 * (c.rapport || 0) + (c.adherents || 0) + (c.aide || 0) + (c.autonomie || 0) + Object.values(c.implanter || {}).reduce((n, v) => n + v, 0);
+        const plus = Math.max(...d.choix.map(apport));
+        const attendue = plus > 0 ? d.choix.find((c) => apport(c) === plus).id : null;
         return {
             genre: 'demande',
             titre: d.titre,
@@ -92,6 +96,7 @@ export class Union {
             sousTexte: `${d.qui} · ${d.de}\nCamarades encore libres ${this.scenario.periode.cette} : ${libres} sur ${this.disponibles}.`,
             choix: d.choix.map((c) => ({
                 id: c.id,
+                bon: c.id === attendue,
                 label: `${c.label} (${c.cout} camarade${c.cout > 1 ? 's' : ''})`,
                 detail: c.detail,
                 bloque: c.cout > libres ? `Plus assez de camarades libres ${this.scenario.periode.cette}.` : undefined

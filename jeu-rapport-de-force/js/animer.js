@@ -343,7 +343,7 @@ export const ANIMER = {
             [
                 { id: 'ds', label: 'Le ou la DS, sur place, si le texte paraît correct' },
                 { id: 'bureau', label: 'Le bureau, le soir même, pour aller vite' },
-                { id: 'eux', label: 'Les syndiqué·es, sur le texte final' }
+                { id: 'eux', bon: true, label: 'Les syndiqué·es, sur le texte final' }
             ], (c) => {
                 if (c !== 'eux') {
                     return this.rateAnimation('Signé sans eux', 'Le lendemain, l’accord est sur le panneau. « C’est là qu’on l’apprend ? »',
@@ -367,7 +367,7 @@ export const ANIMER = {
             [
                 { id: 'seul', label: 'Le ou la DS : ces dossiers, c’est son mandat' },
                 { id: 'reperes', label: 'Le bureau reprend les repères de la fédération et les met en forme' },
-                { id: 'reunir', label: 'Les syndiqué·es concerné·es' },
+                { id: 'reunir', bon: true, label: 'Les syndiqué·es concerné·es' },
                 { id: 'discours', label: 'Rémi écrit une grande intervention sur le partage des richesses' }
             ], (c) => {
                 if (c === 'seul') {
@@ -388,7 +388,7 @@ export const ANIMER = {
             titre: 'Tout le monde est au courant',
             texte: 'Un·e collègue : « Et maintenant ? Ils vont vraiment l’appliquer ? »',
             choix: this.melanger([
-                { id: 'suivre', label: 'On fixe une date pour vérifier, avec vous' },
+                { id: 'suivre', bon: true, label: 'On fixe une date pour vérifier, avec vous' },
                 { id: 'classer', label: 'C’est réglé, on passe au dossier suivant' }
             ]).concat({ id: 'non', label: 'Plus tard' }),
             suite: ([c]) => {
@@ -416,7 +416,7 @@ export const ANIMER = {
             [
                 { id: 'successeur', label: `Le proposer à ${favori} ce soir, comme ça c’est réglé` },
                 { id: 'anciens', label: 'Reprendre l’équipe actuelle, elle connaît le travail' },
-                { id: 'criteres', label: '« De quelle direction avons-nous besoin ? »' }
+                { id: 'criteres', bon: true, label: '« De quelle direction avons-nous besoin ? »' }
             ], (c) => {
                 if (c === 'successeur') return this.rateAnimation('Désigné d’avance', `${favori} accepte pour rendre service, puis souffle : « J’arrête. » D’autres demandent à quoi sert de voter.`, { confiance: -4, faute: 8 });
                 if (c === 'anciens') return this.rateAnimation('Les mêmes, partout', 'Les services sans personne à la direction n’ont personne à qui parler. La relève attendra, encore.', { confiance: -3, faute: 6 });
@@ -443,7 +443,7 @@ export const ANIMER = {
             [
                 { id: 'apres', label: '« Tu as raison, on en parle après le congrès. »' },
                 { id: 'lisser', label: 'Ajouter une ligne sur la nuit, sans ouvrir le débat' },
-                { id: 'debat', label: 'L’inscrire au débat du congrès' }
+                { id: 'debat', bon: true, label: 'L’inscrire au débat du congrès' }
             ], (c) => {
                 if (c !== 'debat') {
                     return this.rateAnimation('Le désaccord reste', c === 'apres'
@@ -470,7 +470,7 @@ export const ANIMER = {
             [
                 { id: 'habituel', label: 'À 17 h, comme d’habitude : qui veut vient' },
                 { id: 'veille', label: 'Les documents la veille, pour qu’ils soient tout frais' },
-                { id: 'equipes', label: 'Documents en avance, débat par équipe' }
+                { id: 'equipes', bon: true, label: 'Documents en avance, débat par équipe' }
             ], (c) => {
                 if (c === 'habituel') return this.rateAnimation('La nuit n’est pas là', 'Elle apprend qui la représente par le panneau.', { confiance: -3, faute: 6, cartes: 1 });
                 if (c === 'veille') return this.rateAnimation('Personne n’a lu', 'La salle vote sans savoir quoi. Les questions arrivent après.', { confiance: -3, faute: 4 });
@@ -492,7 +492,7 @@ export const ANIMER = {
             `Le congrès a voté : implanter la CGT là où elle est ${vide ? 'absente' : 'la plus faible'}. C’est le cas de ${zone.nom}. Quel objectif écrivez-vous ?`,
             [
                 { id: 'flou', label: 'Développer la CGT partout où c’est possible, le plus vite possible' },
-                { id: 'mesure', label: `${zone.nom} : deux syndiqué·es de plus en trois mois` },
+                { id: 'mesure', bon: true, label: `${zone.nom} : deux syndiqué·es de plus en trois mois` },
                 { id: 'enorme', label: `${zone.nom} : tout le monde syndiqué avant la fin du mois` }
             ], (c) => {
                 if (c === 'flou') return this.rateAnimation('Chacun comprend autre chose', 'Un mois après, personne ne peut dire si le plan avance.', { confiance: -2, faute: 4 });
@@ -503,7 +503,7 @@ export const ANIMER = {
             [
                 { id: 'tract', label: 'Un tract sur la CGT à la porte du service' },
                 { id: 'carte', label: 'Proposer la carte à tout le monde dès lundi' },
-                { id: 'etat', label: 'Voir qui travaille là, et quand' }
+                { id: 'etat', bon: true, label: 'Voir qui travaille là, et quand' }
             ], (c) => {
                 if (c === 'tract') return this.rateAnimation('Un tract à l’aveugle', 'Il parle d’horaires de jour à des collègues qui n’en ont pas. Il finit à la poubelle.', { confiance: -3, faute: 4 });
                 if (c === 'carte') return this.rateAnimation('Des portes fermées', '« Vous ne savez même pas ce qu’on fait ici. »', { confiance: -3, faute: 4 });
@@ -524,7 +524,7 @@ export const ANIMER = {
             `Tracts, café aux prises de poste, une demi-journée de rencontres : tout cela coûte. La trésorerie a ${this.tresorerie} €.`,
             [
                 { id: 'zero', label: 'Rien à prévoir : on se débrouillera' },
-                { id: 'prevu', label: `Réserver ${cout} € avec le plan` },
+                { id: 'prevu', bon: true, label: `Réserver ${cout} € avec le plan` },
                 { id: 'tout', label: 'Tout mettre sur ce plan, pour frapper fort' }
             ], (c) => {
                 if (c === 'zero') return this.rateAnimation('Qui paie ?', `${equipe[0]} avance les photocopies de sa poche, puis s’arrête.`, { confiance: -3, faute: 4 });
@@ -534,7 +534,7 @@ export const ANIMER = {
         const suivi = (equipe) => this.situationAnimation(titre, 'Quand regarde-t-on où on en est ?',
             [
                 { id: 'fin', label: 'Au bout des trois mois, avec le résultat' },
-                { id: 'mi', label: 'À mi-route, avec les syndiqué·es' },
+                { id: 'mi', bon: true, label: 'À mi-route, avec les syndiqué·es' },
                 { id: 'loin', label: 'Le bureau garde un œil dessus, de temps en temps' }
             ], (c) => {
                 if (c !== 'mi') return this.rateAnimation('Trop tard pour corriger', c === 'fin'
@@ -568,7 +568,7 @@ export const ANIMER = {
             titre: 'Le point à mi-route',
             texte: `${m.referent} change d’horaires et ne peut plus suivre ${zone.nom}. Et les photocopies coûtent plus cher que prévu.`,
             choix: this.melanger([
-                { id: 'ajuster', label: 'En parler et ajuster le plan' },
+                { id: 'ajuster', bon: true, label: 'En parler et ajuster le plan' },
                 { id: 'attendre', label: 'Laisser courir, on verra au bilan de fin' },
                 { id: 'moi', label: '« Ne changez rien, je reprends tout à mon compte. »' }
             ]).concat({ id: 'non', label: 'Plus tard' }),
@@ -656,7 +656,7 @@ export const ANIMER = {
             this.faute(effets.faute);
             return {
                 genre: 'action', titre: 'Ça ne prend pas', texte,
-                choix: [{ id: 'ag', label: 'Appeler les candidatures en assemblée' }, { id: 'non', label: 'Laisser pour l’instant' }],
+                choix: [{ id: 'ag', bon: true, label: 'Appeler les candidatures en assemblée' }, { id: 'non', label: 'Laisser pour l’instant' }],
                 suite: ([d]) => d === 'ag' ? candidatures() : null
             };
         };
@@ -667,7 +667,7 @@ export const ANIMER = {
             sousTexte: 'Son outil : CoGiTiel, le fichier national des syndiqué·es de la CGT.',
             choix: [
                 { id: 'bureau', label: 'Le bureau désigne quelqu’un, c’est plus rapide' },
-                { id: 'ag', label: 'En assemblée : candidatures, puis vote' },
+                { id: 'ag', bon: true, label: 'En assemblée : candidatures, puis vote' },
                 { id: 'tresor', label: `Ajouter ça au travail de ${this.duoDuBureau().tresorier}, avec les cotisations` },
                 { id: 'non', label: 'Pas encore' }
             ],

@@ -62,8 +62,8 @@ export const DEMARCHE = {
             texte: 'Une élection ne se gagne pas par hasard : avant, pendant, après. Chaque étape sautée, ce sont des voix en moins.',
             lignes: ETAPES.map(([id, temps, nom]) => ({ nom: temps, texte: `${this.etapeFaite(id) ? '✔' : '○'} ${nom}${id === 'cahier' && listeSeule ? ' (cahier voté, reste la liste)' : ''}` })),
             sousTexte: BOUCLE,
-            choix: reste.map(([id, , nom]) => ({ id, label: nom, detail: id === 'cahier' && listeSeule ? 'Le cahier est voté : qui le portera ?' : DETAILS[id], bloque: bloque(id) }))
-                .concat({ id: 'scrutin', label: 'Ouvrir la campagne jusqu’au vote',
+            choix: reste.map(([id, , nom]) => ({ id, label: nom, bon: id === reste.find(([x]) => !bloque(x))?.[0], detail: id === 'cahier' && listeSeule ? 'Le cahier est voté : qui le portera ?' : DETAILS[id], bloque: bloque(id) }))
+                .concat({ id: 'scrutin', label: 'Ouvrir la campagne jusqu’au vote', bon: !sautees,
                     detail: (listeSeule ? 'D’abord la liste des candidat·es, puis la campagne. ' : '')
                         + (sautees ? `${sautees} étape(s) pas encore faite(s) : elles seront sautées.` : (listeSeule ? '' : 'Tout est prêt.')),
                     bloque: !this.faits.cahier ? 'Il faut d’abord le cahier revendicatif' : null })
@@ -85,7 +85,7 @@ export const DEMARCHE = {
             titre: 'La liste des candidat·es',
             texte: 'Le cahier est voté. Qui le portera devant les collègues, et qui le décide ?',
             choix: [
-                { id: 'ensemble', label: 'Chercher dans tous les services, et décider avec les syndiqué·es', detail: 'Des femmes et des hommes à leur proportion, en alternance : la loi l’impose (article L2314-30), la CGT y tient.' },
+                { id: 'ensemble', bon: true, label: 'Chercher dans tous les services, et décider avec les syndiqué·es', detail: 'Des femmes et des hommes à leur proportion, en alternance : la loi l’impose (article L2314-30), la CGT y tient.' },
                 { id: 'habitues', label: 'Reprendre les militant·es habituel·les', detail: 'Elles et ils connaissent : vite bouclé.' },
                 { id: 'bureau', label: 'Le bureau arrête la liste seul', detail: 'Ce soir, c’est réglé.' }
             ],
@@ -132,7 +132,7 @@ export const DEMARCHE = {
             titre: 'Le plan de travail',
             texte: 'Le rétroplanning, la place de chacun·e, le budget, le bilan du mandat : qui le construit ?',
             choix: [
-                { id: 'reunion', label: 'Réunir élu·es et militant·es, puis le faire valider', detail: 'Chacun·e repart avec une tâche dans son service.' },
+                { id: 'reunion', bon: true, label: 'Réunir élu·es et militant·es, puis le faire valider', detail: 'Chacun·e repart avec une tâche dans son service.' },
                 { id: 'seul', label: 'Le secrétaire l’écrit seul, ce soir', detail: 'Plus rapide. Personne ne l’aura discuté.' }
             ],
             suite: ([c]) => {
@@ -153,7 +153,7 @@ export const DEMARCHE = {
             titre: 'Préparer la 1re AG des syndiqué·es',
             texte: 'Une AG se construit. Comment les invite-t-on ?',
             choix: [
-                { id: 'construire', label: 'Un courrier, un appel à chacun·e, un passage au poste', detail: 'Du travail, et un casse-croûte à la fin.' },
+                { id: 'construire', bon: true, label: 'Un courrier, un appel à chacun·e, un passage au poste', detail: 'Du travail, et un casse-croûte à la fin.' },
                 { id: 'mail', label: 'Un mail à la liste suffit', detail: 'Peu de monde l’ouvrira.' }
             ],
             suite: ([c]) => {
@@ -207,7 +207,7 @@ export const DEMARCHE = {
             titre: 'L’AG des salarié·es',
             texte: 'Le cahier et les candidat·es, devant tout le monde, à quelques jours du vote. Comment remplir la salle ?',
             choix: [
-                { id: 'amener', label: 'Chaque syndiqué·e amène des collègues de son service', detail: 'Une démonstration de force, si vous êtes assez.' },
+                { id: 'amener', bon: true, label: 'Chaque syndiqué·e amène des collègues de son service', detail: 'Une démonstration de force, si vous êtes assez.' },
                 { id: 'affiche', label: 'Une affiche sur les panneaux', detail: 'Viendra qui voudra.' }
             ],
             suite: ([c]) => {
@@ -228,7 +228,7 @@ export const DEMARCHE = {
             titre: 'La dernière ligne droite',
             texte: 'Le matériel de vote arrive. Comment ne perdre aucune voix ?',
             choix: [
-                { id: 'pointer', label: 'Rappeler chaque syndiqué·e et noter : qui a voté, qui a-t-il ou elle fait voter ?', detail: 'Au téléphone et au poste de travail.' },
+                { id: 'pointer', bon: true, label: 'Rappeler chaque syndiqué·e et noter : qui a voté, qui a-t-il ou elle fait voter ?', detail: 'Au téléphone et au poste de travail.' },
                 { id: 'mail', label: 'Un mail de rappel à tout le monde', detail: 'C’est fait en une minute.' }
             ],
             suite: ([c]) => {
@@ -249,9 +249,9 @@ export const DEMARCHE = {
             texte: `${this.voix} % des voix. C’est après le résultat que tout commence : que décide le syndicat ?\n\nRémi : « ${REFRAIN}. »`,
             sousTexte: BOUCLE,
             choix: [
-                { id: 'syndicalisation', label: 'Un plan de syndicalisation : transformer des voix en cartes', detail: 'Les cartes d’aujourd’hui sont les luttes et les élections de demain.' },
-                { id: 'action', label: 'Un plan d’action pour gagner le cahier', detail: 'Se mobiliser sur ce qu’on a porté : c’est là aussi que des collègues rejoignent.' },
-                { id: 'parrainage', label: 'Parrainer une entreprise voisine', detail: 'Être fort chez soi ne suffit pas.' },
+                { id: 'syndicalisation', bon: true, label: 'Un plan de syndicalisation : transformer des voix en cartes', detail: 'Les cartes d’aujourd’hui sont les luttes et les élections de demain.' },
+                { id: 'action', bon: true, label: 'Un plan d’action pour gagner le cahier', detail: 'Se mobiliser sur ce qu’on a porté : c’est là aussi que des collègues rejoignent.' },
+                { id: 'parrainage', bon: true, label: 'Parrainer une entreprise voisine', detail: 'Être fort chez soi ne suffit pas.' },
                 { id: 'rien', label: 'Tout le monde est fatigué : on verra plus tard' }
             ],
             suite: ([c]) => {

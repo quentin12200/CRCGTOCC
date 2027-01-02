@@ -631,10 +631,11 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 #f-scene .replique.passee { font-size: 0.82rem; opacity: 0.6; }
 #f-scene .replique.vive { font-size: 1.06rem; font-weight: 600; animation: arrive 0.3s ease; }
 #f-scene .replique.eux.narration { align-self: stretch; max-width: none; background: rgba(255, 255, 255, 0.08); color: var(--texte); border-radius: 10px; font-weight: 500; text-align: center; }
-#f-scene button.mot { font: inherit; color: #a3101a; background: rgba(227, 18, 31, 0.1); border: 0; border-bottom: 2px dashed #c4121c; border-radius: 4px; padding: 1px 3px; min-width: 0; min-height: 0; cursor: pointer; }
-#f-scene button.mot.pris { background: #ffd54a; border-bottom-style: solid; }
+#f-scene button.mot, #f-texte button.mot { font: inherit; color: #a3101a; background: rgba(227, 18, 31, 0.1); border: 0; border-bottom: 2px dashed #c4121c; border-radius: 4px; padding: 1px 3px; min-width: 0; min-height: 0; cursor: pointer; }
+#f-scene button.mot.pris, #f-texte button.mot.pris { background: #ffd54a; border-bottom-style: solid; }
 #f-scene .astuce { margin: 5px 0 0; font-size: 0.74rem; color: var(--doux); }
 #fenetre.scene #f-choix button[hidden] { display: none; }
+#f-texte .indice { display: block; margin-top: 8px; opacity: 0.7; font-size: 0.82rem; }
 #f-choix button.revele { border-color: var(--jaune); background: rgba(255, 213, 74, 0.14); animation: arrive 0.25s ease; }
 #f-choix button.partir { background: none; color: var(--doux); font-size: 0.85rem; }
 #fenetre.scene #f-choix { gap: 6px; }

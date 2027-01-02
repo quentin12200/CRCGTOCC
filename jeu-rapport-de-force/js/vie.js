@@ -17,12 +17,13 @@ export const VIE = {
     a_tract() {
         const remontes = Object.entries(this.entendus).sort((a, b) => b[1] - a[1]);
         const nom = (id) => REVENDICATIONS.find((r) => r.id === id).nom;
+        const attendu = (remontes.find(([id]) => id !== this.dernierTract) || remontes[0])?.[0];
         return {
             genre: 'action',
             titre: 'Tractage : sur quel sujet ?',
             texte: (this.riposte ? 'Après la réunion du chef, on repart au contact. ' : '') + remontes.length ? 'Voici ce que font remonter les salarié·es que tu as écouté·es.' : 'Personne n’a encore été écouté. Va voir les collègues : le sujet du tract vient d’eux.',
             choix: remontes.map(([id, n]) => ({
-                id, label: `${nom(id)} · remonté ${n} fois`,
+                id, bon: id === attendu, label: `${nom(id)} · remonté ${n} fois`,
                 detail: `${(this.remontees[id] || []).slice(-3).join(', ')}${id === this.dernierTract ? ' · déjà le sujet du dernier tract' : ''}`
             })).concat(
                 { id: 'general', label: 'Un tract général sur la CGT', detail: 'Sans partir de ce que vivent les gens, il accroche moins.' },
@@ -280,7 +281,7 @@ export const VIE = {
             texte: 'La demande vient de la salle : une section, c’est un début. Un syndicat a ses statuts, son bureau, sa trésorerie, et il peut agir en justice. C’est aux syndiqué·es d’en décider.',
             sousTexte: 'Le syndicat est l’organisation de base de la CGT : les syndiqué·es sont auteurs, acteurs et décideurs de leurs orientations, revendications, responsabilités et moyens.',
             choix: [
-                { id: 'consulter', label: 'Voir avec l’union départementale et la fédération, et écrire les statuts à plusieurs' },
+                { id: 'consulter', bon: true, label: 'Voir avec l’union départementale et la fédération, et écrire les statuts à plusieurs' },
                 { id: 'seul', label: 'Écrire les statuts seul ce soir, pour aller plus vite' },
                 { id: 'non', label: 'Pas encore' }
             ],
@@ -293,7 +294,7 @@ export const VIE = {
                 return {
                     genre: 'action', titre: 'Les syndiqué·es ne s’y retrouvent pas',
                     texte: '« Des statuts écrits sans nous ? Ce serait le syndicat d’une seule personne, pas le nôtre. »',
-                    choix: [{ id: 'consulter', label: 'Reprendre à plusieurs, avec l’union départementale et la fédération' }, { id: 'non', label: 'Laisser pour l’instant' }],
+                    choix: [{ id: 'consulter', bon: true, label: 'Reprendre à plusieurs, avec l’union départementale et la fédération' }, { id: 'non', label: 'Laisser pour l’instant' }],
                     suite: ([d]) => d === 'consulter' ? this.assembleeConstitutive() : null
                 };
             }
@@ -306,7 +307,7 @@ export const VIE = {
             titre: 'L’assemblée constitutive',
             texte: 'L’union départementale confirme qu’aucun syndicat CGT n’existe chez Korvane. Le projet de statuts prévoit l’affiliation à la fédération de la métallurgie (FTM-CGT), à l’union locale et à l’union départementale.',
             choix: [
-                { id: 'ag', label: 'Débattre des statuts, les amender, puis voter' },
+                { id: 'ag', bon: true, label: 'Débattre des statuts, les amender, puis voter' },
                 { id: 'lire', label: 'Les lire d’une traite et demander d’approuver' }
             ],
             suite: ([c]) => {
@@ -316,7 +317,7 @@ export const VIE = {
                     return {
                         genre: 'action', titre: 'L’assemblée dit non', vote,
                         texte: 'On n’adopte pas ce qu’on n’a pas pu discuter.',
-                        choix: [{ id: 'ag', label: 'Ouvrir le débat et revoter' }],
+                        choix: [{ id: 'ag', bon: true, label: 'Ouvrir le débat et revoter' }],
                         suite: () => this.electionBureau(this.voterSyndiques(0.95))
                     };
                 }
@@ -332,7 +333,7 @@ export const VIE = {
             vote,
             texte: 'Il faut maintenant au moins un·e secrétaire général·e et un·e responsable de la politique financière.',
             choix: [
-                { id: 'candidats', label: 'Appeler les candidatures, puis faire voter' },
+                { id: 'candidats', bon: true, label: 'Appeler les candidatures, puis faire voter' },
                 { id: 'designer', label: 'Désigner toi-même deux personnes de confiance' }
             ],
             suite: ([c]) => {
@@ -420,7 +421,7 @@ export const VIE = {
             titre: `${z.nom} : « On veut notre section »`,
             texte: `${this.nombreZone(id)} syndiqué·es du service le demandent. Une section regroupe les syndiqué·es d’un service, au plus près du travail.`,
             choix: [
-                { id: 'ag', label: 'Les réunir : elles et ils décident, et choisissent qui anime' },
+                { id: 'ag', bon: true, label: 'Les réunir : elles et ils décident, et choisissent qui anime' },
                 { id: 'nommer', label: 'Le bureau nomme un responsable' },
                 { id: 'non', label: 'Pas encore' }
             ],
@@ -433,7 +434,7 @@ export const VIE = {
                 return {
                     genre: 'action', titre: 'La proposition tombe à plat',
                     texte: '« Personne ne nous a demandé notre avis. »',
-                    choix: [{ id: 'ag', label: 'Réunir le service et le laisser décider' }, { id: 'non', label: 'Laisser pour l’instant' }],
+                    choix: [{ id: 'ag', bon: true, label: 'Réunir le service et le laisser décider' }, { id: 'non', label: 'Laisser pour l’instant' }],
                     suite: ([d]) => d === 'ag' ? creer() : null
                 };
             }
@@ -453,7 +454,7 @@ export const VIE = {
             texte: 'Des camarades sont venus avec des propositions.',
             lignes: idees.map((p) => ({ nom: `${p.auteur} (${ZONES.find((z) => z.id === p.zone).court})`, texte: `${p.titre}. ${p.pitch}` })),
             choix: [
-                { id: 'debat', label: 'Chacun·e présente la sienne, on débat, puis on vote' },
+                { id: 'debat', bon: true, label: 'Chacun·e présente la sienne, on débat, puis on vote' },
                 { id: 'annoncer', label: 'Annoncer ce que le bureau a déjà choisi' }
             ],
             suite: ([c]) => {
@@ -489,7 +490,7 @@ export const VIE = {
             vote,
             texte: 'La décision est prise. Qui s’en charge ?',
             choix: [
-                { id: 'volontaires', label: `${p.auteur}, avec des volontaires, et un point à la prochaine assemblée` },
+                { id: 'volontaires', bon: true, label: `${p.auteur}, avec des volontaires, et un point à la prochaine assemblée` },
                 { id: 'remi', label: '« Laissez, je m’en occupe. »' }
             ],
             suite: ([c]) => {
@@ -500,7 +501,7 @@ export const VIE = {
                 return {
                     genre: 'action', titre: 'Tu ne peux pas tout porter',
                     texte: `Une semaine passe, rien n’a avancé. ${p.auteur} : « C’était notre idée. Laisse-nous faire. »`,
-                    choix: [{ id: 'volontaires', label: 'Leur passer la main' }],
+                    choix: [{ id: 'volontaires', bon: true, label: 'Leur passer la main' }],
                     suite: faire
                 };
             }
@@ -740,7 +741,7 @@ export const VIE = {
             texte: `Devant tout le monde, à son poste : « C’est la dernière fois. Et si ça ne te plaît pas, la porte est là. » ${p.nom} ne répond pas.${p.adherent ? `\n\n${p.nom} a sa carte à la CGT. Ce n’est sans doute pas un hasard.` : ''}`,
             sousTexte: 'On ne laisse personne seul.',
             choix: [
-                { id: 'bloc', label: 'Faire bloc : prévenir les syndiqué·es et y aller ensemble', detail: `${this.adherents} syndiqué·es à prévenir.` },
+                { id: 'bloc', bon: true, label: 'Faire bloc : prévenir les syndiqué·es et y aller ensemble', detail: `${this.adherents} syndiqué·es à prévenir.` },
                 { id: 'laisser', label: 'Ne pas s’en mêler' }
             ],
             suite: ([c]) => c === 'bloc' ? this.a_bloc() : this.abandonner()
@@ -775,11 +776,12 @@ export const VIE = {
             titre: 'Face au chef',
             texte: `Vous êtes ${Math.max(1, Math.min(this.adherents, this.interne + 1))} autour de ${p.nom}. Le chef s’interrompt. Que fait-on ?`,
             choix: [
-                { id: 'calme', label: 'Rester ensemble, calmement : « Vous lui parlez devant nous »', detail: 'Le nombre fait le travail.' },
-                { id: 'ecrit', label: this.faits.elus ? 'Noter les faits et faire exercer le droit d’alerte par les élu·es' : 'Noter les faits, avec les témoins, pour les écrire à la direction', detail: 'Ce qui est écrit ne s’oublie pas.' },
+                { id: 'calme', bon: true, label: 'Rester ensemble, calmement : « Vous lui parlez devant nous »', detail: 'Le nombre fait le travail.' },
+                { id: 'ecrit', bon: true, label: this.faits.elus ? 'Noter les faits et faire exercer le droit d’alerte par les élu·es' : 'Noter les faits, avec les témoins, pour les écrire à la direction', detail: 'Ce qui est écrit ne s’oublie pas.' },
                 { id: 'insulte', label: 'Lui dire ses quatre vérités, en criant', detail: 'Il n’attend que ça.' }
             ],
-            suite: ([c]) => c === 'insulte' ? this.issueBloc(c) : this.repliqueChef(c)
+            // Le chef répond : la conversation se joue face à lui
+            suite: ([c]) => c === 'insulte' ? this.issueBloc(c) : faceAFace(this.repliqueChef(c), CHEF, 0)
         };
     },
 
@@ -792,10 +794,10 @@ export const VIE = {
             choix: this.melanger([
                 { id: 'rester', bon: true, label: `« Nous repartirons quand ${p.nom} aura eu sa réponse. »` },
                 { id: 'droit', bon: true, label: '« La santé de chacun·e, c’est votre obligation. Et c’est l’affaire de tous. »' },
-                { id: 'partir', label: '« Bon… on y retourne. »' }
+                { id: 'ceder', label: '« Bon… on y retourne. »' }
             ]),
             suite: ([c]) => {
-                if (c !== 'partir') return this.issueBloc(premier);
+                if (c !== 'ceder') return this.issueBloc(premier);
                 this.incident = null;
                 this.changer({ confiance: -4, pression: 2 });
                 return this.info('Le bloc se défait', `${p.nom} se retrouve à nouveau face au chef. Il fallait tenir encore un instant.`);
@@ -1159,7 +1161,7 @@ export const VIE = {
             titre: 'Rendre compte à l’UL et à l’UD',
             texte: 'La lutte de Korvane concerne toute la ville. Comment la raconter aux autres syndicats ?',
             choix: [
-                { id: 'collectif', label: 'Y aller à plusieurs, avec un bilan discuté entre syndiqué·es', detail: 'Les faits, ce qu’on a gagné, ce qui manque, ce qu’on demande.' },
+                { id: 'collectif', bon: true, label: 'Y aller à plusieurs, avec un bilan discuté entre syndiqué·es', detail: 'Les faits, ce qu’on a gagné, ce qui manque, ce qu’on demande.' },
                 { id: 'mot', label: 'Envoyer un message rapide', detail: 'Mieux que rien.' },
                 { id: 'non', label: 'Plus tard' }
             ],

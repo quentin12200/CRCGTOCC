@@ -1,7 +1,8 @@
 // Interface : jauges, objectifs, fenêtres de dialogue et de vote, réglages.
 
 import { bonne, bravo } from './bravo.js';
-import { dessinerScene } from './portraits.js';
+import { aiderFiche } from './aide.js';
+import { dessinerScene, paroles } from './portraits.js';
 import { accorder, habiller } from './roles.js';
 import { ORGANISATION, REPERES, PRINCIPES, EFFECTIF } from './donnees.js';
 import { reglages, memoriser } from './reglages.js';
@@ -282,7 +283,7 @@ export class Interface {
     }
 
     afficher() {
-        const f = habiller(this.fiche, this.dire);
+        const f = aiderFiche(habiller(this.fiche, this.dire), bonne);
         const voile = $('fenetre');
         voile.hidden = false;
         voile.classList.toggle('centre', ['histoire', 'niveau', 'nego', 'fin', 'plan', 'bilan', 'congres'].includes(f.genre) || !!f.multiple || !!f.menu);
@@ -297,7 +298,7 @@ export class Interface {
             li.classList.toggle('actif', i + 1 === f.etape);
             li.classList.toggle('fait', i + 1 < f.etape);
         });
-        $('f-texte').textContent = f.texte || '';
+        this.ecrireTexte(f);
         this.afficherScene(f, voile);
         $('f-sous').textContent = f.sousTexte || '';
 
@@ -382,6 +383,24 @@ export class Interface {
         cible?.focus({ preventScroll: true });
     }
 
+    // Le passage souligné a été touché : la réponse qui y répond apparaît et s’éclaire
+    eclairer(id) {
+        const b = $('f-choix').querySelector(`button[data-id="${id}"]`);
+        if (!b) return;
+        b.hidden = false;
+        b.classList.add('revele');
+        b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    // Le texte d’une fenêtre sans paroles en scène porte lui aussi son passage à toucher
+    ecrireTexte(f) {
+        const cible = $('f-texte');
+        cible.replaceChildren();
+        if (!f.eclaire) { cible.textContent = f.texte || ''; return; }
+        paroles(cible, f.texte, { aide: f.eclaire }, (id) => this.eclairer(id));
+        cible.append(el('small', 'indice', 'Touche le passage souligné : la réponse qui y répond s’éclaire.'));
+    }
+
     afficherScene(f, voile) {
         const zone = $('f-scene');
         zone.hidden = !f.scene;
@@ -390,13 +409,7 @@ export class Interface {
         if (!f.scene) { zone.replaceChildren(); this.humeurVue = null; return; }
         dessinerScene(zone, f.scene, {
             avant: this.humeurVue,
-            surMot: (id) => {
-                const b = $('f-choix').querySelector(`button[data-id="${id}"]`);
-                if (!b) return;
-                b.hidden = false;
-                b.classList.add('revele');
-                b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }
+            surMot: (id) => this.eclairer(id)
         });
         this.humeurVue = { qui: f.scene.qui, humeur: f.scene.humeur };
     }

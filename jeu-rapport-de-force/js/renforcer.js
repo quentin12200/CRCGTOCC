@@ -243,7 +243,7 @@ export const RENFORT = {
     renfort_oser() {
         return this.situationRenfort('Oser proposer la carte',
             'À la pause, un·e camarade soupire : « Les gens ne veulent plus se syndiquer. C’est l’époque, on n’y peut rien. »', [
-                { id: 'nous', label: '« Peut-être. Mais nous, à qui a-t-on vraiment proposé la carte ce mois-ci ? »' },
+                { id: 'nous', bon: true, label: '« Peut-être. Mais nous, à qui a-t-on vraiment proposé la carte ce mois-ci ? »' },
                 { id: 'attendre', label: '« Tu as raison. Attendons un meilleur moment. »' },
                 { id: 'tract', label: '« Faisons un tract qui explique pourquoi c’est important. »' }
             ], (c) => {
@@ -251,7 +251,7 @@ export const RENFORT = {
                 if (c === 'tract') return this.rateRenfort('Un tract ne demande rien', 'Il est lu, parfois. Mais aucun tract ne regarde quelqu’un dans les yeux pour lui proposer d’en être.', { confiance: -1 });
                 return this.situationRenfort('Oser proposer la carte',
                     'Silence. Une collègue qui écoutait : « Moi ? On ne me l’a jamais proposé. »', [
-                        { id: 'proposer', label: 'Lui proposer maintenant, et répondre à ses questions' },
+                        { id: 'proposer', bon: true, label: 'Lui proposer maintenant, et répondre à ses questions' },
                         { id: 'brochure', label: 'Lui laisser une brochure, elle verra' }
                     ], (d) => {
                         if (d === 'brochure') return this.rateRenfort('Elle range la brochure', 'Elle attendait qu’on lui parle. On lui a donné du papier.', { confiance: -2 });
@@ -279,7 +279,7 @@ export const RENFORT = {
         const rate = (titre, texte, effets) => this.rateRenfort(titre, texte, effets);
         return this.situationRenfort('Les nouvelles cartes',
             'Les nouveaux et les nouvelles ont leur carte. « Et maintenant, on fait quoi ? »', [
-                { id: 'accueil', label: 'Les accueillir : une réunion, une formation, une place pour chacun·e' },
+                { id: 'accueil', bon: true, label: 'Les accueillir : une réunion, une formation, une place pour chacun·e' },
                 { id: 'caisse', label: 'Noter la cotisation : on les reverra à la prochaine assemblée' },
                 { id: 'charger', label: 'Leur confier tout de suite tous les tracts à distribuer' }
             ], (c) => {
@@ -289,7 +289,7 @@ export const RENFORT = {
                 }
                 return this.situationRenfort('La carte pas reprise',
                     'Un·e camarade parti·e en retraite n’a pas repris sa carte cette année. Que fais-tu ?', [
-                        { id: 'voir', label: 'Passer prendre un café et demander ce qui a manqué' },
+                        { id: 'voir', bon: true, label: 'Passer prendre un café et demander ce qui a manqué' },
                         { id: 'rappel', label: 'Envoyer un rappel de cotisation' },
                         { id: 'oublier', label: 'Tant pis, on en fera d’autres' }
                     ], (d) => {
@@ -310,7 +310,7 @@ export const RENFORT = {
     renfort_projet() {
         return this.situationRenfort('Un projet qui dure',
             'La dynamique est là. Sans plan, elle retombera. Que proposes-tu ?', [
-                { id: 'plan', label: 'En assemblée : un objectif, les services visés, qui fait quoi, et un·e camarade qui suit' },
+                { id: 'plan', bon: true, label: 'En assemblée : un objectif, les services visés, qui fait quoi, et un·e camarade qui suit' },
                 { id: 'seul', label: 'Tu t’en charges, ça ira plus vite' },
                 { id: 'enorme', label: 'Annoncer qu’on double les cartes avant la fin du mois' }
             ], (c) => {
@@ -330,7 +330,7 @@ export const RENFORT = {
     renfort_projet_fin() {
         if (this.renfort.etape !== 4 || !this.renfort.pret) return null;
         return this.situationRenfort('Le point d’étape', 'Objectif atteint. Que fais-tu de ce résultat ?', [
-            { id: 'tous', label: 'Le faire connaître : aux syndiqué·es, aux salarié·es, à l’union locale' },
+            { id: 'tous', bon: true, label: 'Le faire connaître : aux syndiqué·es, aux salarié·es, à l’union locale' },
             { id: 'bureau', label: 'Le garder pour le bureau' }
         ], (c) => {
             if (c === 'bureau') return this.rateRenfort('Personne n’en sait rien', 'Celles et ceux qui ont fait le travail ne voient pas ce qu’il a donné. Ça ne donne pas envie de recommencer.', { confiance: -2 });

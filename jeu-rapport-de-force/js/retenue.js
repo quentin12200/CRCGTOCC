@@ -23,8 +23,8 @@ export const RETENUE = {
             texte: 'Sur les fiches de paie, le temps passé à l’assemblée a disparu. « Vous n’étiez pas à votre poste. » Dans les ateliers, ça grogne.',
             sousTexte: `Syndiqué·es : ${this.adherents}`,
             choix: [
-                { id: 'bureau', label: 'On va tous dans le bureau du patron', detail: 'Demander ensemble le paiement des heures.', bloque: assez ? null : `Pas encore assez nombreux (${this.adherents}/${SEUIL_SYNDICAT} syndiqué·es)` },
-                { id: 'cahier', label: 'Mettre le remboursement au cahier revendicatif', detail: 'Il sera réclamé avec le reste.' }
+                { id: 'bureau', bon: assez, label: 'On va tous dans le bureau du patron', detail: 'Demander ensemble le paiement des heures.', bloque: assez ? null : `Pas encore assez nombreux (${this.adherents}/${SEUIL_SYNDICAT} syndiqué·es)` },
+                { id: 'cahier', bon: !assez, label: 'Mettre le remboursement au cahier revendicatif', detail: 'Il sera réclamé avec le reste.' }
             ],
             suite: ([c]) => {
                 if (r.regle) return null;
