@@ -25,6 +25,12 @@ await new Promise((ok) => serveur.once('listening', ok));
 
 const navigateur = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await (await navigateur.newContext({ ...devices['iPhone 13'] })).newPage();
+// La 3D est rangée dans les réglages, sous « La 3D »
+async function changerDeVue(p) {
+    await p.tap('#b-reglages');
+    if (!await p.isVisible('#b-vue')) await p.tap('#r-3d summary');
+    await p.tap('#b-vue');
+}
 const erreurs = [];
 page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); 
     // Les avertissements du jeu (un chargement abandonné, par exemple) aident à comprendre un échec
@@ -161,9 +167,9 @@ try {
         if (mesure.couverts || !mesure.dernierEntier || mesure.dessus || mesure.petits || mesure.genes) throw new Error(`écran ${taille.width}×${taille.height} : ${JSON.stringify(mesure)}`);
     }
     await page.setViewportSize(ecran);
-    // La suite se joue en 3D, qui reste sur son bouton
-    await page.tap('#b-vue');
-    if (await enPlan()) throw new Error('le bouton 3D ne change pas de vue');
+    // La suite se joue en 3D, rangée dans les réglages
+    await changerDeVue(page);
+    if (await enPlan()) throw new Error('la 3D des réglages ne change pas de vue');
     // Sans message à l’écran, rien ne pousse le refrain : il reste au-dessus de la tête de Rémi
     await page.evaluate(() => window.__jeu.partie.refrain());
     await page.waitForFunction(() => {
@@ -371,7 +377,8 @@ try {
     await page.evaluate(() => localStorage.removeItem('rapport-de-force-ul'));
     await page.reload();
     await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
-    await page.tap('#b-vue-accueil');
+    // La partie précédente était en 3D : on repasse en vue plan avant d’entrer
+    await page.evaluate(() => document.getElementById('b-vue').click());
     await page.tap('#b-commencer');
     await page.waitForTimeout(800);
     await passer();
@@ -415,9 +422,9 @@ try {
     if (await titreFiche() !== 'Énergie') throw new Error('carte : au clavier, la fiche ne s’ouvre pas');
     await toucher('ok');
     // La 3D reste là, avec les mêmes demandes, et on revient à la carte
-    await page.tap('#b-vue');
-    if (await surCarte() || !await page.isVisible('#manche')) throw new Error('union locale : le bouton 3D ne rend pas le local');
-    await page.tap('#b-vue');
+    await changerDeVue(page);
+    if (await surCarte() || !await page.isVisible('#manche')) throw new Error('union locale : la 3D des réglages ne rend pas le local');
+    await changerDeVue(page);
     if (!await surCarte()) throw new Error('union locale : on ne revient pas à la carte');
     // Toucher un lieu qui appelle ouvre sa demande ; à plusieurs, on choisit laquelle
     const repondre = async (bouton) => {
