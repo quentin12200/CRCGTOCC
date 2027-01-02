@@ -1,5 +1,8 @@
-// Ambiance sonore entièrement fabriquée par le navigateur : aucun fichier audio.
+// Ambiance sonore et musique entièrement fabriquées par le navigateur : aucun fichier audio.
 // Le contexte audio ne peut démarrer qu’après un geste du joueur.
+
+import { Musique } from './musique.js';
+import { reglages } from './reglages.js';
 
 export class Son {
     constructor(actif = true) {
@@ -53,6 +56,14 @@ export class Son {
         this.boucle('highpass', 3800, 0.5, 0.008, this.atelier);
         this.boucle('lowpass', 1500, 0.4, 0.38, this.pluie);
         this.boucle('highpass', 5000, 0.4, 0.045, this.pluie);
+
+        // La musique suit la pause, le bouton du son et sa case dans les réglages
+        const fond = bus();
+        const musique = new Musique(ctx, fond, bruit);
+        setInterval(() => {
+            fond.gain.value = reglages.musique ? 0.5 : 0;
+            if (reglages.musique && ctx.state === 'running') musique.programmer(ctx.currentTime + 0.3);
+        }, 100);
     }
 
     source(debut, duree) {

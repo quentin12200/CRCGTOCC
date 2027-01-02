@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - run: node regles.mjs && node union.mjs && node perso.mjs && node alerte.mjs && node bonhomme.mjs && node activite.mjs && node decor.mjs && node fond.mjs && node retenue.mjs && node adresse-google.mjs && node rendez-vous.mjs && node parking.mjs && node reflets.mjs && node compteur.mjs && node sites.mjs && node tournee.mjs
+      - run: node regles.mjs && node union.mjs && node perso.mjs && node alerte.mjs && node bonhomme.mjs && node activite.mjs && node decor.mjs && node fond.mjs && node retenue.mjs && node adresse-google.mjs && node rendez-vous.mjs && node parking.mjs && node reflets.mjs && node compteur.mjs && node sites.mjs && node tournee.mjs && node musique.mjs
         working-directory: tests/jeu-rapport-de-force
 
   navigateur:
