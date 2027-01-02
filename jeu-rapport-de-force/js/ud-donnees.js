@@ -1,6 +1,8 @@
 // L’union départementale de la Vallonne : le territoire et les demandes du mois.
 // Tout est fictif : le département, les villes, les personnes.
 
+import { BUREAUX_UD } from './bureaux-donnees.js';
+
 // Les unions locales. autonomie : 0 fragile, 1 tient mais a besoin d’aide, 2 et plus : tient debout
 const UNIONS_LOCALES = [
     { id: 'valmerande', nom: 'UL de Valmerande', adherents: 452, autonomie: 1 },
@@ -266,6 +268,9 @@ const DEMANDES = [
         report: { rapport: -2, suite: 'Le congrès se prépare à la dernière minute.' }
     }
 ];
+
+// Et ce qui se décide dans les bureaux de l’union départementale
+DEMANDES.push(...BUREAUX_UD);
 
 export const SCENARIO_UD = {
     vue: 'ud', sigle: 'UD', syndicats: UNIONS_LOCALES, entreprises: MANQUES, demandes: DEMANDES, intro: INTRO,

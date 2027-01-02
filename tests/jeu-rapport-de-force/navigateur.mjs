@@ -426,6 +426,50 @@ try {
     if (await surCarte() || !await page.isVisible('#manche')) throw new Error('union locale : la 3D des réglages ne rend pas le local');
     await changerDeVue(page);
     if (!await surCarte()) throw new Error('union locale : on ne revient pas à la carte');
+    // Le bâtiment de l’union s’ouvre : le local vu de dessus, avec ses bureaux
+    const auLocal = () => page.evaluate(() => !document.getElementById('vue-plan').hidden && document.getElementById('carte-territoire').hidden);
+    const deuxImages = () => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    const entrerAuLocal = async () => {
+        await page.tap('[data-lieu="maison"]');
+        await page.waitForTimeout(600);
+        if (!await auLocal() || !await page.isVisible('#b-plan')) throw new Error('local : le bâtiment de l’union ne s’ouvre pas');
+    };
+    const sortirDuLocal = async () => {
+        await page.tap('#b-plan');
+        await page.waitForTimeout(600);
+        if (await auLocal()) throw new Error('local : on ne revient pas à la carte');
+    };
+    // On se place près de la personne, puis le grand bouton ouvre la conversation
+    const allerVoir = async (nom) => {
+        await page.evaluate((n) => window.__jeu.local.aller(n), nom);
+        await deuxImages();
+        await page.waitForFunction(() => !window.__jeu.ui.fiche && !document.querySelector('#b-agir').hidden, null, { timeout: 30000 });
+        await page.tap('#b-agir');
+        await page.waitForSelector('#f-choix button', { timeout: 30000 });
+    };
+    await entrerAuLocal();
+    await capture('local-ul');
+    // Toucher quelqu’un y conduit : qui n’a rien à dire le dit, qui attend ouvre la conversation
+    await page.evaluate(() => window.__jeu.local.aller('porte'));
+    await page.waitForTimeout(1500);
+    const cible = await page.evaluate(() => window.__jeu.local.appellent());
+    if (!cible.includes('Martine') || !cible.includes('Alain') || cible.includes('Josiane')) throw new Error(`local : ${cible}`);
+    const toucherQui = async (nom) => {
+        const p = await page.evaluate((n) => window.__jeu.local.ecran(n), nom);
+        if (!p || p.x < 0 || p.x > ecran.width || p.y < 0 || p.y > ecran.height) throw new Error(`local : ${nom} ne se voit pas`);
+        await page.touchscreen.tap(p.x, p.y);
+    };
+    await toucherQui('Josiane');
+    await page.waitForFunction(() => document.getElementById('messages').textContent.includes('Rien de neuf'), null, { timeout: 60000 });
+    await toucherQui('Alain');
+    await page.waitForFunction(() => window.__jeu.ui.fiche?.titre.startsWith('Alain'), null, { timeout: 60000 });
+    await passer();
+    await allerVoir('Martine');
+    await page.waitForTimeout(600);
+    if (!await page.isVisible('#f-scene svg') || !(await page.textContent('#f-titre')).includes('Martine')) throw new Error(`local : pas de conversation face à face (${await page.textContent('#f-titre')})`);
+    await capture('local-conversation');
+    await passer();
+    await sortirDuLocal();
     // Toucher un lieu qui appelle ouvre sa demande ; à plusieurs, on choisit laquelle
     const repondre = async (bouton) => {
         await page.tap(bouton);
@@ -442,6 +486,16 @@ try {
         if (!appellent.length) throw new Error(`carte, semaine ${semaine} : personne n’appelle`);
         for (const lieu of appellent) {
             if (!await page.locator(`[data-lieu="${lieu}"].appelle`).count()) continue;
+            if (lieu === 'maison') {
+                await entrerAuLocal();
+                for (const nom of await page.evaluate(() => window.__jeu.local.appellent())) {
+                    if (!await page.evaluate((n) => window.__jeu.local.appellent().includes(n), nom)) continue;
+                    await allerVoir(nom);
+                    await passer();
+                }
+                await sortirDuLocal();
+                continue;
+            }
             await repondre(`[data-lieu="${lieu}"]`);
             await passer();
         }
@@ -464,6 +518,11 @@ try {
     const premier = await page.evaluate(() => window.__jeu.union.demandes()[0].qui);
     if (!await surCarte()) throw new Error('union départementale : la 2D choisie ne montre pas la carte');
     await verifierCarte('carte-ud', 10);
+    await entrerAuLocal();
+    const bureauxUD = await page.evaluate(() => window.__jeu.local.appellent());
+    if (!bureauxUD.includes('Christine') || !bureauxUD.includes('Bruno')) throw new Error(`union départementale, local : ${bureauxUD}`);
+    await capture('local-ud');
+    await sortirDuLocal();
     await repondre(`#carte-territoire [aria-label*="${premier}"]`);
     await toucher('accompagner');
     if (await page.evaluate(() => window.__jeu.union.libres) !== 1) throw new Error('union départementale : la demande n’est pas prise en compte');
@@ -476,6 +535,14 @@ try {
     if (await page.evaluate(() => window.__jeu.union.semaine) !== 2) throw new Error('union départementale : le mois ne passe pas');
     if (await page.evaluate(() => localStorage.getItem('rapport-de-force-ul')) !== enregistreUL) throw new Error('union départementale : la sauvegarde de l’union locale a été touchée');
     console.log('✔ l’union départementale se joue et garde sa propre partie');
+    // « Reprendre » retrouve bien la partie du département, avec ses règles
+    await page.reload();
+    await page.waitForFunction(() => window.jeuPret, null, { timeout: 240000 });
+    await page.tap('#b-continuer');
+    await page.waitForTimeout(800);
+    const reprise = await page.evaluate(() => `${window.__jeu.union.scenario.vue} ${window.__jeu.union.semaine}`);
+    if (reprise !== 'ud 2' || await page.isVisible('#accueil')) throw new Error(`union départementale : la partie ne se reprend pas (${reprise})`);
+    console.log('✔ l’union départementale se reprend');
     if (await page.evaluate(() => localStorage.getItem('rapport-de-force-partie')) !== korvane) throw new Error('l’union locale a touché la partie de Korvane');
     console.log('✔ l’union locale se reprend, sans toucher à la partie de Korvane');
     // Choisir son rôle : sur un appareil neuf, et un petit écran

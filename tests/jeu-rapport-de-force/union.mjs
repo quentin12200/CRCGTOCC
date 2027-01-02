@@ -145,4 +145,60 @@ const croise = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y
 verifier(posees.every((a, i) => a.x0 >= 0 && a.x1 <= 320 && a.y0 >= 0 && a.y1 <= 380 && !croise(a, boutons[0]) && !posees.some((b, k) => k !== i && croise(a, b))), 'carte : sur un petit écran, aucun lieu n’en cache un autre ni ne passe sous les boutons');
 verifier(disposer([{ x: 10, y: 10, l: 50, h: 50 }, { x: 20, y: 20, l: 50, h: 50 }], { x0: 0, y0: 0, x1: 60, y1: 60 }).map((p) => p.libre).join() === 'true,false', 'carte : quand la place manque, on le sait');
 
+// ---------- Les bureaux du local : on parle, on décide, et ça compte ----------
+{
+    const { LOCAUX, piecesDe } = await import('../../jeu-rapport-de-force/js/locaux-donnees.js');
+    const { chercherChemin } = await import('../../jeu-rapport-de-force/js/chemin.js');
+    const { libreDans } = await import('../../jeu-rapport-de-force/js/sites-donnees.js');
+    const { SORTES } = await import('../../jeu-rapport-de-force/js/decor.js');
+    const pieces = (v) => LOCAUX[v].zones.map((z) => z.id).join();
+    verifier(pieces('ul') === 'sg,tresorier,formation,ce,accueil', `UL : ses pièces (${pieces('ul')})`);
+    verifier(pieces('ud') === 'sg,tresorier,secretariat,formation,ce,accueil', `UD : ses pièces, avec le secrétariat (${pieces('ud')})`);
+    for (const [v, sc] of [['ul', SCENARIO_UL], ['ud', SCENARIO_UD]]) {
+        const lieu = LOCAUX[v], libre = libreDans(lieu);
+        const inconnus = lieu.objets.filter((o) => !SORTES.includes(o.quoi)).map((o) => o.quoi);
+        const perdus = [...lieu.zones.map((z) => [z.nom, z.point]), ...Object.entries(lieu.places)].filter(([, but]) => {
+            const fin = chercherChemin(lieu.arrivee, but, libre).at(-1);
+            return !libre(but.x, but.z) || !fin || Math.hypot(fin.x - but.x, fin.z - but.z) > 1.2;
+        }).map(([nom]) => nom);
+        verifier(libre(lieu.arrivee.x, lieu.arrivee.z) && !perdus.length && !inconnus.length, `${v} : depuis la porte, on rejoint chaque pièce et chaque personne ${perdus.join(', ')} ${inconnus.join()}`);
+
+        const sujets = sc.demandes.filter((d) => d.bureau);
+        const parPiece = lieu.zones.filter((z) => z.id !== 'accueil').map((z) => sujets.filter((d) => d.bureau === z.id).length);
+        verifier(parPiece.every((n) => n >= 2) && [1, 2, 3, 4].every((m) => sujets.filter((d) => d.semaine === m).length >= 2), `${v} : chaque bureau a deux sujets, et chaque période en apporte au moins deux (${parPiece.join()})`);
+        verifier(sujets.every((d) => lieu.places[d.qui] && d.temps.length === 3 && d.temps.every((t) => t.ligne && t.reponses.length === 3)), `${v} : trois temps, trois réponses, et chacun a sa place`);
+        verifier(new Set(sc.demandes.map((d) => d.id)).size === sc.demandes.length, `${v} : aucun sujet en double`);
+
+        const jouer3 = (u, id, quoi) => { let f = u.fiche(id); for (let i = 0; i < 3 && f.scene; i++) f = f.suite([quoi]); return f; };
+        const premier = sujets.find((d) => d.semaine === 1);
+        const bon = new Union(sc), avant = bon.rapport, libres = bon.libres;
+        const f = bon.fiche(premier.id);
+        verifier(f.scene && f.scene.nom === premier.qui && f.choix.length === 3, `${v} : la conversation se joue face à face`);
+        const envoi = jouer3(bon, premier.id, 'bon');
+        verifier(!bon.choix[premier.id] && envoi.choix.map((c) => c.id).join() === 'bien,moyen', `${v} : bien menée, c’est à toi de décider si un camarade s’en charge`);
+        const fin = envoi.suite(['bien']);
+        verifier(bon.choix[premier.id] === 'bien' && bon.libres === libres - 1 && bon.rapport === avant + 2 && !fin.scene, `${v} : avec un camarade, ça avance`);
+        const garde = new Union(sc);
+        jouer3(garde, premier.id, 'bon').suite(['moyen']);
+        verifier(garde.choix[premier.id] === 'moyen' && garde.libres === libres && garde.rapport === avant, `${v} : on peut garder ses camarades pour ailleurs`);
+        verifier(sujets.every((d) => d.choix[0].cout === 1 && !d.choix[0].aide && d.choix[0].rapport <= 2), `${v} : les bureaux ne donnent ni camarade en plus ni gros cadeau`);
+        const ancienne = Union.restaurer({ journal: [['clore']] }, sc), sans = new Union(sc);
+        sans.depuis = 99; sans.clore();
+        verifier(ancienne.rapport === sans.rapport && ancienne.demandes().some((d) => d.id.startsWith('b-')) && Union.restaurer(ancienne.exporter(), sc).rapport === sans.rapport, `${v} : une partie déjà commencée n’est pas pénalisée pour des bureaux qui n’existaient pas`);
+        const mauvais = new Union(sc);
+        jouer3(mauvais, premier.id, 'froid');
+        verifier(mauvais.choix[premier.id] === 'mal' && mauvais.rapport < avant, `${v} : mal mené, le rapport de force recule`);
+        const vide = new Union(sc);
+        vide.depenses = vide.disponibles;
+        const bloque = jouer3(vide, premier.id, 'bon');
+        verifier(bloque.choix[0].bloque && !bloque.choix[1].bloque, `${v} : plus personne de libre, rien ne se fait tout seul`);
+        const repris = Union.restaurer(JSON.parse(JSON.stringify(bon.exporter())), sc);
+        verifier(repris.rapport === bon.rapport && repris.libres === bon.libres, `${v} : la conversation se reprend à l’identique`);
+        const oublie = new Union(sc);
+        const bilan = oublie.clore();
+        verifier(bilan.lignes.some((l) => l.nom === premier.qui), `${v} : un bureau oublié se retrouve dans le bilan`);
+    }
+    verifier(piecesDe(LOCAUX.ul, { qui: 'Martine' }) === 'sg' && piecesDe(LOCAUX.ud, { qui: 'Christine' }) === 'secretariat', 'chacun est dans son bureau');
+}
+
 process.exit(fautes ? 1 : 0);

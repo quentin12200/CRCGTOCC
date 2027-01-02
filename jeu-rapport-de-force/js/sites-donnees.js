@@ -94,7 +94,8 @@ export const SITES = {
 
 // Peut-on se tenir là ? Dans le lieu, et à distance de tout ce qui est posé (sa voiture comprise)
 export function libreDans(lieu) {
-    const obstacles = [...lieu.objets, lieu.voiture];
-    return (x, z) => x > BORNES.x0 && x < BORNES.x1 && z > BORNES.z0 && z < BORNES.z1
+    const obstacles = lieu.voiture ? [...lieu.objets, lieu.voiture] : lieu.objets;
+    const { x0, x1, z0, z1 } = lieu.bornes || BORNES;
+    return (x, z) => x > x0 && x < x1 && z > z0 && z < z1
         && !obstacles.some((c) => x > c.x0 - RAYON && x < c.x1 + RAYON && z > c.z0 - RAYON && z < c.z1 + RAYON);
 }
