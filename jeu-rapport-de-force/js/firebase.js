@@ -1,4 +1,4 @@
-// La bibliothèque Firebase, chargée seulement quand on s'en sert : sans compte, le jeu ne contacte pas Google.
+// La bibliothèque Firebase, chargée seulement quand on s'en sert : sans compte, elle n'est pas chargée (voir compteur.js).
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 export const CONFIG = {
     apiKey: 'AIzaSyCFPpNMQ5iJldJmRZgPgA5RQ90vr8j4GbA',

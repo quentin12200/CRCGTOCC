@@ -1,7 +1,8 @@
-// Les parties lancées par chaque joueur·euse qui a un compte : combien, et dans quel mode.
+// Les parties lancées : par chaque joueur·euse qui a un compte, combien et dans quel mode ; les autres vont au compteur anonyme.
 // Rangé à part de la fiche (collection « activites ») : tant que les règles Firebase qui l'autorisent
 // ne sont pas publiées, seul ce compte-là manque, le reste du compte marche comme avant.
 import { ouvrirFirebase } from './firebase.js';
+import { compterSansCompte } from './compteur.js';
 
 export const DEJA = 'rapport-de-force-compte'; // « on s'est déjà connecté ici » (voir compte.js)
 export const dejaVenu = () => { try { return !!localStorage.getItem(DEJA); } catch { return false; } };
@@ -28,21 +29,28 @@ export function resumer(a) {
     };
 }
 
-// Une partie commence : on l'ajoute au compte. Sans compte sur cet appareil, Google n'est pas contacté
+// La partie va au compte. Faux s’il n’y en a pas sur cet appareil : Google n’est alors pas chargé
+async function noterAuCompte(mode, plan) {
+    if (!dejaVenu()) return false;
+    const { auth, base, firebase } = await ouvrirFirebase('jeu');
+    const moi = await new Promise((ok) => { const fin = auth.onAuthStateChanged((u) => { fin(); ok(u); }); });
+    if (!moi) return false;
+    // Pas de fiche : l'accord n'a pas été donné, rien n'est compté à son nom
+    if (!(await base.collection('joueurs').doc(moi.uid).get()).exists) return false;
+    await base.collection('activites').doc(moi.uid).set({
+        [mode]: firebase.firestore.FieldValue.increment(1),
+        dernier: mode,
+        vue: plan ? '2d' : '3d',
+        maj: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    return true;
+}
+
+// Une partie commence : au compte de la personne, sinon dans le total anonyme
 export async function noterPartie(mode, plan) {
-    if (!dejaVenu() || !MODES[mode]) return;
+    if (!MODES[mode]) return;
     try {
-        const { auth, base, firebase } = await ouvrirFirebase('jeu');
-        const moi = await new Promise((ok) => { const fin = auth.onAuthStateChanged((u) => { fin(); ok(u); }); });
-        if (!moi) return;
-        // Pas de fiche : l'accord n'a pas été donné, rien n'est compté
-        if (!(await base.collection('joueurs').doc(moi.uid).get()).exists) return;
-        await base.collection('activites').doc(moi.uid).set({
-            [mode]: firebase.firestore.FieldValue.increment(1),
-            dernier: mode,
-            vue: plan ? '2d' : '3d',
-            maj: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        if (!await noterAuCompte(mode, plan)) await compterSansCompte(mode);
     } catch { /* pas de réseau, ou règles pas encore publiées : le jeu continue */ }
 }
 

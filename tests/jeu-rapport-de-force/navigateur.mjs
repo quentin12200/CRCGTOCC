@@ -31,7 +31,7 @@ page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text());
     if (m.type() === 'warning' && !/GL Driver|GPU stall/.test(m.text())) console.log('· avertissement :', m.text().slice(0, 300));
 });
 page.on('pageerror', (e) => erreurs.push(e.stack || e.message));
-// Sans compte, le jeu ne contacte pas Google
+// Sans compte, le jeu ne charge rien de Google (le compteur anonyme n’écrit que depuis le vrai site)
 const versGoogle = [];
 page.on('request', (q) => { if (/firebasejs|identitytoolkit|firestore\.googleapis/.test(q.url())) versGoogle.push(q.url()); });
 // Les fichiers des personnages détaillés : s’ils n’arrivent jamais, on veut savoir lequel a bloqué

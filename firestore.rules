@@ -54,6 +54,27 @@ service cloud.firestore {
       allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
     }
 
+    // Jeu « Rapport de force » : les parties jouées sans compte, en totaux par mois, sans nom ni adresse.
+    // Tout le monde peut seulement ajouter une partie au mois en cours ; le formateur et le suivi les lisent
+    match /compteurs/{mois} {
+      function ceMois() {
+        return mois == string(request.time.year()) + (request.time.month() < 10 ? '-0' : '-') + string(request.time.month());
+      }
+      function ajout(nom) {
+        return request.resource.data.get(nom, 0) - (resource == null ? 0 : resource.data.get(nom, 0));
+      }
+      function unePartieDePlus() {
+        return request.resource.data.keys().hasOnly(['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'appareils', 'maj'])
+          && ajout('entreprise') in [0, 1] && ajout('scenario') in [0, 1] && ajout('ul') in [0, 1]
+          && ajout('ud') in [0, 1] && ajout('plusieurs') in [0, 1] && ajout('appareils') in [0, 1]
+          && ajout('entreprise') + ajout('scenario') + ajout('ul') + ajout('ud') + ajout('plusieurs') == 1
+          && request.resource.data.maj == request.time;
+      }
+      allow create, update: if ceMois() && unePartieDePlus();
+      allow read: if formateur() || suivi();
+      allow delete: if formateur();
+    }
+
     // La sauvegarde de la partie, dans le compte : seule la personne la lit et l'écrit
     match /sauvegardes/{uid} {
       function bloc(nom) {

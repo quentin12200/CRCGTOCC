@@ -23,7 +23,7 @@ Règles à respecter :
 
 ## Étape 3 — Les règles de sécurité
 1. Ouvre https://console.firebase.google.com/project/crocc-b499f/firestore/rules
-2. Avant de changer quoi que ce soit, compare les règles affichées avec le texte ci-dessous. Le nouveau texte ajoute « joueurs », « sauvegardes » et « signaux », et réserve l’écriture de « calendrier » au formateur. Si les règles affichées contiennent AUTRE CHOSE que « calendrier », « veille », « inscriptions », « joueurs », « sauvegardes » et « signaux » (et les fonctions « formateur » et « suivi »), arrête-toi et montre-le-moi : il ne faut rien perdre.
+2. Avant de changer quoi que ce soit, compare les règles affichées avec le texte ci-dessous. Le nouveau texte ajoute « compteurs » (les parties jouées sans compte, sans nom). Si les règles affichées contiennent AUTRE CHOSE que « calendrier », « veille », « inscriptions », « joueurs », « activites », « sauvegardes », « signaux » et « compteurs » (et les fonctions « formateur » et « suivi »), arrête-toi et montre-le-moi : il ne faut rien perdre.
 3. Sinon, remplace tout par ce texte, puis clique sur « Publier ». Dis-moi si la console signale une erreur.
 
 ```
@@ -65,6 +65,43 @@ service cloud.firestore {
         && request.resource.data.maj == request.time;
       allow read: if request.auth != null && (request.auth.uid == uid || formateur() || suivi());
       allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
+    }
+
+    // Jeu « Rapport de force » : combien de parties chaque compte lance, et dans quel mode.
+    // Mêmes lecteurs que la fiche
+    match /activites/{uid} {
+      function compteur(nom) {
+        return !(nom in request.resource.data) || (request.resource.data[nom] is int && request.resource.data[nom] >= 0);
+      }
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'hote', 'dernier', 'vue', 'maj'])
+        && compteur('entreprise') && compteur('scenario') && compteur('ul') && compteur('ud') && compteur('plusieurs') && compteur('hote')
+        && request.resource.data.dernier in ['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'hote']
+        && request.resource.data.vue in ['2d', '3d']
+        && request.resource.data.maj == request.time;
+      allow read: if request.auth != null && (request.auth.uid == uid || formateur() || suivi());
+      allow delete: if request.auth != null && (request.auth.uid == uid || formateur());
+    }
+
+    // Jeu « Rapport de force » : les parties jouées sans compte, en totaux par mois, sans nom ni adresse.
+    // Tout le monde peut seulement ajouter une partie au mois en cours ; le formateur et le suivi les lisent
+    match /compteurs/{mois} {
+      function ceMois() {
+        return mois == string(request.time.year()) + (request.time.month() < 10 ? '-0' : '-') + string(request.time.month());
+      }
+      function ajout(nom) {
+        return request.resource.data.get(nom, 0) - (resource == null ? 0 : resource.data.get(nom, 0));
+      }
+      function unePartieDePlus() {
+        return request.resource.data.keys().hasOnly(['entreprise', 'scenario', 'ul', 'ud', 'plusieurs', 'appareils', 'maj'])
+          && ajout('entreprise') in [0, 1] && ajout('scenario') in [0, 1] && ajout('ul') in [0, 1]
+          && ajout('ud') in [0, 1] && ajout('plusieurs') in [0, 1] && ajout('appareils') in [0, 1]
+          && ajout('entreprise') + ajout('scenario') + ajout('ul') + ajout('ud') + ajout('plusieurs') == 1
+          && request.resource.data.maj == request.time;
+      }
+      allow create, update: if ceMois() && unePartieDePlus();
+      allow read: if formateur() || suivi();
+      allow delete: if formateur();
     }
 
     // La sauvegarde de la partie, dans le compte : seule la personne la lit et l'écrit

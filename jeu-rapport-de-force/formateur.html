@@ -9,6 +9,8 @@
     * { box-sizing: border-box; margin: 0; }
     body { font-family: system-ui, sans-serif; background: #101620; color: #e6ecf5; padding: 16px; line-height: 1.5; }
     h1 { font-size: 1.3rem; margin-bottom: 12px; }
+    h2 { font-size: 1.1rem; margin: 24px 0 0; }
+    tfoot td, tbody tr.total td { font-weight: 700; color: #ffd200; }
     [hidden] { display: none !important; }
     form { display: grid; gap: 8px; max-width: 320px; }
     input, button { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid #38465f; background: #172033; color: inherit; }
@@ -35,11 +37,20 @@
     <p id="f-etat" role="status">Chargement…</p>
     <div id="f-suivi" hidden>
         <div class="defile">
-            <table>
+            <table id="f-fiches">
                 <thead><tr><th>Prénom</th><th>E-mail</th><th>Rôle</th><th>Meilleure étape</th><th>Meilleur résultat</th><th>Rapport de force</th><th>Parties lancées</th><th>Modes joués</th><th>Dernier mode</th><th>Dernière activité</th></tr></thead>
                 <tbody></tbody>
             </table>
         </div>
+        <h2>Parties jouées sans compte</h2>
+        <p id="s-etat" role="status"></p>
+        <div class="defile">
+            <table id="s-parties">
+                <thead><tr><th>Mois</th><th>Appareils nouveaux</th><th>Parties lancées</th><th>Entreprise</th><th>Autre scénario</th><th>Union locale</th><th>Union départementale</th><th>Chez un·e camarade</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <p>Ces parties sont anonymes. Une personne qui joue sur deux appareils compte deux fois.</p>
         <p><button type="button" id="f-sortir">Se déconnecter</button></p>
     </div>
     <p><a href="index.html">Retour au jeu</a></p>
