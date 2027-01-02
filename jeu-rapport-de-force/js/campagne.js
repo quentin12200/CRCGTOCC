@@ -128,7 +128,7 @@ export const CAMPAGNE = {
         if (this.risque < 20) this.rivalAnnonce = false;
         if (this.risque >= 55 && !this.rivalAnnonce) {
             this.rivalAnnonce = true;
-            this.annoncer('« La CGT, ils sont combien au juste ? » Une autre organisation pourrait s’installer : il faut des syndiqué·es, et dans les services.', 'patron');
+            this.annoncer('« La CGT, on ne la voit pas dans mon service. » Une autre organisation pourrait s’installer : développez une présence durable et régulière avec les salarié·es et proposez l’adhésion.', 'patron');
         }
         if (this.risque >= 100) this.rivalPret = true;
     },
@@ -182,8 +182,8 @@ export const CAMPAGNE = {
             texte: maison
                 ? `${Majuscule(la)} obtient un local en deux jours et ses réunions sur le temps de travail. Son mot d’ordre : « Avec nous, pas de conflit. »`
                 : `${Majuscule(la)} distribue ses tracts. « La CGT ? On ne la voit jamais dans notre service. » Elle présentera une liste aux élections.`,
-            sousTexte: `${this.adherents} syndiqué·es CGT, ${ZONES.length - this.servicesVides().length} services sur ${ZONES.length} : une place vide finit par être occupée.`,
-            choix: options.map((o) => ({ id: o.id, label: o.label })),
+            sousTexte: `${this.adherents} syndiqué·es CGT, ${ZONES.length - this.servicesVides().length} services sur ${ZONES.length} : repérez les services où l’on ne vient pas et construisez des relais.`,
+            choix: options.map((o) => ({ id: o.id, label: o.label, bon: !o.faute && o.effet?.confiance > 0 })),
             suite: ([c]) => {
                 const o = options.find((x) => x.id === c);
                 this.rival.audience = o.audience;
@@ -191,7 +191,7 @@ export const CAMPAGNE = {
                 if (o.faute) this.faute(o.faute);
                 this.refrain();
                 return this.info(`Face à ${la}`, o.resultat,
-                    'Il recule quand la CGT grandit, répond à ses syndiqué·es et va dans tous les services.');
+                    'La confiance se construit quand la CGT répond, tient parole et agit dans tous les services. Le jeu traduit cela par une évolution des forces.');
             }
         };
     },
@@ -250,7 +250,7 @@ export const CAMPAGNE = {
             titre: `La direction s’arrange avec ${la}`,
             texte: `Réunion à huis clos, puis un communiqué commun : « Une prime pour calmer le jeu, et pas de débrayage. » Avec ${n} syndiqué·e${n > 1 ? 's' : ''}, ${la} parle au nom de « tous les salariés ».`,
             sousTexte: `CGT ${this.adherents} · ${this.effectifsOS()}. La manœuvre prend quand la CGT est peu nombreuse.`,
-            choix: options.map((o) => ({ id: o.id, label: o.label })),
+            choix: options.map((o) => ({ id: o.id, label: o.label, bon: !o.faute && o.effet?.confiance > 0 })),
             suite: ([c]) => {
                 const o = options.find((x) => x.id === c);
                 this.changer(o.effet);
@@ -462,7 +462,7 @@ export const CAMPAGNE = {
         }
         const poids = this.voix >= 50
             ? 'Majorité des voix : aucun accord majoritaire ne peut se faire sans la CGT.'
-            : 'Avec au moins 10 %, la CGT est représentative et peut négocier. Au-delà de 50 %, aucun accord majoritaire ne se ferait sans elle.';
+            : 'En entreprise, au moins 10 % des suffrages au premier tour du CSE est un critère de représentativité, avec les autres critères requis. La validité d’un accord majoritaire dépend des suffrages des syndicats représentatifs, pas du nombre de cartes.';
         return {
             genre: 'action',
             titre: `Élections du CSE : ${this.voix} % des voix`,

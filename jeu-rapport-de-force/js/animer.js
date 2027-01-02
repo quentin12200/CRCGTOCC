@@ -156,8 +156,8 @@ export const ANIMER = {
             return {
                 ...base, lignes,
                 titre: '🏅 Animer le syndicat : réussi',
-                texte: 'Rémi : « Un syndicat qui tourne sans que tout passe par moi, c’est un syndicat qui tient. On fait tout ça pour gagner. »',
-                sousTexte: 'Acquis : le rapport de force monte, et chaque mois les dossiers avancent, tant que la vie du syndicat tient (50 % ou plus).',
+                texte: 'Rémi : « Notre réussite, c’est que le syndicat fonctionne sans que tout passe par une personne. On partage les responsabilités pour construire une force qui dure et conquérir des droits. »',
+                sousTexte: 'Acquis : le rapport de force progresse et les dossiers avancent chaque mois si la vie syndicale se maintient (seuil de jeu : 50 % ou plus).',
                 choix: [fermer]
             };
         }
@@ -313,7 +313,7 @@ export const ANIMER = {
                     [40, '🗂 Les cotisations en retard rentrent : on est allé voir chacun·e.']
                 ]);
                 return { ...this.reussirAnimation('Chaque dossier a quelqu’un', `${this.animation.controle.join(', ')} contrôlent les comptes. Les dossiers avancent, même quand tu es ailleurs.`,
-                    'Les comptes : arrêtés par la direction élue, contrôlés, approuvés par les syndiqué·es, puis publiés.'), vote };
+                    'Les comptes : préparer et arrêter les comptes selon les règles applicables, les faire contrôler et approuver, les présenter aux syndiqué·es et assurer la publicité requise.'), vote };
             }, { multiple: { min: 3, max: 3, verbe: 'Proposer au vote' } });
     },
 
@@ -399,7 +399,7 @@ export const ANIMER = {
                 this.changer({ confiance: 3 });
                 this.prevoir([[30, '🔎 La date est arrivée : les collègues ont vérifié l’application.']]);
                 return this.reussirAnimation('Préparer, décider, rendre compte, relancer',
-                    'La négociation n’est pas l’affaire d’une seule personne. Le ou la DS porte ce que les syndiqué·es ont décidé, et leur rend des comptes.');
+                    'La délégation négocie avec un mandat construit par les syndiqué·es, rend compte des propositions et fait débattre des suites. La négociation est une responsabilité collective.');
             }
         };
     },
@@ -631,7 +631,7 @@ export const ANIMER = {
             this.changer({ confiance: 3 });
             return {
                 ...this.info(`${nom} devient AVS`,
-                    `${nom} renseigne et tient à jour les syndiqué·es dans CoGiTiel, le fichier national des syndiqué·es de la CGT, et veille à l’accueil.`,
+                    `${nom} accompagne l’accueil, le suivi des syndiqué·es et la tenue à jour de CoGiTiel, dans le respect des habilitations et de la confidentialité.`,
                     'Être syndiqué·e, c’est une donnée sensible : le fichier reste confidentiel.'),
                 vote
             };
@@ -684,7 +684,7 @@ export const ANIMER = {
     avsMensuel() {
         if (!this.avsAttendu()) { this.moisSansAvs = 0; return; }
         if (!this.moisSansAvs++) {
-            this.annoncer('🗂 Trente syndiqué·es ou plus, et personne pour les suivre : CoGiTiel n’est plus à jour. Désignez un·e AVS (menu « Actions »).', 'patron');
+            this.annoncer('🗂 Trente syndiqué·es ou plus, et personne pour les suivre : CoGiTiel n’est plus à jour. Désignez un·e AVS (menu « Actions »). Seuil de simulation.', 'patron');
             return;
         }
         const n = this.perdreCartes(Math.max(1, Math.round(this.adherents * 0.02)));

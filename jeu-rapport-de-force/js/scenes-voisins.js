@@ -5,6 +5,7 @@ import { scene } from './scenes-autres.js';
 
 export const VOISINS_SCENES = {
     hugo: scene({
+        adhesion: 'On peut construire des revendications communes entre Korvane et Ribelle. Tu veux qu’on parle de ton adhésion et du lien avec les collègues du dépôt ?',
         pause: 3,
         lieu: 'Au quai des Transports Ribelle, le moteur qui tourne',
         caractere: 'Bavard, toujours entre deux livraisons',
@@ -18,8 +19,8 @@ export const VOISINS_SCENES = {
             dit: '📱 Son téléphone sonne : le dispatch. « Un point de plus sur la tournée, évidemment. »',
             choix: [
                 { id: 'note', dis: 'Garde une trace de ce rajout.', o: 1, note: 'Faire de chaque rajout une preuve.' },
-                { id: 'attends', dis: 'Réponds, je t’attends.', o: 1, note: 'Lui laisser faire son travail.' },
-                { id: 'refuse', dis: 'Envoie-les balader, pour une fois.', o: -2, note: 'Le pousser à la faute.' }
+                { id: 'attends', dis: 'Réponds, je t’attends.', o: 1, note: 'Respecter le travail du collègue et proposer un autre moment d’échange.' },
+                { id: 'refuse', dis: 'Envoie-les balader, pour une fois.', o: -2, note: 'Ne pas placer le collègue en difficulté au travail ; convenir d’un moment où il peut parler.' }
             ]
         },
         debut: [
@@ -38,12 +39,14 @@ export const VOISINS_SCENES = {
         agir: [
             { id: 'patron', mot: 'patron', dis: 'S’il a peur que Korvane plie, c’est que nos affaires sont liées.', o: 1, note: 'Montrer l’intérêt commun.', rep: '« Liées… Alors quand vous gagnez, on a un pied dans la porte. »', vers: 'fin' },
             { id: 'aider', dis: 'L’union locale reçoit les gens des transports. Je te passe le contact.', o: 1, marque: 'aide', note: 'Le relier à ceux qui connaissent son métier.', rep: '« Des gens qui connaissent les tournées ? Je prends. »', vers: 'fin' },
-            { id: 'nousdabord', dis: 'Aide-nous à gagner, on verra pour toi après.', o: -2, note: 'La solidarité n’est pas à sens unique.', rep: '« Après. On connaît, après. »', vers: 'fin' }
+            { id: 'nousdabord', dis: 'Aide-nous à gagner, on verra pour toi après.', o: -2, note: 'La solidarité entre professions se construit à partir des besoins des différents collectifs.', rep: '« Après. On connaît, après. »', vers: 'fin' }
         ],
         propose: ['Viens manifester avec nous.', 'Passe au moins voir le cortège.', 'Vous viendriez à plusieurs de chez Ribelle ?', 'Ramène les gars du dépôt, vos heures sur la banderole ?']
     }),
 
     sandrine: scene({
+
+        adhesion: 'Tu veux prendre ta carte et construire avec tes collègues une démarche CGT qui défende les conditions de travail et la qualité des soins ?',
         elle: true, pause: 3,
         lieu: 'Devant la clinique des Tilleuls, en sortant de nuit',
         caractere: 'Épuisée, mais précise',
@@ -83,6 +86,8 @@ export const VOISINS_SCENES = {
     }),
 
     mehdi: scene({
+
+        adhesion: 'Caisses, réserve, horaires, salaires : vous connaissez le travail au magasin. Tu veux adhérer et construire avec nous le lien entre vos équipes ?',
         pause: 3,
         lieu: 'À la réserve de l’hyper Grandval, entre deux palettes',
         caractere: 'Débrouillard, et il se méfie des grands discours',
@@ -111,17 +116,19 @@ export const VOISINS_SCENES = {
             { id: 'delai', dis: 'À temps partiel, un changement de planning s’annonce à l’avance : sept jours ouvrés, et jamais moins de trois même avec un accord.', o: 1, marque: 'explique', note: 'Une règle précise, qui le concerne.', rep: '« Du samedi au lundi, on est loin du compte. On est {toute|toute la mise en rayon} dans ce cas. »', vers: 'agir' },
             { id: 'preuves', mot: 'boulot', dis: 'Les plannings qui t’empêchent d’avoir un autre boulot, tu les gardes ?', o: 1, note: 'Constituer des preuves avec lui.', rep: '« Je peux les photographier. Toute l’{toute|équipe de mise en rayon} aussi. »', vers: 'agir' },
             { id: 'patron', dis: 'Refuse le planning, ils n’ont pas le droit.', o: -1, note: 'L’exposer sans avoir vérifié avec lui.', rep: '« Et le mois prochain j’ai dix-huit heures. {toute|Toute l’équipe} le sait. »', vers: 'agir' },
-            { id: 'competitivite', dis: 'Chez Korvane aussi on parle de “compétitivité”. Ça te dit quelque chose ?', o: 1, note: 'Relier deux entreprises sans confondre.', rep: '« Moins d’heures payées, plus de travail. {toute|Toute l’équipe} connaît. »', vers: 'agir' }
+            { id: 'competitivite', dis: 'Chez Korvane aussi on parle de “compétitivité”. Ça te dit quelque chose ?', o: 1, note: 'Construire la solidarité interprofessionnelle en respectant les réalités et les organisations de chaque employeur.', rep: '« Moins d’heures payées, plus de travail. {toute|Toute l’équipe} connaît. »', vers: 'agir' }
         ],
         agir: [
             { id: 'equipe', mot: 'toute', dis: 'Si vous êtes toute l’équipe dans ce cas, qui d’autre en parlerait ?', o: 1, note: 'Lui faire chercher ses alliés.', rep: '« Deux ou trois qui n’ont pas peur. Je vois lesquels. »', vers: 'fin' },
             { id: 'aider', dis: 'On regarde ton contrat et tes plannings à la permanence de l’union locale ?', o: 1, marque: 'aide', note: 'Lui donner un lieu où vérifier.', rep: '« Avec les photos. Là, ça devient sérieux. »', vers: 'fin' },
-            { id: 'promesse', dis: 'Viens, et tu l’auras, ton temps plein.', o: -2, note: 'Promettre ce que personne ne peut garantir.', rep: '« Des promesses, on m’en fait à chaque inventaire. »', vers: 'fin' }
+            { id: 'promesse', dis: 'Viens, et tu l’auras, ton temps plein.', o: -2, note: 'Une promesse de résultat sans vérification ni force collective peut briser la confiance.', rep: '« Des promesses, on m’en fait à chaque inventaire. »', vers: 'fin' }
         ],
         propose: ['Rejoins-nous, on se bouge.', 'Viens au moins voir.', 'Tu viendrais avec deux ou trois de l’hyper ?', 'Ton équipe et toi, dans le cortège ?']
     }),
 
     paul: scene({
+
+        adhesion: 'Les conditions d’enseignement et les services publics nous concernent tous. Tu veux rejoindre la CGT pour agir avec tes collègues et le territoire ?',
         pause: 4,
         lieu: 'À la grille du lycée du Belvédère, les copies sous le bras',
         caractere: 'Prudent : il a vu des mouvements retomber',
@@ -140,7 +147,7 @@ export const VOISINS_SCENES = {
         repart: { id: 'ecouter', dis: 'Elle était facile, je la retire. Qu’est-ce que ça change pour tes élèves ?', o: 1, marque: 'ecoute', note: 'Retirer le cliché et revenir à son métier.', rep: '« Des {eleves|gamins} qu’on ne rattrape plus. »', vers: 'recit' },
         recit: [
             { id: 'enfants', mot: 'eleves', dis: 'Ces gamins, ce sont aussi les enfants de chez Korvane. Les parents le savent ?', o: 1, note: 'L’école concerne toute la ville.', rep: '« Pas vraiment. Les parents et nous, on se croise à peine. Et les {mouvements|mouvements}, j’en ai vu s’éteindre. »', vers: 'agir' },
-            { id: 'public', dis: 'Un service public, ça tient avec des postes. Et les postes, ça se gagne en pesant ensemble.', o: 1, marque: 'explique', note: 'Relier sa classe à un choix collectif.', rep: '« Ensemble, oui. J’ai connu des {mouvements|mouvements} où l’on s’est retrouvés à cinq. »', vers: 'agir' },
+            { id: 'public', dis: 'Un service public, ça tient avec des postes. Et les postes, ça se gagne en pesant ensemble.', o: 1, marque: 'explique', note: 'Relier les conditions de travail, la qualité du service public et les choix de société.', rep: '« Ensemble, oui. J’ai connu des {mouvements|mouvements} où l’on s’est retrouvés à cinq. »', vers: 'agir' },
             { id: 'mollesse', dis: 'Si les profs se bougeaient un peu, vous auriez vos postes.', o: -2, note: 'Accuser ceux qu’on veut rallier.', rep: '« On s’est bougés. C’est même pour ça que je me méfie des {mouvements|mouvements}. »', vers: 'agir' },
             { id: 'poste', dis: 'Ce poste vide, depuis quand ?', o: 1, note: 'Partir d’un fait que chacun comprend.', rep: '« La rentrée. J’ai vu des {mouvements|mouvements} pour moins que ça. »', vers: 'agir' }
         ],
@@ -153,6 +160,8 @@ export const VOISINS_SCENES = {
     }),
 
     yvette: scene({
+
+        adhesion: 'Tu as toute une expérience à transmettre et tes propres revendications de retraitée. Tu veux construire la suite avec l’organisation CGT des retraité·es ?',
         elle: true, pause: 4,
         lieu: 'Au marché, le cabas à la main',
         caractere: 'Franche, et elle en a vu d’autres',
@@ -163,9 +172,9 @@ export const VOISINS_SCENES = {
         },
         sonnerie: { dit: '« Mon poisson attend. Et moi, je ne cours plus. »', proposer: 'Venez à l’union locale mercredi, on en reparle ?', partir: 'Bon marché.' },
         debut: [
-            { id: 'ecouter', mot: 'pension', dis: 'Au centime : qu’est-ce qui ne passe plus, à la fin du mois ?', o: 1, marque: 'ecoute', note: 'Une retraitée a des revendications à elle.', rep: '« La mutuelle, le chauffage. On nous croit rangés. Alors qu’on a une {memoire|mémoire} qui peut servir. »', vers: 'recit' },
+            { id: 'ecouter', mot: 'pension', dis: 'Au centime : qu’est-ce qui ne passe plus, à la fin du mois ?', o: 1, marque: 'ecoute', note: 'Reconnaître les besoins propres des retraités, pas seulement leur disponibilité militante.', rep: '« La mutuelle, le chauffage. On nous croit rangés. Alors qu’on a une {memoire|mémoire} qui peut servir. »', vers: 'recit' },
             { id: 'metier', mot: 'metallurgie', dis: 'Trente ans : vous avez mené des luttes ?', o: 1, marque: 'ecoute', note: 'Reconnaître ce qu’elle apporte.', rep: '« Quelques-unes. Gagnées et perdues. La {memoire|mémoire}, ça ne s’achète pas. »', vers: 'recit' },
-            { id: 'bras', dis: 'Il nous faut du monde dans le cortège.', o: -1, note: 'La prendre pour un nombre.', rep: '« Du monde. Je suis du monde, moi ? »', vers: 'repart' },
+            { id: 'bras', dis: 'Il nous faut du monde dans le cortège.', o: -1, note: 'La personne n’est pas un indicateur : écouter ses besoins et respecter son choix.', rep: '« Du monde. Je suis du monde, moi ? »', vers: 'repart' },
             { id: 'repos', dis: 'À votre âge, vous avez bien mérité de vous reposer.', o: -2, note: 'La mettre à l’écart sous prétexte de gentillesse.', rep: '« Je me reposerai quand je serai morte. »', vers: 'repart' }
         ],
         repart: { id: 'ecouter', dis: 'J’ai été maladroit. Qu’est-ce que vous voudriez, vous ?', o: 1, marque: 'ecoute', note: 'Lui demander ce qu’elle veut.', rep: '« Qu’on m’écoute. J’ai de la {memoire|mémoire}. »', vers: 'recit' },
@@ -176,7 +185,7 @@ export const VOISINS_SCENES = {
             { id: 'jeunes', dis: 'Chez Korvane, beaucoup n’ont jamais vu une assemblée. Qu’est-ce que vous leur diriez ?', o: 1, note: 'Faire d’elle un relais entre générations.', rep: '« De venir, et de parler. Sinon tout ça va {disparaitre|disparaître}. »', vers: 'agir' }
         ],
         agir: [
-            { id: 'continuite', mot: 'disparaitre', dis: 'Aidez-nous à ce que les futurs retraités de Korvane ne disparaissent pas.', o: 1, note: 'La continuité syndicale, avec elle.', rep: '« Voilà une tâche. Je sais comment on garde les gens : on les appelle. »', vers: 'fin' },
+            { id: 'continuite', mot: 'disparaitre', dis: 'Aidez-nous à ce que les futurs retraités de Korvane ne disparaissent pas.', o: 1, note: 'Préparer la continuité syndicale avec les retraités, sans leur retirer leurs propres revendications.', rep: '« Voilà une tâche. Je sais comment on garde les gens : on les appelle. »', vers: 'fin' },
             { id: 'aider', dis: 'On regarde avec l’union locale comment réveiller votre section.', o: 1, marque: 'aide', note: 'Soutenir son organisation à elle.', rep: '« Tu ferais ça ? Alors je sors mon carnet d’adresses. »', vers: 'fin' },
             { id: 'drapeau', dis: 'Vous n’aurez qu’à tenir un drapeau, on s’occupe du reste.', o: -1, note: 'La réduire à un décor.', rep: '« Un piquet tient très bien un drapeau tout seul. »', vers: 'fin' }
         ],

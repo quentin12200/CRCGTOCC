@@ -18,7 +18,7 @@ const APPORT = { forces: 0.03, plan: 0.03, ag1: 0.04, besoins: 0.07, salaries: 0
 // La liste compte aussi, selon la façon de la composer. « ancienne » : campagne enregistrée avant ce choix
 const LISTES = { ensemble: 0.05, habitues: -0.02, bureau: -0.05, ancienne: 0.05 };
 // La boucle : syndicalisation, élections, mobilisation, et on recommence
-const BOUCLE = '🔁 Des cartes pour gagner les élections, des élu·es pour mobiliser, des luttes qui font de nouvelles cartes : et on recommence.';
+const BOUCLE = '🔁 Des syndiqué·es qui construisent les revendications, une campagne qui renforce les liens, des élu·es qui rendent compte, des luttes qui développent l’organisation : et on recommence.';
 const PAS_TOURNEE = 4;
 
 export const demarcheVide = () => ({ faites: {}, cibles: [], tournee: null, liste: null });
@@ -112,7 +112,7 @@ export const DEMARCHE = {
         return {
             genre: 'action',
             titre: 'Connaître nos forces',
-            texte: 'Statuts à jour, comptes publiés, cotisations réglées : le syndicat remplit ses obligations. Reste la carte des services. Lesquels sont prioritaires ?',
+            texte: 'Statuts, comptes et cotisations : les obligations sont suivies. Identifiez avec les syndiqué·es les lieux de travail sans implantation, les priorités et les personnes à rencontrer.',
             lignes: this.etatServices(),
             sousTexte: `Les autres organisations : ${this.effectifsOS()}. Quelques cartes, proches de la direction : elles manœuvrent quand la CGT est peu nombreuse.`,
             multiple: { min: 2, max: 2, verbe: 'Retenir ces services' },

@@ -404,7 +404,7 @@ export class Partie {
         if (!this.faits.section) return [];
         if (this.majorite && this.faits.elus && !this.annonceMajorite) {
             this.annonceMajorite = true;
-            this.annoncer('Plus d’un·e salarié·e sur deux a sa carte : vous pouvez négocier au-delà de la loi (menu Actions).', 'bien');
+            this.annoncer('Plus d’un·e salarié·e sur deux a sa carte : le collectif gagne en force. Dans ce scénario, de nouvelles possibilités de négociation s’ouvrent (menu Actions).', 'bien');
         }
         const nouvelles = COMPETENCES.filter((c) => !c.manuelle && this.adherents >= c.seuil && !this.competences.has(c.id));
         for (const c of nouvelles) {
@@ -648,10 +648,10 @@ export class Partie {
             this.effets.push({ type: 'adhesion' });
             return this.info(`${p.nom} adhère à la CGT`,
                 `Le bulletin et le RIB se remplissent à deux, puis Rémi remet la carte.\n\nRémi : « Bienvenue, et merci : c’est toi qui viens nous renforcer. »`,
-                `Frein levé : ${nom}. Vous êtes maintenant ${this.adherents} syndiqué·es. Prochaine étape : « S’impliquer dans la CGT ».`);
+                `Frein levé : ${nom}. Vous êtes maintenant ${this.adherents} syndiqué·es. Accueillez la personne, invitez-la à décider et proposez « S’impliquer dans la CGT ».`);
         }
         return this.info('Pas encore', `${p.nom} : « Je viens avec vous, mais la carte, pas tout de suite. »`,
-            'Un premier contact n’est pas toujours une adhésion. La campagne de syndicalisation permettra d’y revenir.');
+            'Un premier contact n’est pas toujours une adhésion. Respectez le choix, tenez vos engagements et convenez d’un suivi si la personne le souhaite.');
     }
 
     listeActions() {
@@ -706,7 +706,7 @@ export class Partie {
             a('heures', 'Heures au-delà de la loi', 2, 'Des heures en plus pour nos élu·es, ou pour un·e camarade sans mandat.',
                 !this.majorite ? `Quand la moitié des salarié·es sera syndiquée (${this.adherents}/${Math.ceil(EFFECTIF / 2)})` : (!f.elus ? 'Après les élections du CSE' : null), null, !!(f.heuresElus && f.heuresCamarade)),
             a('rp', 'Représentants de proximité', 2, 'Pas obligatoires : ils naissent d’un accord. Quand on pèse, on l’impose à la table.',
-                !f.elus ? 'Après les élections du CSE' : (this.pese ? null : `Quand la CGT pèsera : la majorité des voix ou 100 syndiqué·es (${this.voix} % · ${this.adherents})`), null, !!f.rp),
+                !f.elus ? 'Après les élections du CSE' : (this.pese ? null : `Objectif de ce scénario : la majorité des voix ou 100 syndiqué·es (${this.voix} % · ${this.adherents}). Ce seuil de jeu n’est pas une condition juridique.`), null, !!f.rp),
             a('suivi', 'Faire appliquer l’accord', 2, 'Vérifier que ce qui a été signé l’année passée se voit vraiment.',
                 null, null, this.annee < 2 || !!f.suivi || !this.acquisNego.length),
             a('bloc', '✊ Faire bloc', 2, 'Un chef s’en prend à un·e collègue : tout le monde sur place.', null, null, !this.incident || this.incident.bloc),
@@ -1011,7 +1011,7 @@ export class Partie {
         return {
             genre: 'action',
             titre: 'Qui vote le cahier ?',
-            texte: 'D’ordinaire, les syndiqué·es. Le syndicat peut aussi décider d’ouvrir le vote plus largement.',
+            texte: 'Les syndiqué·es délibèrent sur les décisions du syndicat. Ils peuvent aussi décider d’organiser une consultation plus large des salarié·es concerné·es.',
             choix,
             suite: ([c]) => this.faits.cahier || !choix.some((x) => x.id === c) ? null : this.voterCahier(ids, c !== 'syndiques')
         };
@@ -1330,7 +1330,7 @@ export class Partie {
                 texte: c === 'menace' ? '« Des menaces ? Ce n’est pas un argument. »' : '« Et si nous disons qu’il n’y a pas d’argent ? »',
                 choix: [
                     { id: 'partage', label: '« Alors montrez-le, et parlons de ce que touchent les actionnaires. »', detail: 'La question du partage, chiffres à l’appui.' },
-                    { id: 'mandat', label: '« L’assemblée générale nous a donné un mandat : nous attendons une proposition écrite. »', detail: 'On ne négocie pas seul.' },
+                    { id: 'mandat', label: '« L’assemblée générale nous a donné un mandat : nous attendons une proposition écrite. »', detail: 'On négocie avec un mandat construit et une délégation qui rend compte. Le collectif décide ensuite des suites.' },
                     { id: 'plier', label: '« On peut revoir nos demandes à la baisse. »', detail: 'Lâcher avant d’avoir vu une proposition.' }
                 ],
                 suite: ([d]) => {
@@ -1467,7 +1467,7 @@ export class Partie {
         this.finir(type, offre.lignes, offre.score);
         return {
             titre: 'L’AG vote la signature',
-            texte: 'Le ou la délégué·e syndical·e signe au nom du syndicat, avec le mandat de l’assemblée.',
+            texte: 'Le ou la délégué·e syndical·e, habilité·e à négocier et signer, porte le mandat défini avec le syndicat. Avant et après la négociation, le collectif débat et reçoit un compte rendu.',
             vote,
             choix: [{ id: 'ok', label: 'Voir le bilan' }]
         };
@@ -1484,7 +1484,7 @@ export class Partie {
         const textes = {
             victoire: 'Il y a quelques semaines, Rémi était [seul|seule] devant son chef. Ce que personne ne pouvait obtenir seul, le collectif l’a gagné. La section continue : un accord, ça se fait appliquer.',
             compromis: 'Rémi n’est plus [seul|seule], et le droit a repris du terrain. Tout n’est pas gagné, mais rien de tout cela n’aurait été proposé sans la mobilisation. La suite se prépare dès demain.',
-            essoufflement: 'Cette fois, la direction a tenu plus longtemps que Rémi et ses collègues. Restent des liens, des syndiqué·es et des leçons : la prochaine fois, on partira de plus haut.'
+            essoufflement: 'Cette fois, le collectif n’a pas obtenu tout ce qu’il demandait. Rien n’est définitivement perdu : faites le bilan avec les salarié·es, consolidez les liens et décidez des suites au lieu de promettre une victoire automatique.'
         };
         const s = this.stats;
         const style = s.ecoutes + s.aides >= s.directes + 2 ? 'patiente' : s.directes > s.ecoutes + s.aides ? 'frontale' : 'équilibrée';
@@ -1687,7 +1687,7 @@ export class Partie {
     reponses(titre, texte, options, genre = 'patron') {
         return {
             genre, titre, texte,
-            choix: options.map((o) => ({ id: o.id, label: o.label, detail: o.detail, bloque: o.bloque })),
+            choix: options.map((o) => ({ id: o.id, label: o.label, detail: o.detail, bloque: o.bloque, bon: !o.faute && o.effet?.confiance > 0 })),
             suite: ([c]) => {
                 const o = options.find((x) => x.id === c);
                 this.changer(o.effet);

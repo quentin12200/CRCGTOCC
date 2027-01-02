@@ -787,3 +787,33 @@ body.vue-sites #f-lignes dd { margin: 2px 0 12px; }
 #accueil #installer-aide { grid-column: 1 / -1; display: block; margin: 2px 0 0; font-size: 0.85rem; line-height: 1.4; color: var(--doux); }
 .credit { font-size: 0.8rem; opacity: 0.75; margin: 0 0 0.6rem; }
 .credit a { color: inherit; }
+
+/* La bonne réponse : une coche et des éclats, par-dessus tout, sans rien bloquer */
+.bravo { position: fixed; z-index: 90; width: 0; height: 0; pointer-events: none; }
+.bravo b {
+    position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 40px; line-height: 1; color: #fff;
+    background: #2e9e4f; border: 3px solid #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    animation: bravo-coche 0.9s ease-out forwards;
+}
+.bravo i {
+    position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #ffd23f;
+    animation: bravo-eclat 0.7s ease-out forwards;
+}
+.bravo i:nth-of-type(even) { background: #5fd07f; }
+@keyframes bravo-coche {
+    0% { transform: scale(0.2); opacity: 0; }
+    25% { transform: scale(1.15); opacity: 1; }
+    40% { transform: scale(1); }
+    75% { opacity: 1; }
+    100% { transform: translateY(-46px) scale(0.9); opacity: 0; }
+}
+@keyframes bravo-eclat {
+    0% { transform: rotate(var(--angle)) translateX(30px) scale(1); opacity: 1; }
+    65% { opacity: 1; }
+    100% { transform: rotate(var(--angle)) translateX(92px) scale(0.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bravo i { display: none; }
+    .bravo b { animation: none; }
+}

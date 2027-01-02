@@ -2,6 +2,7 @@
 // On répond à ce qu'elle dit, ou on relève un mot qui compte, le temps d'une pause.
 // Rien n'indique la bonne réponse : la méthode (écouter, renseigner, proposer) se découvre.
 
+import { souligner } from './aide.js';
 import { FREINS, RELANCES, AUSSI, tropProches } from './donnees.js';
 import { COLLEGUES } from './collegues.js';
 import { MUR_ANNONCE, APPROCHES } from './suivi.js';
@@ -23,7 +24,7 @@ const rang = (ouverture) => Math.max(0, Math.min(3, ouverture));
 // La mécanique des scènes, ajoutée à la partie
 export const SCENE = {
     // La fenêtre d'un temps de la conversation
-    ficheScene(etat, choix) {
+    ficheScene(etat, choix, aide = null) {
         const { p, s } = etat;
         // Un mot ne se relève que s’il vient d’être dit
         const offerts = choix.filter((c) => !c.mot || etat.ligne.includes(`{${c.mot}|`));
@@ -35,13 +36,19 @@ export const SCENE = {
         // Le rendez-vous et le départ ferment toujours la liste
         const fin = ['rdv', 'partir'].map((id) => offerts.find((c) => c.id === id)).filter(Boolean);
         const melanges = this.melanger(offerts.filter((c) => !fin.includes(c)));
+        const scene = { ...this.decorScene(etat), mots, notes };
+        // L’adhésion : les tirets rouges montrent à quoi répondre, sans rien cacher
+        if (aide && scene.ligne && !Object.keys(mots).length && offerts.some((c) => c.id === aide.id)) {
+            const nette = sansMarques(scene.ligne), soulignee = souligner(nette, sansMarques(aide.noyau));
+            if (soulignee !== nette) Object.assign(scene, { ligne: soulignee, aide: aide.id });
+        }
         return {
             genre: 'dialogue',
             titre: `${p.nom} — ${p.role}`,
             texte: sansMarques(etat.ligne),
             sousTexte: etat.dit ? `Rémi : « ${etat.dit} »` : '',
-            scene: { ...this.decorScene(etat), mots, notes },
-            choix: [...melanges, ...fin].map((c) => ({ id: c.id, label: c.dis.startsWith('(') || c.dis.startsWith('…') ? c.dis : `« ${c.dis} »`, mot: c.mot }))
+            scene,
+            choix: [...melanges, ...fin].map((c) => ({ id: c.id, label: c.dis.startsWith('(') || c.dis.startsWith('…') ? c.dis : `« ${c.dis} »`, mot: c.mot, bon: c.o > 0 }))
         };
     },
 
@@ -70,7 +77,7 @@ export const SCENE = {
     tempsScene(etat) {
         const { s } = etat;
         const liste = s.noeuds[etat.noeud].filter((c) => !etat.faits.has(c.id) || c.id === 'proposer');
-        const fiche = this.ficheScene(etat, liste);
+        const fiche = this.ficheScene(etat, liste, etat.noeud === 'fin' ? { id: 'proposer', noyau: etat.ligne } : null);
         fiche.suite = ([id]) => this.jouerReplique(etat, liste.find((c) => c.id === id));
         return fiche;
     },
@@ -243,7 +250,7 @@ export const SCENE = {
             { id: 'plaider', dis: 'Fais-moi confiance, tu as tout à y gagner.', o: -1, note: 'Répondre sans avoir compris ne lève aucun frein.' },
             { id: 'deviner', dis: nu(FREINS[etat.devine].devine), o: juste ? 0 : -1, note: juste ? '' : 'Deviner à sa place ferme la porte.' }
         ].filter((c) => !etat.faits.has(c.id)).concat(rendezVous(p));
-        const fiche = this.ficheScene(etat, choix);
+        const fiche = this.ficheScene(etat, choix, { id: 'demander', noyau: p.hesite });
         fiche.suite = ([id]) => {
             const c = choix.find((x) => x.id === id);
             if (!c) return null;
@@ -272,7 +279,7 @@ export const SCENE = {
         if (!etat.ecartee && this.suivies.includes('renforcer') && this.rng() < this.maitriseEnDirect('renforcer')) etat.ecartee = fausses[fausses.length - 1]?.id;
         fausses = fausses.filter((c) => c.id !== etat.ecartee);
         const choix = [...pistes.justes.map((c) => ({ ...c, o: 1, juste: true })), ...fausses.map((c) => ({ ...c, o: -1, note: 'Une réponse toute faite, à côté de son frein.' }))];
-        const fiche = this.ficheScene(etat, choix);
+        const fiche = this.ficheScene(etat, choix, { id: pistes.justes[0].id, noyau: pistes.indice });
         fiche.suite = ([id]) => {
             const c = choix.find((x) => x.id === id);
             if (!c) return null;
@@ -295,7 +302,7 @@ export const SCENE = {
         etat.ligne = ecrite ? ecrite.dit : `« ${question} »`;
         const choix = (ecrite ? ecrite.choix : reponses.map((dis, i) => ({ id: ['juste', 'faux1', 'faux2'][i], dis })))
             .map((c) => ({ ...c, o: c.id === 'juste' ? 1 : -1, note: c.id === 'juste' ? 'La réponse à la question d’après compte autant.' : 'À la dernière question, une réponse toute faite.' }));
-        const fiche = this.ficheScene(etat, choix);
+        const fiche = this.ficheScene(etat, choix, { id: 'juste', noyau: etat.ligne });
         fiche.suite = ([id]) => {
             const c = choix.find((x) => x.id === id);
             if (!c) return null;
@@ -328,7 +335,7 @@ export const SCENE = {
             ...rendezVous(p),
             { id: 'partir', dis: 'Je repasse quand les tracts auront tourné.' }
         ];
-        const fiche = this.ficheScene(etat, choix);
+        const fiche = this.ficheScene(etat, choix, { id: 'juste', noyau: etat.aveu });
         fiche.suite = ([choisi]) => {
             const c = choix.find((x) => x.id === choisi);
             if (!c) return null;
@@ -357,7 +364,7 @@ export const SCENE = {
             ...rendezVous(etat.p),
             { id: 'partir', dis: 'Prends ton temps.' }
         ];
-        const fiche = this.ficheScene(etat, choix);
+        const fiche = this.ficheScene(etat, choix, { id: 'carte', noyau: 'Redemande-moi' });
         fiche.suite = ([id]) => {
             const c = choix.find((x) => x.id === id);
             if (!c) return null;

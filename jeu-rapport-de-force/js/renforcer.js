@@ -151,7 +151,7 @@ export const RENFORT = {
                 ...base, lignes,
                 titre: '🏅 Renforcer la CGT : réussi',
                 texte: 'Rémi : « On a appris à proposer la carte, à garder les copains et les copines, à tenir un plan. On fait tout ça pour gagner. »',
-                sousTexte: 'Acquis : le rapport de force monte, et chaque mois des collègues rejoignent encore, tant que la vie du syndicat tient (50 % ou plus).',
+                sousTexte: 'Acquis : le rapport de force progresse et de nouveaux collègues adhèrent chaque mois si la vie syndicale se maintient (seuil de jeu : 50 % ou plus).',
                 choix: [fermer]
             };
         }

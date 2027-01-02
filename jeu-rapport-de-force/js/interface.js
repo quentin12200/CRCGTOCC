@@ -1,5 +1,6 @@
 // Interface : jauges, objectifs, fenêtres de dialogue et de vote, réglages.
 
+import { bonne, bravo } from './bravo.js';
 import { dessinerScene } from './portraits.js';
 import { accorder, habiller } from './roles.js';
 import { ORGANISATION, REPERES, PRINCIPES, EFFECTIF } from './donnees.js';
@@ -360,7 +361,10 @@ export class Interface {
                     valider.textContent = `${f.multiple.verbe || 'Soumettre à l’AG'} (${selection.size}/${f.multiple.max})`;
                 });
             } else {
-                b.addEventListener('click', () => this.choisir([c.id]));
+                b.addEventListener('click', () => {
+                    if (bonne(c)) bravo(b);
+                    this.choisir([c.id]);
+                });
             }
             zone.append(b);
         });

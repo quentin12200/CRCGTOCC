@@ -10,7 +10,7 @@ export const AUTRES_FREINS = {
         famille: 'politique',
         nom: 'l’idée que la CGT, c’est le Parti communiste',
         devine: '« Pour toi, la CGT c’est un parti ? »',
-        argument: '« La CGT a une histoire, et des syndiqués de toutes les opinions. Elle ne dépend d’aucun parti : ce qu’on revendique, ce sont les syndiqués qui le décident. »',
+        argument: '« La CGT a une histoire et un projet de transformation sociale, mais elle ne dépend d’aucun parti. Ce sont les syndiqués qui débattent, décident des revendications et des actions. »',
         hesite: ['« La CGT, on sait bien de quel bord c’est. »'],
         indice: ['« Mon grand-père disait : CGT égale communistes. Je ne veux pas m’encarter dans un parti. »', '« Prendre la carte chez vous, c’est prendre la carte au Parti, non ? »']
     },
@@ -18,7 +18,7 @@ export const AUTRES_FREINS = {
         famille: 'politique',
         nom: 'la peur qu’on juge son vote',
         devine: '« Tu crois qu’on va te juger sur ton vote ? »',
-        argument: '« Ton bulletin, personne ne te le demande. Ici on défend tous les collègues, d’où qu’ils viennent : on ne les laisse pas opposer entre eux. »',
+        argument: '« Ton vote t’appartient. Dans le syndicat, on débat des choix qui concernent les travailleurs. Notre unité repose sur des intérêts communs et sur le refus du racisme, du sexisme et des discriminations. »',
         hesite: ['« On n’est sans doute pas d’accord sur tout, vous et moi. »'],
         indice: ['« Je ne vote pas comme vous. Le jour où ça se saura, je serai mal vu dans votre réunion. »', '« Aux dernières élections, j’ai mis un bulletin que vous n’aimez pas. Alors votre carte… »']
     },
@@ -26,7 +26,7 @@ export const AUTRES_FREINS = {
         famille: 'politique',
         nom: 'l’idée que le syndicat ne devrait parler que de la boîte',
         devine: '« Tu trouves qu’on se mêle de trop de choses ? »',
-        argument: '« La retraite, la Sécu, le SMIC se décident hors de l’entreprise, et ça tombe sur ta paie. On part d’ici, et on regarde aussi qui décide. »',
+        argument: '« Ta paie et ton repos dépendent aussi du SMIC, de la Sécurité sociale, des retraites et des services publics. Défendre notre travail, c’est donc aussi agir sur les choix de société, sans dépendre d’un parti. »',
         hesite: ['« Pour la boîte, d’accord. Le reste… »'],
         indice: ['« Les retraites, les élections, les guerres… Un syndicat devrait s’occuper de l’atelier et c’est tout. »', '« Dès qu’il y a une loi, vous êtes dans la rue. Ce n’est pas votre rôle. »']
     },
@@ -34,7 +34,7 @@ export const AUTRES_FREINS = {
         famille: 'politique',
         nom: 'la méfiance envers tous ceux qui représentent',
         devine: '« Tu penses qu’ils finissent tous par s’arranger ? »',
-        argument: '« Tu as raison de vouloir vérifier. Chez nous, rien ne se signe sans que les syndiqués en parlent, et le compte rendu est pour tout le monde. »',
+        argument: '« Tu as raison de demander des comptes. Un mandat se prépare avec les syndiqués : objectifs, limites, compte rendu et décision sur les suites. Tu pourras vérifier comment on travaille. »',
         hesite: ['« Les grands discours, je connais. »'],
         indice: ['« Politiques, syndicats, patrons : à la fin, ils mangent ensemble et nous on paie. »', '« Ceux d’en haut s’arrangent toujours entre eux. Pourquoi vous seriez différents ? »']
     },
@@ -42,7 +42,7 @@ export const AUTRES_FREINS = {
         famille: 'politique',
         nom: 'l’idée que la CGT défend les autres avant soi',
         devine: '« Tu penses qu’on s’occupe des autres avant toi ? »',
-        argument: '« À travail égal, droits égaux : tant qu’on peut sous-payer quelqu’un, ça tire tout le monde vers le bas. Et ton souci à toi, on le porte pareil. »',
+        argument: '« Défendre les travailleurs les plus exposés, ce n’est pas renoncer à tes revendications. Si on laisse des salariés être sous-payés ou privés de droits, l’employeur peut opposer les uns aux autres. On porte aussi ton salaire. »',
         hesite: ['« Vous avez déjà beaucoup de monde à défendre. »'],
         indice: ['« La CGT, on la voit se battre pour les sans-papiers. Et nos salaires à nous, alors ? »', '« Il y en a toujours qui passent avant : les étrangers, les autres boîtes… »']
     },
@@ -51,7 +51,7 @@ export const AUTRES_FREINS = {
         famille: 'politique',
         nom: 'l’idée que tout se règle aux élections',
         devine: '« Tu attends que ça se décide dans les urnes ? »',
-        argument: '« Voter compte, et ça n’arrive pas tous les jours. Au travail, les horaires, la paie et la sécurité se discutent toute l’année, et là c’est nous qui pouvons agir. »',
+        argument: '« Voter est important, mais la démocratie ne s’arrête pas aux urnes. Les salariés peuvent aussi agir toute l’année sur les salaires, les droits et la manière dont le travail est organisé. »',
         hesite: ['« Moi, je fais confiance aux élections. »'],
         indice: ['« Ce qui change les choses, c’est le gouvernement. Je vote, le reste ne sert à rien. »', '« Attendons la prochaine présidentielle. À notre niveau, on ne peut rien. »']
     },
@@ -61,7 +61,7 @@ export const AUTRES_FREINS = {
         famille: 'societe',
         nom: 'l’idée que le syndicat est d’un autre temps',
         devine: '« Tu trouves ça dépassé ? »',
-        argument: '« Le télétravail, les horaires hachés, les algorithmes : ce sont des sujets d’aujourd’hui, et ils se négocient. La forme, c’est à ta génération aussi de l’inventer. »',
+        argument: '« Les métiers changent : télétravail, plateformes, contrats courts, algorithmes. Les questions de salaire, de santé et de pouvoir sur le travail restent. À nous d’inventer les formes d’organisation adaptées. »',
         hesite: ['« C’est un peu une autre époque, non ? »'],
         indice: ['« Les drapeaux, les mégaphones, les tracts… On dirait les photos de mes parents. »', '« Aujourd’hui on change de boîte tous les trois ans. Le syndicat, c’était pour ceux qui restaient toute la vie. »']
     },
@@ -69,7 +69,7 @@ export const AUTRES_FREINS = {
         famille: 'societe',
         nom: 'la peur des manifestations qui tournent mal',
         devine: '« Ce sont les images de casse qui t’inquiètent ? »',
-        argument: '« Nos cortèges ont leur service d’ordre, et la casse dessert ceux qui manifestent. La carte n’oblige à aucune manif : beaucoup de choses se font ici, à la pause. »',
+        argument: '« Je comprends que ces images t’inquiètent. Une mobilisation se prépare et se décide collectivement. Manifester est une forme d’action, pas une condition d’adhésion. »',
         hesite: ['« Moi, la rue, très peu pour moi. »'],
         indice: ['« Quand je vois les vitrines cassées et les gaz à la télé, je n’ai pas envie d’être là-dedans. »', '« Une manif, ça finit toujours mal. J’ai des enfants. »']
     },
@@ -77,7 +77,7 @@ export const AUTRES_FREINS = {
         famille: 'societe',
         nom: 'la rumeur que les syndicats vivent de l’argent des autres',
         devine: '« Tu te demandes qui nous paie ? »',
-        argument: '« Les syndicats doivent tenir des comptes et les publier : on peut les lire ensemble. Et ta cotisation, c’est ce qui nous permet de ne rien devoir au patron. »',
+        argument: '« On te présente les comptes et les règles de financement. La cotisation des syndiqués permet notamment de faire vivre la CGT et de garantir son autonomie. Tu peux en discuter l’utilisation. »',
         hesite: ['« L’argent, dans ces histoires, on ne sait jamais où il va. »'],
         indice: ['« J’ai lu que les syndicats étaient payés par le patronat et par l’État. Alors forcément… »', '« Ma cotisation, elle part à Paris dans les poches de je ne sais qui. »']
     },
@@ -86,7 +86,7 @@ export const AUTRES_FREINS = {
         qui: FEMMES,
         nom: 'l’impression que c’est un monde d’hommes',
         devine: '« Tu nous vois comme un club d’hommes ? »',
-        argument: '« L’égalité de paie, les horaires, le sexisme : il faut des femmes pour les porter, et décider. On change aussi nos façons de faire, à commencer par l’heure des réunions. »',
+        argument: '« Ce que tu décris est aussi un problème de vie syndicale. Les femmes doivent participer aux décisions et aux responsabilités à égalité. À nous d’adapter les horaires, la prise de parole et l’organisation. »',
         hesite: ['« Vos réunions, je les imagine très bien. »'],
         indice: ['« Les chefs sont des hommes, les délégués aussi. Entre eux, ils parlent fort et on n’en place pas une. »', '« Le syndicat, c’est un truc de mecs. Le soir, c’est moi qui récupère les enfants. »']
     },
@@ -94,7 +94,7 @@ export const AUTRES_FREINS = {
         famille: 'societe',
         nom: 'l’idée que le syndicat, ce sont les chèques cadeaux',
         devine: '« Pour toi, le syndicat, c’est le comité et ses bons d’achat ? »',
-        argument: '« Les chèques, c’est le CSE, et tout le monde y a droit avec ou sans carte. Le syndicat, lui, négocie la paie et les conditions de travail. »',
+        argument: '« Le CSE gère notamment les activités sociales et culturelles selon leurs règles, sans condition d’adhésion syndicale. Le syndicat organise les salariés autour des revendications, des luttes et de la négociation. »',
         hesite: ['« J’ai déjà mes chèques de Noël sans carte. »'],
         indice: ['« Les syndicats, c’est les places de cinéma et le colis de fin d’année, non ? »', '« Je ne vois ce que vous faites qu’en décembre, avec les bons d’achat. »']
     },
@@ -102,7 +102,7 @@ export const AUTRES_FREINS = {
         famille: 'societe',
         nom: 'la crainte qu’on défende l’emploi contre la planète',
         devine: '« Tu penses à l’environnement ? »',
-        argument: '« Tu as raison d’y penser. Des emplois qui durent, ça suppose de produire autrement, et ceux qui font le travail savent par où commencer. »',
+        argument: '« L’emploi et l’environnement ne doivent pas être opposés. Les travailleurs ont leur mot à dire sur ce qu’on produit, comment on le produit, son utilité et les transformations nécessaires. »',
         hesite: ['« Il y a des sujets plus grands que nos primes. »'],
         indice: ['« Moi, ce qui m’inquiète, c’est la planète. Vous, vous voulez juste que l’usine tourne plus. »', '« Défendre des emplois qui polluent, je ne sais pas si je peux signer pour ça. »']
     },
@@ -110,7 +110,7 @@ export const AUTRES_FREINS = {
         famille: 'societe',
         nom: 'l’idée que les grèves pénalisent les gens',
         devine: '« Tu penses aux gens que ça bloque ? »',
-        argument: '« Personne ne fait grève de gaieté de cœur : on y perd de la paie. On commence par demander à discuter, et ce qu’on gagne sert aussi à ceux du dehors. »',
+        argument: '« Je comprends ce que tu as vécu. Une grève a des conséquences et coûte aussi aux grévistes. Elle sert à rendre visibles des revendications quand les travailleurs décident de peser collectivement. »',
         hesite: ['« Les autres, on y pense, quand on bloque tout ? »'],
         indice: ['« Le jour de la grève des trains, j’ai raté l’enterrement de ma tante. Depuis, les syndicats… »', '« Bloquer les gens qui n’y sont pour rien, je trouve ça injuste. »']
     },
@@ -120,7 +120,7 @@ export const AUTRES_FREINS = {
         famille: 'jugement',
         nom: 'la peur du regard des collègues',
         devine: '« Tu as peur de ce qu’on dira de toi ? »',
-        argument: '« Ta carte, tu le dis à qui tu veux. Et ceux qui râlent sont souvent contents, au bout du compte, que quelqu’un pose la question. »',
+        argument: '« Tu choisis à qui tu parles de ton adhésion. L’activité syndicale ne devrait pas exposer aux moqueries ni aux représailles. On peut réfléchir ensemble à une manière d’agir qui te convienne. »',
         hesite: ['« Vous savez comment ça parle, à la pause. »'],
         indice: ['« Ici, dès que tu as la carte, tu deviens la grande gueule du service. »', '« À la cantine, on se moque de “ceux du syndicat”. Je n’ai pas envie d’être à cette table. »']
     },
@@ -128,7 +128,7 @@ export const AUTRES_FREINS = {
         famille: 'jugement',
         nom: 'l’idée que le syndicat couvre ceux qui ne font rien',
         devine: '« Tu trouves qu’on défend n’importe qui ? »',
-        argument: '« On défend des droits : que personne ne soit puni sans pouvoir s’expliquer. Et quand quelqu’un ne suit plus, on cherche aussi pourquoi, car ça pèse sur toute l’équipe. »',
+        argument: '« On défend les droits de chacun et l’égalité de traitement. Quand la charge retombe sur certains, on cherche les causes : organisation, moyens, formation, difficultés individuelles. On construit une réponse avec l’équipe. »',
         hesite: ['« Vous défendez tout le monde, même ceux que vous devriez pas. »'],
         indice: ['« Il y en a qui ne fichent rien, et le syndicat les soutient. Moi je bosse, je ne veux pas payer pour eux. »', '« Les délégués, on ne les voit jamais à leur poste. Je ne veux pas passer pour quelqu’un qui tire au flanc. »']
     },
@@ -136,7 +136,7 @@ export const AUTRES_FREINS = {
         famille: 'jugement',
         nom: 'le souvenir d’avoir été mal jugé pour avoir travaillé pendant une grève',
         devine: '« On t’a fait la leçon, un jour de grève ? »',
-        argument: '« Ça n’aurait pas dû arriver. Chacun choisit, et personne n’a à montrer l’autre du doigt : on a besoin de convaincre, pas de trier. »',
+        argument: '« Ce que tu racontes n’est pas acceptable. On peut débattre de la grève et chercher à convaincre, sans humilier ni contraindre quelqu’un qui n’y participe pas. »',
         hesite: ['« Vos collègues et moi, on a un passif. »'],
         indice: ['« La dernière fois, j’ai travaillé pendant la grève. On m’a traité de jaune devant tout le monde. »', '« Avec un loyer, on ne débraye pas comme on veut. Et ça, certains ne le pardonnent pas. »']
     },
@@ -144,7 +144,7 @@ export const AUTRES_FREINS = {
         famille: 'jugement',
         nom: 'la peur qu’on se moque de sa façon de parler ou d’écrire',
         devine: '« Tu as peur qu’on se moque ? »',
-        argument: '« Ici on ne note pas l’orthographe. Tu dis les choses avec tes mots, on écrit ensemble, et il y a la formation pour qui veut. »',
+        argument: '« On n’a pas besoin de parler comme un juriste pour faire du syndicalisme. Ton expérience du travail compte. On écrit à plusieurs et la formation est là pour que chacun puisse progresser. »',
         hesite: ['« Moi, les papiers et les discours… »'],
         indice: ['« Je fais des fautes à chaque ligne. Dans vos réunions avec des comptes rendus, on va rire. »', '« Quand je parle, je cherche mes mots et on me coupe. Je préfère me taire. »']
     },
@@ -153,7 +153,7 @@ export const AUTRES_FREINS = {
         nom: 'la crainte qu’on lui reproche son passé',
         sauf: ['lucas', 'ines', 'kevin'],
         devine: '« Tu crois qu’on va te ressortir le passé ? »',
-        argument: '« On a tous fait des choix avec ce qu’on savait. Ce que tu as vu de l’autre côté, ça peut même beaucoup nous servir. »',
+        argument: '« On ne demande pas aux gens d’avoir le même parcours. Ce que tu as vécu peut nous aider à comprendre le travail et à construire les revendications. »',
         hesite: ['« On se connaît depuis longtemps, ici. Trop, peut-être. »'],
         indice: ['« J’ai remplacé le chef pendant un an. Certains ne l’ont pas oublié, ils me diraient quoi, maintenant ? »', '« J’ai longtemps dit du mal du syndicat. Arriver avec une carte, ça ferait bien rire. »']
     },
@@ -161,7 +161,7 @@ export const AUTRES_FREINS = {
         famille: 'jugement',
         nom: 'la peur qu’on se mêle de sa vie',
         devine: '« Tu ne veux pas que tes histoires se sachent ? »',
-        argument: '« Ce que tu me confies ne sort pas sans ton accord. Tu dis ce que tu veux, et rien de plus. »',
+        argument: '« Tu choisis ce que tu souhaites partager et avec qui. Avant toute démarche, on vérifie ensemble les informations nécessaires et les règles de confidentialité ; en situation de danger, on cherche aussi comment te protéger. »',
         hesite: ['« Je garde mes affaires pour moi. »'],
         indice: ['« Vous aidez les gens, mais après tout le service sait qui a des dettes ou qui divorce. »', '« Demander de l’aide, c’est avouer qu’on n’y arrive pas. Je ne veux pas qu’on me regarde comme ça. »']
     },
@@ -169,33 +169,33 @@ export const AUTRES_FREINS = {
         famille: 'jugement',
         nom: 'le sentiment qu’on va lui faire la leçon',
         devine: '« Tu as l’impression qu’on te fait la morale ? »',
-        argument: '« Si on t’a parlé comme ça, on a eu tort. Je ne suis pas là pour te dire quoi penser : dis-moi ce qui ne va pas à ton poste. »',
+        argument: '« Si nous t’avons parlé de haut, nous devons changer notre pratique. Toi, tu connais ton travail. Je voudrais d’abord comprendre ce que tu y vis, si tu veux en parler. »',
         hesite: ['« Je n’ai pas besoin qu’on m’explique la vie. »'],
         indice: ['« Vous avez l’air de penser que ceux qui n’ont pas la carte n’ont rien compris. »', '« Chaque fois, on me parle comme à un gamin : “tu ne te rends pas compte”. Si, je me rends compte. »']
     }
 };
 
 export const AUTRES_RELANCES = {
-    communisme: ['Et il y a des gens qui ne sont pas communistes, chez vous ?', 'Oui : on se syndique pour défendre son travail, quelles que soient ses idées. Viens à une réunion, tu entendras qu’on n’est pas toujours d’accord.', 'Ça viendra, avec le temps.', 'On ne parle pas de ces choses-là, signe.'],
-    votes: ['Et si quelqu’un tient des propos qui me choquent, ou que j’en tiens ?', 'On en parle franchement. Les idées, on en débat ; s’en prendre à un collègue pour ce qu’il est, on ne le laisse pas passer.', 'Ici tout le monde pense pareil, tu verras.', 'Chacun dit ce qu’il veut sur qui il veut.'],
-    apolitique: ['Et si je ne suis pas d’accord avec un mot d’ordre ?', 'Tu le dis, et rien ne t’oblige à le suivre. Les syndiqués en discutent, et ta voix compte comme les autres.', 'Tu suivras quand même, c’est la règle.', 'Alors on évitera de t’en parler.'],
-    vendus: ['Et comment je sais que vous ne ferez pas pareil ?', 'Tu n’as pas à me croire sur parole : on fixe ensemble ce qu’on demande, et tu vois ce qu’on en fait.', 'Parce que moi, je suis honnête.', 'Tu ne peux pas savoir.'],
-    urnes: ['Et si le bon gouvernement arrive, à quoi servira la carte ?', 'Même une bonne loi, il faut la faire appliquer ici. Sans personne dans l’entreprise, elle reste sur le papier.', 'Alors tu pourras la rendre.', 'Aucun gouvernement n’est bon, laisse tomber.'],
-    sanspapiers: ['Et mon salaire, vous le mettez où dans vos priorités ?', 'Dans le cahier, avec les chiffres d’ici. C’est toi qui nous dis ce qui manque, et on le porte à la négociation.', 'Après les urgences, on verra.', 'Les salaires, ça se décide au national.'],
-    depasse: ['Et si je n’ai pas envie de faire comme les anciens ?', 'Tant mieux si tu apportes autre chose : un groupe, une vidéo, un questionnaire. Les anciens ont aussi à apprendre.', 'Ici on a toujours fait comme ça.', 'Alors fais à côté, tout seul.'],
-    casse: ['Et si je ne veux jamais manifester ?', 'Tu ne manifesteras jamais. Il reste mille façons d’aider, et de décider.', 'Une fois que tu auras essayé, tu aimeras.', 'Ce n’est pas très courageux.'],
-    argent: ['Et ma cotisation, qui vérifie ?', 'Le syndicat a un trésorier et une commission qui contrôle les comptes, et les syndiqués peuvent demander à les voir.', 'Fais-moi confiance, c’est bien géré.', 'Ce n’est pas ton problème.'],
-    femmes: ['Et si je prends la parole et qu’on me coupe ?', 'Je demande qu’on te laisse finir, et on se donne une règle de tour de parole. Tu peux aussi venir à deux.', 'Il faudra parler plus fort.', 'C’est rare, n’y pense pas.'],
-    avantages: ['Alors à quoi sert la carte, si les chèques sont pour tout le monde ?', 'À peser : plus on a de cartes, plus la direction écoute à la négociation, et c’est toi qui dis quoi demander.', 'À avoir les chèques avant les autres.', 'À rien de précis, c’est un soutien.'],
-    planete: ['Et si produire mieux, ça supprime des postes ?', 'Alors ça se prépare avec les salariés, avec des formations et des garanties, au lieu de le subir le jour venu.', 'Ça n’arrivera pas de sitôt.', 'L’emploi d’abord, le reste on s’en fiche.'],
-    otage: ['Et vous, vous faites grève pour un oui pour un non ?', 'Non : les syndiqués en discutent et votent, et on regarde d’abord tout ce qu’on peut obtenir autrement.', 'Dès que le national le demande.', 'Ceux qui ne sont pas contents n’ont qu’à marcher.'],
-    collegues: ['Et si on me met dans une case quand même ?', 'Tu montreras par ce que tu fais. Et tu ne seras pas seul à la table : on s’y met à plusieurs.', 'Réponds-leur aussi fort qu’eux.', 'Ne le dis à personne, jamais.'],
-    tireflanc: ['Et celui qui laisse tout le travail aux autres, vous faites quoi ?', 'On en parle avec l’équipe et avec lui. Un droit pour lui ne retire rien au tien : on demande aussi que la charge soit juste.', 'On le défend sans se poser de questions.', 'On le signale au chef.'],
-    nongreviste: ['Et au prochain débrayage, on me regardera comment ?', 'Comme un collègue qui fait son choix. Et si quelqu’un te tombe dessus, je le reprends.', 'Cette fois, fais grève, ça ira mieux.', 'Ça dépendra de ce que tu feras.'],
-    ecrit: ['Et s’il faut lire un papier devant tout le monde ?', 'Personne ne t’y obligera. Si un jour tu veux, on le prépare à deux et je reste à côté.', 'Tu verras, ce n’est pas si dur.', 'Quelqu’un d’autre parlera toujours à ta place, n’essaie pas.'],
-    anciennete: ['Et si quelqu’un me le reproche en réunion ?', 'Je rappellerai que la porte est ouverte à tous ceux qui veulent défendre les collègues, aujourd’hui.', 'Tu l’auras un peu mérité.', 'Évite les réunions au début.'],
-    discretion: ['Et le dossier, qui le lira ?', 'Seulement les personnes que tu acceptes. On garde le strict nécessaire, et il est à toi.', 'Toute la section, pour bien t’aider.', 'Ça ne restera pas secret, autant le savoir.'],
-    lecons: ['Et si je n’ai pas envie qu’on me convainque ?', 'Alors on ne te convainc pas. On reste voisins de poste, et tu viens quand tu as une question.', 'Tu finiras par comprendre.', 'C’est dommage pour toi.']
+    communisme: ['Et il y a des gens qui ne sont pas communistes, chez vous ?', 'Oui. On ne demande pas une carte de parti : on s’organise sur nos intérêts communs. Viens discuter, tu verras que les désaccords existent et que chacun a sa voix.', 'Je peux te montrer les statuts, tu pourras te faire une idée par toi-même.', 'On est ici pour parler de ton poste ; on gardera cette question pour plus tard.'],
+    votes: ['Et si quelqu’un tient des propos qui me choquent, ou que j’en tiens ?', 'On peut débattre de nos désaccords. Mais on ne laisse pas un collègue être attaqué pour ses origines, son sexe, sa religion ou ce qu’il est. On défend les mêmes droits pour tous.', 'On évite en général les discussions qui nous divisent pour rester concentrés sur le travail.', 'On laisse les opinions s’exprimer sans intervenir, même si les échanges sont tendus.'],
+    apolitique: ['Et si je ne suis pas d’accord avec un mot d’ordre ?', 'Tu peux exprimer ton désaccord et participer au débat ; les décisions se construisent collectivement. Personne n’a à te dicter ton vote ou à te contraindre à te mobiliser.', 'Le syndicat a une orientation nationale ; le plus simple est de la suivre localement.', 'On pourrait ne discuter que de ce qui fait consensus dans l’entreprise.'],
+    vendus: ['Et comment je sais que vous ne ferez pas pareil ?', 'Tu n’as pas à croire un responsable sur parole. Viens construire la revendication, demander un compte rendu et prendre part aux décisions du syndicat.', 'Je te donne mon engagement personnel : avec moi, il n’y aura pas d’accord caché.', 'Tu verras bien après la prochaine négociation.'],
+    urnes: ['Et si le bon gouvernement arrive, à quoi servira la carte ?', 'Il faudra encore faire vivre les droits, en conquérir d’autres et intervenir sur les choix de l’entreprise. Le syndicat reste l’organisation indépendante des salariés.', 'Si de meilleures lois arrivent, l’activité du syndicat pourra se réduire.', 'Il vaut mieux ne rien attendre des décisions politiques.'],
+    sanspapiers: ['Et mon salaire, vous le mettez où dans vos priorités ?', 'On part de ce que tu vis, des salaires et de la richesse produite ici. On construit une revendication commune avec tous les collègues concernés.', 'On pourrait traiter d’abord les situations les plus urgentes, puis reprendre les salaires.', 'Une augmentation générale doit surtout être portée au niveau national.'],
+    depasse: ['Et si je n’ai pas envie de faire comme les anciens ?', 'Tu as toute ta place pour proposer de nouvelles formes d’action, à condition de les construire avec les collègues. L’expérience circule dans les deux sens.', 'Les tracts ont fait leurs preuves ; restons sur ces méthodes avant d’en inventer d’autres.', 'Tu peux lancer ton propre groupe à côté de l’activité du syndicat.'],
+    casse: ['Et si je ne veux jamais manifester ?', 'Tu peux t’impliquer autrement : écouter les collègues, débattre, construire les revendications ou participer au suivi. Tu restes libre de tes choix.', 'Je peux t’inviter à une manifestation pour que tu voies que l’ambiance est différente de la télévision.', 'Si on veut gagner, il faudra bien un jour occuper la rue.'],
+    argent: ['Et ma cotisation, qui vérifie ?', 'Les règles de contrôle et d’approbation des comptes permettent aux syndiqués de vérifier l’utilisation des moyens. On peut te présenter celles du syndicat.', 'On peut te montrer le solde de la caisse ; tu verras que tout est utilisé pour l’activité.', 'La trésorerie est tenue par des camarades élus, autant les laisser faire.'],
+    femmes: ['Et si je prends la parole et qu’on me coupe ?', 'On veille à ce que chacun puisse parler sans être coupé. Si la règle ne fonctionne pas, on doit la faire évoluer ensemble, pas te demander de t’adapter seule.', 'On pourrait te préparer un texte à lire en réunion.', 'Je vais en parler aux camarades ; tu verras que ça se passera mieux.'],
+    avantages: ['Alors à quoi sert la carte, si les chèques sont pour tout le monde ?', 'Avec la carte, tu ne fais pas que soutenir un élu : tu participes aux décisions du syndicat et à la force collective qui permet de porter les revendications.', 'Le syndicat peut aussi t’aider à comprendre le fonctionnement des activités du CSE.', 'C’est principalement un geste de soutien aux élus qui te représentent.'],
+    planete: ['Et si produire mieux, ça supprime des postes ?', 'On construit des alternatives avec celles et ceux qui travaillent, en revendiquant des garanties d’emploi, de qualification, de revenu et de formation.', 'Il est trop tôt pour discuter de suppressions de postes : la direction n’a pas encore annoncé de plan.', 'On peut défendre l’emploi aujourd’hui et laisser les questions de production pour plus tard.'],
+    otage: ['Et vous, vous faites grève pour un oui pour un non ?', 'On discute de l’objectif, des moyens et du moment. Une action collective se construit ; la grève est une possibilité parmi d’autres, dont chacun reste libre de prendre sa part.', 'On suit les appels nationaux ; c’est ce qui permet d’être ensemble au même moment.', 'Une mobilisation doit déranger pour être efficace, sinon elle ne sera pas entendue.'],
+    collegues: ['Et si on me met dans une case quand même ?', 'Tu montreras par ce que tu fais. Et tu ne seras pas seul à la table : on s’y met à plusieurs.', 'Le mieux serait de leur expliquer toi-même que tu es libre de te syndiquer.', 'Tu peux garder ton adhésion discrète et ne pas en parler dans le service.'],
+    tireflanc: ['Et celui qui laisse tout le travail aux autres, vous faites quoi ?', 'On en parle avec l’équipe et avec lui. Un droit pour lui ne retire rien au tien : on demande aussi que la charge soit juste.', 'On peut mener une défense individuelle sans faire de lien avec le reste de l’équipe.', 'Si ça vous surcharge, on pourrait en parler au responsable.'],
+    nongreviste: ['Et au prochain débrayage, on me regardera comment ?', 'Tu restes un collègue à part entière. On peut débattre sans jugement de la mobilisation : l’unité se construit en respectant les choix.', 'Je te propose de venir avec nous cette fois, cela dissipera les tensions.', 'On verra comment les discussions se passent au moment du débrayage.'],
+    ecrit: ['Et s’il faut lire un papier devant tout le monde ?', 'Personne ne t’y obligera. Si un jour tu veux, on le prépare à deux et je reste à côté.', 'Je peux relire ton intervention avant la réunion, ça te rassurera peut-être.', 'Au début, je parlerai pour toi, tu n’auras pas à te poser cette question.'],
+    anciennete: ['Et si quelqu’un me le reproche en réunion ?', 'Je rappellerai que la porte est ouverte à tous ceux qui veulent défendre les collègues, aujourd’hui.', 'Il faudra expliquer ton parcours aux camarades dès ton arrivée.', 'Tu pourrais attendre de bien connaître le syndicat avant d’aller en réunion.'],
+    discretion: ['Et le dossier, qui le lira ?', 'On définit avec toi les informations nécessaires et les personnes habilitées à les connaître. On limite leur diffusion et on sécurise le dossier.', 'On pourrait en parler anonymement à toute la section avant de décider.', 'Dès que le dossier avance, il sera difficile de maîtriser tous les échanges.'],
+    lecons: ['Et si je n’ai pas envie qu’on me convainque ?', 'Alors je respecte ton choix. On reste collègues, je peux te renseigner si tu le souhaites, et tu décides si tu veux en reparler.', 'Je te laisse notre brochure : tu pourras comprendre notre démarche en la lisant.', 'On ne reviendra vers toi que si tu viens nous voir.']
 };
 
 // Les réponses trop proches pour être proposées côte à côte

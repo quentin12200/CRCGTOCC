@@ -286,7 +286,7 @@ try {
     const nonLus = Number(await page.textContent('#n-courrier'));
     await page.tap('#b-courrier');
     await toucher('premier');
-    if (!(await page.textContent('#f-titre')).startsWith('Bravo')) throw new Error('le premier message ne s’ouvre pas');
+    if (!(await page.textContent('#f-titre')).startsWith('Une première adhésion')) throw new Error('le premier message ne s’ouvre pas');
     await toucher('ok');
     if (Number(await page.textContent('#n-courrier') || 0) !== nonLus - 1) throw new Error('le message lu compte encore');
     console.log('✔ la messagerie : l’union locale écrit, et le message se lit');
