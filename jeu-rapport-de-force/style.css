@@ -743,6 +743,9 @@ body.vue-plan .bulle.nom.chef { font-size: 0.68rem; padding: 1px 6px; }
 #accueil .f-boutons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 #accueil .f-boutons > * { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px; font-size: 0.78rem; line-height: 1.2; border-radius: 12px; }
 #accueil .f-boutons > .principal, #accueil .f-boutons > #b-commencer[data-sur] { grid-column: 1 / -1; min-height: 52px; font-size: 1.15rem; font-weight: 900; }
+#accueil .f-boutons > button[hidden] { display: none; }
+#b-derniere { flex-direction: column; gap: 2px; }
+#b-derniere small { font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
 #accueil .f-boutons > .principal { box-shadow: 0 6px 18px rgba(227, 18, 31, 0.45); }
 
 .scenarios button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; }

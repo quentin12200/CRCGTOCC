@@ -35,7 +35,7 @@ export function creerInvite({ code, ui, foule, etat, partie, remplacer, entrer, 
     const voix = creerVoix({ glace, signaler: (a, s) => envoyer({ t: 'voix', a, s }), annoncer: (micro) => envoyer({ t: 'voix', micro }) });
 
     // ---------- L'accueil : un prénom, un service ----------
-    for (const bloc of document.querySelectorAll('#accueil .vues, #accueil [data-vue], #b-commencer, #b-continuer, #b-inviter, #b-inviter-pause, #b-recommencer')) bloc.hidden = true;
+    for (const bloc of document.querySelectorAll('#accueil .vues, #accueil [data-vue], #b-commencer, #b-continuer, #b-derniere, #b-inviter, #b-inviter-pause, #b-recommencer')) bloc.hidden = true;
     $('bloc-invite').hidden = false;
     $('b-rejoindre').hidden = false;
     $('j-nom').value = moi.nom;

@@ -16,7 +16,7 @@ import { construireMonde, fabriquerCollisions, LIEUX, CARREFOURS, DEPART, POSTES
 import { Foule, Banderole } from './foule.js';
 import { AMBIANCES, creerCiel, creerHalos, creerSolMouille, creerPluie, Fumee, Papiers, Rendu } from './effets.js';
 import { Interface } from './interface.js';
-import { enregistrer, lire, effacer } from './sauvegarde.js';
+import { enregistrer, lire, effacer, autrePartie } from './sauvegarde.js';
 import { construireAtelier, ATELIER } from './atelier.js';
 import { construireEntrepot, ENTREPOT } from './entrepot.js';
 import { construireCour } from './cour.js';
@@ -555,19 +555,34 @@ function demarrer() {
     // Aussi relu quand la sauvegarde du compte arrive
     let sauve = null;
     const titreNeuf = $('b-commencer').textContent;
+    // Où en était une partie, en quelques mots
+    const ouEnEst = (p) => `${p.role && p.role !== 'remi' ? `${roleDe(p.role).nom}, ` : ''}${p.annee > 1 ? `année ${p.annee}, ` : ''}niveau ${p.niveau}, jour ${p.jour}`;
     function montrerReprise(lue = lire()) {
         sauve = lue;
-        const b = $('b-continuer'), neuf = $('b-commencer');
-        b.hidden = !sauve;
-        if (sauve) {
-            const qui = sauve.partie.role && sauve.partie.role !== 'remi' ? `${roleDe(sauve.partie.role).nom}, ` : '';
-            b.textContent = `Reprendre (${qui}${sauve.partie.annee > 1 ? `année ${sauve.partie.annee}, ` : ''}niveau ${sauve.partie.niveau}, jour ${sauve.partie.jour})`;
+        const b = $('b-continuer'), neuf = $('b-commencer'), derniere = $('b-derniere');
+        // Commencée ailleurs (Korvane ou un scénario) et jouée en dernier : elle passe devant
+        const autre = code === null && !rejouer ? autrePartie() : null;
+        derniere.hidden = !autre;
+        derniere.disabled = false;
+        if (autre) {
+            derniere.dataset.perso = autre.perso ? '1' : '';
+            derniere.replaceChildren('▶ Reprendre ma dernière partie', Object.assign(document.createElement('small'), { textContent: `${autre.lieu} · ${ouEnEst(autre.partie)}` }));
         }
+        b.hidden = !sauve;
+        b.classList.toggle('principal', !autre);
+        if (sauve) b.textContent = autre ? `Reprendre ${PERSO ? 'ce scénario' : 'chez Korvane'} (${ouEnEst(sauve.partie)})` : `▶ Reprendre ma dernière partie (${ouEnEst(sauve.partie)})`;
         delete neuf.dataset.sur;
         neuf.textContent = sauve ? 'Nouvelle partie' : titreNeuf;
-        neuf.classList.toggle('principal', !sauve);
+        neuf.classList.toggle('principal', !sauve && !autre);
         boutonNeuf.texte = neuf.textContent;
     }
+    $('b-derniere').addEventListener('click', () => {
+        const url = new URL(location.href);
+        url.search = '';
+        if ($('b-derniere').dataset.perso) url.searchParams.set('partie', 'perso');
+        url.searchParams.set('suite', '1');
+        location.assign(url);
+    });
     montrerReprise(rejouer ? null : lire());
 
     // Seulement aux moments sûrs : ni au milieu d’un choix, ni pendant la manif

@@ -1,9 +1,10 @@
 // La partie en cours, gardée sur cet appareil (rien n’est envoyé ailleurs).
-import { PERSO, CLE_PARTIE_PERSO } from './perso.js';
-import { dater } from './nuage.js';
+import { PERSO, CLE_PERSO, CLE_PARTIE_PERSO, nettoyerPerso } from './perso.js';
+import { dater, dates } from './nuage.js';
 
 // La partie sur mesure a sa propre sauvegarde : celle de Korvane n'est pas touchée
-const CLE = PERSO ? CLE_PARTIE_PERSO : 'rapport-de-force-partie';
+const KORVANE = 'rapport-de-force-partie';
+const CLE = PERSO ? CLE_PARTIE_PERSO : KORVANE;
 const VERSION = 1;
 
 export function enregistrer(donnees) {
@@ -15,10 +16,26 @@ export function enregistrer(donnees) {
     } catch { /* stockage indisponible */ }
 }
 
-export function lire() {
+function lireCle(cle) {
     try {
-        const d = JSON.parse(localStorage.getItem(CLE));
+        const d = JSON.parse(localStorage.getItem(cle));
         return d?.version === VERSION && d.partie ? d : null;
+    } catch { return null; }
+}
+
+export const lire = () => lireCle(CLE);
+
+// La partie de l’autre côté (Korvane, ou le scénario choisi), quand c’est elle qu’on a jouée en dernier :
+// l’accueil la propose aussi, sans passer par « Choisir un scénario »
+export function autrePartie() {
+    const cle = PERSO ? KORVANE : CLE_PARTIE_PERSO, d = lireCle(cle);
+    if (!d) return null;
+    const le = dates();
+    if (lire() && !((le[cle] || 0) > (le[CLE] || 0))) return null;
+    if (PERSO) return { partie: d.partie, perso: false, lieu: 'Korvane' };
+    try {
+        const r = nettoyerPerso(JSON.parse(localStorage.getItem(CLE_PERSO)));
+        return r && { partie: d.partie, perso: true, lieu: r.entreprise || 'Korvane' };
     } catch { return null; }
 }
 
