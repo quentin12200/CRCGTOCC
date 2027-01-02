@@ -5,6 +5,8 @@
 import { PERSO, traduire } from './perso.js';
 import { allure, pose, creerTroupe } from './bonhomme.js';
 import { PARKING } from './parking.js';
+import { dessinerFlaques } from './flaques.js';
+import { dessinerSolBrillant, dessinerEclats, dessinerHalos } from './brillance.js';
 import { dessinerObjet, dessinerSol, dessinerArbre, dessinerHerbe, quoiEst, choisirLieu, ANIMES } from './decor.js';
 
 choisirLieu(PERSO?.decor);
@@ -77,7 +79,7 @@ const DECOR = [...Array(70)].map((_, i) => {
         : cote === 2 ? [USINE.x0 + a * 116, USINE.z1 + 4 + (i % 2) * 3] : [(a < 0.5 ? -56 + a * 90 : 20 + (a - 0.5) * 80), 12 - (i % 3) * 3];
 });
 
-export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, partie, etat, clic }) {
+export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, partie, etat, clic, reflets = () => true }) {
     let g = canvas.getContext('2d', { alpha: false }); // le fond par carreaux la remplace le temps de peindre un carreau
     let l = 1, h = 1, dpr = 1, zoom = 0, cx = 0, cz = 70, decalage = { x: 0, z: 0 };
     const zoomMin = () => Math.min(l / (USINE.x1 - USINE.x0), h / (USINE.z1 - USINE.z0 + 16));
@@ -245,10 +247,12 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
         }
         return a.allure;
     }
+    // La taille d'une personne à l'écran : la nôtre et celle du chef se voient mieux
+    const hauteur = (a) => Math.max(12, zoom * 2.05) * (a.type === 'joueur' || a.type === 'camarade' ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
     function bonhomme(a, t) {
         const p = projeter(a.x, 0, a.z);
         const moi = a.type === 'joueur' || a.type === 'camarade';
-        const u = Math.max(12, zoom * 2.05) * (moi ? 1.18 : a.type === 'chef' ? 1.08 : 1) * (a.taille || 1);
+        const u = hauteur(a);
         if (p.x < -u * 1.5 || p.x > l + u * 1.5 || p.y < -u || p.y > h + u * 2) return;
         g.fillStyle = 'rgba(0,0,0,0.22)';
         g.beginPath(); g.ellipse(p.x, p.y, u * 0.36, u * 0.13, 0, 0, 7); g.fill();
@@ -330,6 +334,15 @@ export function creerPlan({ canvas, fiche, monde, foule, rondes, portee, lieux, 
             if (appel.has(z.id)) rect(e.x0 + 0.3, e.z0 + 0.3, e.x1 - 0.3, e.z1 - 0.3, `rgba(255,208,0,${0.18 + 0.4 * cligne(t)})`, 1.2);
         }
         objets(true, t);
+        if (reflets()) {
+            const perso = (a, x, y) => troupe.dessiner(g, allureDe(a), pose(a, t), x, y, hauteur(a), dpr);
+            const haut = inverse(0, 0), bas = inverse(l, h);
+            const vus = monde.colliders.filter((c) => c.x1 >= haut.x - 3 && c.x0 <= bas.x + 3 && c.z1 >= haut.z - 3 && c.z0 <= bas.z + 5);
+            dessinerSolBrillant(g, { projeter, zoom, t, agents: foule.agents, perso });
+            dessinerFlaques(g, { projeter, zoom, t, obstacles: vus, agents: foule.agents, perso });
+            dessinerEclats(g, { zoom, t, obstacles: vus, aLEcran });
+            dessinerHalos(g, { zoom, t, obstacles: vus, aLEcran });
+        }
 
         // Les chefs entendent autour d’eux tant que la CGT est peu nombreuse
         if (p.sousSurveillance) {

@@ -1377,7 +1377,7 @@ function demarrer() {
     // ---------- La vue plan : la même partie, vue de dessus ----------
     const plan = creerPlan({
         canvas: $('vue-plan'), fiche: $('plan-info'), monde, foule, rondes, portee: PORTEE, lieux: LIEUX, etat,
-        partie: () => partie, clic: (x, y) => allerVers(x, y)
+        partie: () => partie, clic: (x, y) => allerVers(x, y), reflets: () => reglages.reflets
     });
     let yaw3d = 0;
     function majVue() {
