@@ -1,18 +1,33 @@
-// Le tableau des joueur·euses qui ont un compte : réservé au formateur et au compte de suivi (les règles Firestore le vérifient).
+// Le tableau des joueur·euses qui ont un compte et les parties jouées sans compte : réservé au formateur et au compte de suivi (les règles Firestore le vérifient).
 import { ouvrirFirebase, FORMATEUR, SUIVI } from './firebase.js';
 import { NIVEAUX } from './donnees.js';
 import { ROLES } from './roles.js';
 import { resumer } from './activite.js';
+import { COMPTES, tableauDesMois } from './compteur.js';
 
 const $ = (id) => document.getElementById(id);
 const RESULTATS = { victoire: 'Victoire', compromis: 'Compromis', essoufflement: 'Essoufflement' };
 const dire = (texte) => { $('f-etat').textContent = texte; };
 let arreter = null;
 let fiches = [], activites = new Map(), sansParties = false;
+let mois = [], sansCompteur = false;
+
+function remplirCompteur() {
+    const { lignes, total } = tableauDesMois(mois);
+    const corps = document.querySelector('#s-parties tbody');
+    corps.replaceChildren(...(lignes.length ? [...lignes, total] : []).map((l) => {
+        const ligne = document.createElement('tr');
+        if (l === total) ligne.className = 'total';
+        for (const champ of ['mois', 'appareils', 'parties', ...Object.keys(COMPTES)]) ligne.insertCell().textContent = l[champ];
+        return ligne;
+    }));
+    $('s-etat').textContent = sansCompteur ? 'Ces chiffres ne s’affichent pas : publiez les nouvelles règles Firebase (fichier firestore.rules).'
+        : lignes.length ? '' : 'Aucune partie comptée pour le moment.';
+}
 
 // Tout est posé comme du texte : ce qu'une personne a écrit ne s'exécute jamais ici
 function remplir() {
-    const corps = document.querySelector('tbody');
+    const corps = document.querySelector('#f-fiches tbody');
     corps.replaceChildren(...fiches.map((f) => {
         const ligne = document.createElement('tr');
         const quand = f.maj?.toDate ? f.maj.toDate().toLocaleDateString('fr-FR') : '';
@@ -44,7 +59,10 @@ ouvrirFirebase().then(({ auth, base, firebase }) => {
         fiches = [];
         activites = new Map();
         sansParties = false;
+        mois = [];
+        sansCompteur = false;
         remplir();
+        remplirCompteur();
         $('f-connexion').hidden = formateur;
         $('f-suivi').hidden = !formateur;
         // On dit quelle adresse est connectée : avec Google, on se trompe facilement de compte
@@ -57,7 +75,10 @@ ouvrirFirebase().then(({ auth, base, firebase }) => {
         const lesParties = base.collection('activites').onSnapshot(
             (photo) => { activites = new Map(photo.docs.map((d) => [d.id, d.data()])); sansParties = false; remplir(); },
             () => { sansParties = true; remplir(); });
-        arreter = () => { lesFiches(); lesParties(); };
+        const lesMois = base.collection('compteurs').onSnapshot(
+            (photo) => { mois = photo.docs.map((d) => ({ ...d.data(), id: d.id })); sansCompteur = false; remplirCompteur(); },
+            () => { sansCompteur = true; remplirCompteur(); });
+        arreter = () => { lesFiches(); lesParties(); lesMois(); };
     });
     $('f-connexion').addEventListener('submit', async (e) => {
         e.preventDefault();
