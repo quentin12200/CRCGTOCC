@@ -167,6 +167,9 @@ try {
     await page.reload();
     await pret();
     await page.tap('#b-continuer');
+    // Une machine chargée peut tarder : on attend que la partie ait repris, et sinon on dit où en est la page
+    await page.waitForFunction(() => document.getElementById('hud')?.hidden === false, null, { timeout: 90000 })
+        .catch(() => console.log(`page après « Reprendre » : ${page.url()}`));
     await page.waitForTimeout(400);
     verifier(/2 syndiqué·es[\s\S]*Cahier : 1 sur 3/.test(await carnet()), `reprise : les cartes et les demandes sont là (${await carnet()})`);
     await photo('reprise');
